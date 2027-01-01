@@ -7,54 +7,6 @@ interface BaseCalculatorData {
   version: string;
 }
 
-// Specific calculator data types
-export interface LoanCalculatorData extends BaseCalculatorData {
-  principal: number;
-  interestRate: number;
-  termYears: number;
-  extraPayment: number;
-}
-
-export interface ROICalculatorData extends BaseCalculatorData {
-  initialInvestment: number;
-  finalValue: number;
-  additionalInvestments: number;
-  timeframe: number;
-  timeframeUnit: 'days' | 'months' | 'years';
-}
-
-export interface InvestmentCalculatorData extends BaseCalculatorData {
-  initialAmount: number;
-  monthlyContribution: number;
-  annualInterestRate: number;
-  compoundingFrequency: number;
-  investmentTimeframe: number;
-  inflationRate: number;
-}
-
-export interface MortgageCalculatorData extends BaseCalculatorData {
-  homePrice: number;
-  downPayment: number;
-  loanTerm: number;
-  interestRate: number;
-  propertyTax: number;
-  homeInsurance: number;
-  pmi: number;
-  hoaFees: number;
-  extraPayment: number;
-}
-
-export interface RetirementCalculatorData extends BaseCalculatorData {
-  currentAge: number;
-  retirementAge: number;
-  currentSavings: number;
-  monthlyContribution: number;
-  employerMatch: number;
-  annualReturn: number;
-  inflationRate: number;
-  retirementIncome: number;
-}
-
 export interface MarkdownDocumentData extends BaseCalculatorData {
   content: string;
   template: string;
@@ -74,14 +26,7 @@ export interface MarkdownDocumentData extends BaseCalculatorData {
   };
 }
 
-// Calculator types
-export type CalculatorType =
-  | 'loan'
-  | 'roi'
-  | 'investment'
-  | 'mortgage'
-  | 'retirement'
-  | 'markdown-document';
+export type CalculatorType = 'markdown-document';
 
 // Generic calculator persistence hook
 export function useCalculatorPersistence<T extends BaseCalculatorData>(
@@ -144,64 +89,6 @@ export function useCalculatorPersistence<T extends BaseCalculatorData>(
   };
 }
 
-// Specific calculator hooks
-export function useLoanCalculatorPersistence() {
-  return useCalculatorPersistence<LoanCalculatorData>('loan', {
-    principal: 100000,
-    interestRate: 5,
-    termYears: 30,
-    extraPayment: 0,
-  });
-}
-
-export function useROICalculatorPersistence() {
-  return useCalculatorPersistence<ROICalculatorData>('roi', {
-    initialInvestment: 10000,
-    finalValue: 12000,
-    additionalInvestments: 0,
-    timeframe: 1,
-    timeframeUnit: 'years',
-  });
-}
-
-export function useInvestmentCalculatorPersistence() {
-  return useCalculatorPersistence<InvestmentCalculatorData>('investment', {
-    initialAmount: 1000,
-    monthlyContribution: 500,
-    annualInterestRate: 7,
-    compoundingFrequency: 12,
-    investmentTimeframe: 30,
-    inflationRate: 2.5,
-  });
-}
-
-export function useMortgageCalculatorPersistence() {
-  return useCalculatorPersistence<MortgageCalculatorData>('mortgage', {
-    homePrice: 300000,
-    downPayment: 20,
-    loanTerm: 30,
-    interestRate: 6.5,
-    propertyTax: 1.2,
-    homeInsurance: 0.5,
-    pmi: 0.5,
-    hoaFees: 0,
-    extraPayment: 0,
-  });
-}
-
-export function useRetirementCalculatorPersistence() {
-  return useCalculatorPersistence<RetirementCalculatorData>('retirement', {
-    currentAge: 30,
-    retirementAge: 65,
-    currentSavings: 10000,
-    monthlyContribution: 1000,
-    employerMatch: 50,
-    annualReturn: 7,
-    inflationRate: 2.5,
-    retirementIncome: 70,
-  });
-}
-
 export function useMarkdownDocumentPersistence() {
   return useCalculatorPersistence<MarkdownDocumentData>('markdown-document', {
     content: '',
@@ -220,57 +107,5 @@ export function useMarkdownDocumentPersistence() {
       marginBottom: 25,
       marginLeft: 25,
     },
-  });
-}
-
-// Utility functions
-export function clearAllCalculatorData() {
-  const calculatorTypes: CalculatorType[] = [
-    'loan',
-    'roi',
-    'investment',
-    'mortgage',
-    'retirement',
-    'markdown-document',
-  ];
-
-  calculatorTypes.forEach(type => {
-    localStorage.removeItem(`calculator-${type}`);
-  });
-}
-
-export function exportCalculatorData() {
-  const calculatorTypes: CalculatorType[] = [
-    'loan',
-    'roi',
-    'investment',
-    'mortgage',
-    'retirement',
-    'markdown-document',
-  ];
-
-  const exportData: Record<string, any> = {};
-
-  calculatorTypes.forEach(type => {
-    const data = localStorage.getItem(`calculator-${type}`);
-    if (data) {
-      try {
-        exportData[type] = JSON.parse(data);
-      } catch (error) {
-        console.warn(`Error exporting ${type} calculator data:`, error);
-      }
-    }
-  });
-
-  return exportData;
-}
-
-export function importCalculatorData(data: Record<string, any>) {
-  Object.entries(data).forEach(([type, value]) => {
-    try {
-      localStorage.setItem(`calculator-${type}`, JSON.stringify(value));
-    } catch (error) {
-      console.warn(`Error importing ${type} calculator data:`, error);
-    }
   });
 }

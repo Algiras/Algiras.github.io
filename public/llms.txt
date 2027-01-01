@@ -13,17 +13,19 @@ Fields you leave out keep their starting value. The page says that the numbers c
 
 ## Calculators
 
-- [Tax and benefit calculators for Lithuania, 2027](https://algiras.github.io/lithuania.html): Calculators for taxes and benefits in Lithuania: homes, rent, shares, pay, sick and childcare leave, unemployment, inheritance and more, with official sources.
+- [Tax and benefit calculators for Lithuania, 2027](https://algiras.github.io/lithuania.html): Calculators for taxes and benefits in Lithuania: homes, rent, shares, pay, severance, pensions, parental leave, unemployment and more, with official sources.
 - [Home loan planner with current Euribor](https://algiras.github.io/loans.html): Compare Euribor and fixed rates, extra payments and switching banks, using the latest Euribor and average home loan rates in 20 countries.
 - [Rent or buy a home: which leaves you richer?](https://algiras.github.io/rent-or-buy.html): Compare buying a home with renting and investing the difference, year by year, with current loan rates in 20 countries.
 - [Investment calculator with fees, tax and inflation](https://algiras.github.io/invest.html): See what regular investing could grow to after fees, tax and inflation, and how much a cheaper fund would save you.
 - [Options calculator: break-even, profit and fair price](https://algiras.github.io/options.html): See what buying or selling an option could make or lose, where it breaks even, whether its price is fair, and the tax on it in Lithuania.
+- [Investment tracker that stays in your browser](https://algiras.github.io/tracker.html): Keep a list of what you own, see your gain and your return a year, and keep all of it on your own device. Free, no account.
+- [Return on investment calculator, per year](https://algiras.github.io/return.html): See what an investment really earned a year, after inflation, when you added money along the way, and how that compares.
 - [Retirement planner for 29 European countries](https://algiras.github.io/retire.html): See how likely your savings are to last, using 4,000 simulated futures and the average pension and inflation in your country.
 - [Debt payoff planner: which debt to pay first](https://algiras.github.io/debts.html): Compare paying the highest rate first, the smallest debt first, or only the minimums, and see when each debt ends.
 
 ## Calculators for Lithuania
 
-- [Yearly tax on homes](https://algiras.github.io/lithuania.html#homes): Since 2026, homes other than your main one are taxed once their total value passes €50,000. The main home is free up to at least €450,000.
+- [Yearly tax on homes](https://algiras.github.io/lithuania.html#homes): If you are registered in your home, it is free up to at least €450,000. If you are not, even an only home is taxed like a second one, from €50,000.
 - [Costs of buying a home](https://algiras.github.io/lithuania.html#buy): What the notary and the register charge, so you know how much cash to have ready.
 - [Tax when you sell property](https://algiras.github.io/lithuania.html#sell): Your own home can be free of tax. Otherwise the gain is taxed.
 - [Renting out a home](https://algiras.github.io/lithuania.html#rent): Pay income tax on the rent, or a fixed price for a business licence. See which costs less.
@@ -31,10 +33,13 @@ Fields you leave out keep their starting value. The page says that the numbers c
 - [Stock options from your employer](https://algiras.github.io/lithuania.html#staff): Wait three years from the day you got the right, and the discount is free of tax. Use it sooner, and it is taxed like pay.
 - [Pay after tax](https://algiras.github.io/lithuania.html#pay): What reaches your account each month, and what your job costs the employer.
 - [Self-employed](https://algiras.github.io/lithuania.html#self): Individual activity under a certificate, over a whole year.
-- [If you lose your job](https://algiras.github.io/lithuania.html#jobless): The benefit has a fixed part and a part based on your pay. It gets smaller every three months and lasts up to nine.
+- [What you are paid when you leave a job](https://algiras.github.io/lithuania.html#leaving): Severance, unused holiday and the payment for long service, by how the job ends.
+- [If you lose your job](https://algiras.github.io/lithuania.html#jobless): The benefit has a fixed part and a part based on your pay. It gets smaller every three months and lasts nine, or longer close to pension age.
 - [Sick leave](https://algiras.github.io/lithuania.html#sick): What you get while you are ill or care for someone, and how much less it is than your usual pay.
+- [A new baby: maternity and paternity pay](https://algiras.github.io/lithuania.html#baby): What both parents get after tax around the birth, before childcare leave starts.
 - [Childcare leave: 18 or 24 months?](https://algiras.github.io/lithuania.html#childcare): What each choice pays after tax, from the end of maternity leave until your child is 18 or 24 months old.
 - [Inheritance and gifts](https://algiras.github.io/lithuania.html#receive): Close family pays nothing. From anyone else, the same property can cost very different amounts.
+- [Your state pension](https://algiras.github.io/lithuania.html#oldage): An estimate of the old-age pension from Sodra, in today’s money, and what changes if you take it early or late.
 - [Stay in the pension fund, or leave?](https://algiras.github.io/lithuania.html#pension): Until 31 December 2027, anyone who joined the second pension pillar before 2026 can leave it, at any age.
 - [Registering a car](https://algiras.github.io/lithuania.html#car): A one-time tax when a car is first registered or changes hands, based on its CO₂.
 
@@ -61,15 +66,13 @@ Fields you leave out keep their starting value. The page says that the numbers c
 - [netmon](https://algiras.github.io/netmon/): Spots odd network connections on a Mac with a local model. Nothing is sent to a cloud.
 - [Clean Docs](https://algiras.github.io/clean-docs/): Finds broken links and broken code samples in documentation.
 - [Enable Banking MCP](https://algiras.github.io/enable-banking-mcp/): Connects AI assistants to the Enable Banking service.
-- [Walker](https://algiras.github.io/walker/): A tower-defence game you command with your voice. Speech recognition runs in your browser.
+- [Walker](https://algiras.github.io/walker/): A tower-defence game you command by typing or speaking, in five levels. A small model in the page decides what you meant. Your browser turns speech into text, and may send the sound to its maker to do that.
 - [EconSim](https://algiras.github.io/ecomsim/): Learn economics by breaking a small economy.
 - [Akotchi](https://algiras.github.io/classic.html#/games/akotchi): A pixel-art pet to feed, play with and keep alive.
 - [KittenTTS JS](https://algiras.github.io/kitten-tts-js/): Turns text into speech on your own device.
 - [Economic Crises Explained](https://algiras.github.io/economic-crises/): Seventeen crises over three centuries: what happened and why.
 - [Drops](https://algiras.github.io/drops/index.html): The film at the top of this page, with a timeline. Every frame is calculated as you watch.
 - [Markdown to PDF](https://algiras.github.io/classic.html#/documents/markdown-to-pdf): Write in Markdown and save it as a PDF.
-- [Investment tracker](https://algiras.github.io/classic.html#/finance/investment-tracker): Keep a record of what you own and how it does.
-- [Return on investment](https://algiras.github.io/classic.html#/finance/roi-calculator): Compare what an investment cost with what it brought back.
 - [Miego Pasakos](https://miegopasakos.lt/): Calm Lithuanian bedtime stories for children aged 3 to 7.
 - [kirtis](https://github.com/Algiras/kirtis): Places stress marks on Lithuanian words and checks them in recorded speech.
 - [lietuva-lex](https://algiras.github.io/lietuva-lex/): An explorer for the many forms a Lithuanian word can take.

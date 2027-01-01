@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://*.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>Investment tracker that stays in your browser</title>
+  <meta name="description" content="Keep a list of what you own, see your gain and your return a year, and keep all of it on your own device. Free, no account.">
+  <link rel="canonical" href="https://algiras.github.io/tracker.html">
+  <meta property="og:title" content="Investment tracker that stays in your browser">
+  <meta property="og:description" content="Keep a list of what you own, see your gain and your return a year, and keep all of it on your own device. Free, no account.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://algiras.github.io/tracker.html">
+  <meta property="og:image" content="https://algiras.github.io/share/tracker.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#1e1f20" media="(prefers-color-scheme: dark)">
+  <meta name="robots" content="max-image-preview:large">
+  <meta property="og:site_name" content="Algimantas Krasauskas">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Investment tracker that stays in your browser", "description": "Keep a list of what you own, see your gain and your return a year, and keep all of it on your own device. Free, no account.", "url": "https://algiras.github.io/tracker.html", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "browserRequirements": "Needs WebAssembly", "isAccessibleForFree": true, "inLanguage": "en", "offers": {"@type": "Offer", "price": 0, "priceCurrency": "EUR"}, "author": {"@type": "Person", "@id": "https://algiras.github.io/#me", "name": "Algimantas Krasauskas", "url": "https://algiras.github.io/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://algiras.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Investment tracker that stays in your browser", "item": "https://algiras.github.io/tracker.html"}]}]}</script>
+  <link rel="stylesheet" href="site/style.css">
+</head>
+<body>
+  <nav class="bar" aria-label="Main">
+    <a class="name" href="index.html">Algimantas Krasauskas</a>
+    <a href="loans.html">Loans</a>
+    <a href="rent-or-buy.html">Rent or buy</a>
+    <a href="invest.html">Invest</a>
+    <a href="options.html">Options</a>
+    <a href="tracker.html" aria-current="page">Tracker</a>
+    <a href="retire.html">Retirement</a>
+    <a href="debts.html">Debts</a>
+    <a href="lithuania.html">Lithuania</a>
+    <a href="documents.html">Documents</a>
+  </nav>
+  <main>
+    <h1>Track your investments</h1>
+    <p class="soft" id="source">Shares, funds, loans, property and crypto in one list. It stays in this browser.</p>
+    <p class="notice" id="notice" role="status"></p>
+
+    <div class="tool">
+      <form id="form">
+        <fieldset>
+          <legend id="form-title">Add an investment</legend>
+          <label>Name <input name="name" type="text" maxlength="80" required autocomplete="off"></label>
+          <div class="pair">
+            <label>Kind <select name="type"></select></label>
+            <label>Currency <select name="currency"></select></label>
+          </div>
+          <label>Bank or platform <input name="platform" type="text" maxlength="60" autocomplete="off"></label>
+          <label>Bought on <input name="date" type="date" min="1950-01-01" required></label>
+          <div class="pair">
+            <label>Paid in all <input name="paid" type="number" min="0" max="1000000000" step="any" required inputmode="decimal"></label>
+            <label>Fees so far <input name="fees" type="number" min="0" max="1000000000" step="any" required inputmode="decimal"></label>
+          </div>
+          <div class="pair">
+            <label>Worth now, or sold for <input name="value" type="number" min="0" max="1000000000" step="any" required inputmode="decimal"></label>
+            <label>Dividends and interest <input name="income" type="number" min="0" max="1000000000" step="any" required inputmode="decimal"></label>
+          </div>
+          <label class="check"><input name="sold" type="checkbox"> I have sold it</label>
+          <label id="sold-on" hidden>Sold on <input name="end" type="date" min="1950-01-01"></label>
+          <label>Notes <input name="notes" type="text" maxlength="500" autocomplete="off"></label>
+          <div class="row"><button class="main" id="add" type="submit">Add it</button><button id="cancel" type="button" hidden>Cancel</button></div>
+        </fieldset>
+      </form>
+
+      <div>
+        <p id="empty" class="soft">Your list is empty. Add your first investment, and its gain and yearly return show up here.</p>
+        <div class="results" id="results" hidden>
+          <section aria-live="polite">
+            <div class="figure" id="answer"></div>
+            <p id="explain"></p>
+            <dl class="facts" id="facts"></dl>
+          </section>
+          <section id="rates" hidden>
+            <h2>Exchange rates</h2>
+            <p class="soft">Everything is added up in euros. Enter what one unit costs today.</p>
+            <div class="pair" id="rate-fields" style="margin-top: 1rem"></div>
+          </section>
+          <section>
+            <h2>Your list</h2>
+            <div class="scroll"><table><thead><tr><th scope="col">Investment</th><th scope="col">Put in</th><th scope="col">Worth, with income</th><th scope="col">Gain, €</th><th scope="col">A year</th><th scope="col"></th></tr></thead><tbody id="list"></tbody></table></div>
+          </section>
+          <section>
+            <h2>Where your money is</h2>
+            <h3>By kind</h3>
+            <ul id="by-type"></ul>
+            <h3 style="margin-top: 1.8rem">By bank or platform</h3>
+            <ul id="by-platform"></ul>
+          </section>
+        </div>
+        <div class="row">
+          <button id="csv" type="button">Save as a spreadsheet</button>
+          <button id="open-old" type="button">Add from an old tracker file</button>
+          <input id="old-file" type="file" accept="application/json,.json" hidden>
+        </div>
+      </div>
+    </div>
+    <section class="rules">
+      <h2>Where the numbers come from</h2>
+      <p class="small soft">Only from you. Nothing looks up prices, so change the value when you want a fresh result.</p>
+    </section>
+    <p class="small soft" style="margin-top: 3rem">The return a year counts when each amount was paid, and shows up once there is a year of history. Dividends and interest are counted on the last day, so the real return is a little higher if they came early. Today’s exchange rate is used for the past too. Taxes are not taken off. To work out a single investment without saving it, use the <a href="return.html">return calculator</a>. This is not financial advice.</p>
+  </main>
+  <footer>
+    <nav class="links" aria-label="Profiles and privacy"><a rel="me" href="https://github.com/Algiras">GitHub</a><a rel="me" href="https://www.linkedin.com/in/asimplek">LinkedIn</a><a rel="me" href="https://www.goodreads.com/author/show/73059719.Algimantas_Krasauskas">Goodreads</a><a rel="me" href="https://www.amazon.com/author/algimantas-krasauskas">Amazon</a><a href="privacy.html">Privacy and terms</a></nav>
+    <div id="data"></div>
+  </footer>
+  <script type="module" src="site/tracker.js"></script>
+</body>
+</html>

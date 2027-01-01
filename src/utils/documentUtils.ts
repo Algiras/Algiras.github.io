@@ -18,22 +18,6 @@ export const useRouteBasedTitle = () => {
 
     if (pathname === '/') {
       title = 'Algimantas Krasauskas - Author & Software Engineer';
-    } else if (pathname.startsWith('/finance')) {
-      if (pathname === '/finance') {
-        title = 'Finance Tools - Algimantas Krasauskas';
-      } else if (pathname.includes('investment-calculator')) {
-        title = 'Investment Calculator - Finance Tools';
-      } else if (pathname.includes('investment-tracker')) {
-        title = 'Investment Tracker - Finance Tools';
-      } else if (pathname.includes('loan-comparison')) {
-        title = 'Loan Comparison - Finance Tools';
-      } else if (pathname.includes('mortgage-calculator')) {
-        title = 'Mortgage Calculator - Finance Tools';
-      } else if (pathname.includes('retirement-planner')) {
-        title = 'Retirement Planner - Finance Tools';
-      } else if (pathname.includes('roi-calculator')) {
-        title = 'ROI Calculator - Finance Tools';
-      }
     } else if (pathname.startsWith('/documents')) {
       if (pathname === '/documents') {
         title = 'Document Tools - Algimantas Krasauskas';

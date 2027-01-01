@@ -1,10 +1,11 @@
 // Writes public/share: a page per Lithuanian calculator, and the picture social networks show for every calculator.
 // Run it after changing rules or titles: node scripts/share-pages.mjs [path to Chrome]
-import { execFileSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { promisify } from 'node:util';
 import { openFinance } from '../public/site/finance.js';
 import { openRules } from '../public/site/lithuania-rules.js';
 
@@ -24,7 +25,7 @@ const debts = order => finance.debts([{ owed: 4000, rate: 20, minimum: 120 }, { 
 const grow = rate => range(25, 1).map(y => 5000 * (1 + rate) ** y + 2400 * ((1 + rate) ** y - 1) / rate);
 
 const topics = {
-  homes: { title: 'Second home tax in Lithuania', text: 'What you owe a year for a second home, alone or as a couple.', lines: [1, 2].map(owners => range(40, 20000).map(others => rules.homes({ main: 0, others, owners, mainRate: 0.1 }).total)) },
+  homes: { title: 'Home tax in Lithuania', text: 'What you owe a year for your homes, and why it matters where you are registered.', lines: [1, 2].map(owners => range(40, 20000).map(others => rules.homes({ main: 0, others, owners, mainRate: 0.1 }).total)) },
   buy: { title: 'Costs of buying a home in Lithuania', text: 'Notary and register fees, and the cash to have ready.', lines: [0, 1].map(loaned => range(40, 15000).map(price => rules.buying({ price, loan: loaned, objects: 1 }).total)) },
   sell: { title: 'Tax when you sell property in Lithuania', text: 'When a sale is free of tax, and what you pay when it is not.', lines: [range(40, 7500).map(gain => rules.selling({ gain }).tax)] },
   rent: { title: 'Tax on rent in Lithuania', text: 'Income tax or a business licence: see which costs less.', lines: ['plain', 'licensed'].map(way => range(40, 50).map(rent => rules.renting({ rent, homes: 1, licence: 400 })[way])) },
@@ -37,6 +38,9 @@ const topics = {
   pay: { title: 'Pay after tax in Lithuania', text: 'What reaches your account, what goes to tax, and the new relief for parents.', lines: [range(40, 150), range(40, 150).map(gross => rules.pay({ gross }).net)] },
   pension: { title: 'Stay in the pension fund, or leave?', text: 'Anyone can leave the second pillar until the end of 2027. See both ways side by side.', lines: [fund.stay, fund.alone] },
   self: { title: 'Self-employed in Lithuania: what you keep', text: 'Income tax, Sodra and health cover on individual activity.', lines: [range(40, 2500), range(40, 2500).map(income => rules.selfEmployed({ income }).kept)] },
+  oldage: { title: 'Your state pension in Lithuania', text: 'What Sodra would pay you, and what changes if you take it early or late.', lines: [40, 20].map(more => range(20, 1).map(i => rules.oldAge({ years: 15, units: 15, more: more * i / 20, gross: 2500, shift: 0 }).amount)) },
+  baby: { title: 'Maternity and paternity pay in Lithuania', text: 'What both parents get after tax when a baby is born.', lines: [range(40, 100).map(pay => rules.baby({ mother: pay, father: 0, paternityDays: 0, children: 1 }).maternity.net), range(40, 100).map(pay => rules.baby({ mother: 0, father: pay, paternityDays: 30, children: 1 }).paternity.net)] },
+  leaving: { title: 'Severance pay in Lithuania', text: 'What you are paid when a job ends: severance, unused holiday and long service.', lines: ['57', '56'].map(reason => range(40, 0.625).map(years => rules.leaving({ pay: 2000, years, reason, agreed: 0, unused: 10 }).total)) },
   car: { title: 'Car registration tax in Lithuania', text: 'The one-time tax by CO₂ and fuel.', lines: ['diesel', 'petrol'].map(fuel => range(40, 8).map(co2 => rules.car({ co2, fuel }))) },
 };
 const pages = {
@@ -46,6 +50,8 @@ const pages = {
   'rent-or-buy': { title: 'Rent or buy?', lines: [home.map(r => r.buy), home.map(r => r.rent)] },
   invest: { title: 'What could it grow to?', lines: [grow(0.06), grow(0.045)] },
   options: { title: 'What could an option make or lose?', lines: [0.5, 0.001].map(years => range(40, 1.5).map(x => finance.option({ spot: 70 + x, strike: 100, years, swing: 30, rate: 2, put: false }).price)) },
+  tracker: { title: 'Track your investments', lines: [grow(0.07), grow(0.001)] },
+  return: { title: 'What did it really earn?', lines: [grow(0.09), grow(0.04)] },
   retire: { title: 'Will the money last?', lines: [grow(0.05), grow(0.02)] },
   debts: { title: 'Which debt first?', lines: [debts('minimums'), debts('rate')] },
 };
@@ -90,10 +96,12 @@ function picture({ title, lines }) {
 
 mkdirSync(out, { recursive: true });
 const work = mkdtempSync(join(tmpdir(), 'share-'));
-for (const [id, topic] of Object.entries({ ...topics, ...pages })) {
+const draw = async ([id, topic]) => {
   if (id in topics) writeFileSync(new URL(`${id}.html`, out), page(id, topic));
   const source = join(work, `${id}.html`);
   writeFileSync(source, picture(topic));
-  execFileSync(chrome, ['--headless', '--disable-gpu', '--hide-scrollbars', '--window-size=1200,630', `--user-data-dir=${join(work, 'profile')}`, `--screenshot=${new URL(`${id}.png`, out).pathname.replaceAll('%20', ' ')}`, pathToFileURL(source).href], { stdio: 'ignore', timeout: 60000 });
-}
+  await promisify(execFile)(chrome, ['--headless', '--disable-gpu', '--hide-scrollbars', '--window-size=1200,630', `--user-data-dir=${join(work, `profile-${id}`)}`, `--screenshot=${new URL(`${id}.png`, out).pathname.replaceAll('%20', ' ')}`, pathToFileURL(source).href], { timeout: 60000 });
+};
+const waiting = Object.entries({ ...topics, ...pages });
+await Promise.all(Array.from({ length: 4 }, async () => { while (waiting.length) await draw(waiting.shift()); }));
 rmSync(work, { recursive: true });

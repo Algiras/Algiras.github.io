@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 export const SITE = 'https://algiras.github.io';
-export const CALCULATORS = ['lithuania', 'loans', 'rent-or-buy', 'invest', 'options', 'retire', 'debts'];
+export const CALCULATORS = ['lithuania', 'loans', 'rent-or-buy', 'invest', 'options', 'tracker', 'return', 'retire', 'debts'];
 // Live pages the home page does not link to directly.
 const MORE = ['author/', 'drops/', 'memory-palace/', 'privacy.html'];
 const at = path => new URL(`../public/${path}`, import.meta.url);

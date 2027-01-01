@@ -1,0 +1,36 @@
+/// The yearly return of money paid in and taken out on different days.
+namespace finance
+
+/// Returned when no yearly rate explains the payments.
+pub const NO_RETURN: f64 = -1000.0
+
+/// What the payments are worth on the first day, when money grows by `factor` a year.
+fn worth(amounts: [f64], years: [f64], factor: f64) -> f64 {
+    let sum: f64 = 0.0
+    for i in 0..amounts.len() { sum = sum + amounts[i] * std.f64.pow(factor, -years[i]) }
+    sum
+}
+
+/// Percent a year. Money paid in is negative in `amounts`, money received is positive, and `years`
+/// counts from the first payment. Everything lost is -100.
+pub fn yearly_return(amounts: [f64], years: [f64]) -> f64 {
+    let n = amounts.len()
+    if n == 0 || years.len() != n { return NO_RETURN }
+    let paid: f64 = 0.0
+    let received: f64 = 0.0
+    for i in 0..n {
+        if !(years[i] >= 0.0 && years[i] <= 200.0) || !(amounts[i] > -1.0e15 && amounts[i] < 1.0e15) { return NO_RETURN }
+        if amounts[i] < 0.0 { paid = paid - amounts[i] } else { received = received + amounts[i] }
+    }
+    if paid == 0.0 { return NO_RETURN }
+    if received == 0.0 { return -100.0 }
+    let low: f64 = 0.01
+    let high: f64 = 1000.0
+    if !(worth(amounts, years, low) > 0.0) || !(worth(amounts, years, high) < 0.0) { return NO_RETURN }
+    for _ in 0..200u64 {
+        // The middle by ratio, because the range spans five powers of ten.
+        let middle = std.f64.sqrt(low * high)
+        if worth(amounts, years, middle) > 0.0 { low = middle } else { high = middle }
+    }
+    (low - 1.0) * 100.0
+}

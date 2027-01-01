@@ -53,6 +53,9 @@ function drawCards(finance, rate) {
   const pay = (extra, order) => finance.debts(list, extra, order).totals;
   const slow = pay(0, 'minimums'), fast = pay(300, 'rate');
   spark($('art-debts'), { lines: [slow.map((_, i) => fast[i] ?? 0), slow] });
+  const grown = rate => Array.from({ length: 11 }, (_, i) => 100 * (1 + rate) ** i);
+  spark($('art-tracker'), { stack: [[20, 22, 24, 30, 31, 36, 40], [10, 11, 15, 16, 20, 21, 24], [4, 6, 5, 9, 8, 12, 15]] });
+  spark($('art-return'), { lines: [grown(0.09), grown(0.04)] });
   const sheet = (x, turn, kind) => svg('g', { transform: `translate(${x} 12) rotate(${turn} 22 30)`, class: 'sheet' },
     svg('rect', { width: 44, height: 60, rx: 4 }), ...[14, 24, 34].map(y => svg('path', { d: `M9 ${y}h${kind && y > 30 ? 16 : 26}` })));
   $('art-documents').replaceChildren(svg('svg', { viewBox: '0 0 240 84' }, sheet(48, -10, 1), sheet(98, 0, 0), sheet(148, 10, 1)));

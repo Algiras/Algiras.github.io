@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://*.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>Return on investment calculator, per year</title>
+  <meta name="description" content="See what an investment really earned a year, after inflation, when you added money along the way, and how that compares.">
+  <link rel="canonical" href="https://algiras.github.io/return.html">
+  <meta property="og:title" content="Return on investment calculator, per year">
+  <meta property="og:description" content="See what an investment really earned a year, after inflation, when you added money along the way, and how that compares.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://algiras.github.io/return.html">
+  <meta property="og:image" content="https://algiras.github.io/share/return.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#1e1f20" media="(prefers-color-scheme: dark)">
+  <meta name="robots" content="max-image-preview:large">
+  <meta property="og:site_name" content="Algimantas Krasauskas">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Return on investment calculator, per year", "description": "See what an investment really earned a year, after inflation, when you added money along the way, and how that compares.", "url": "https://algiras.github.io/return.html", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "browserRequirements": "Needs WebAssembly", "isAccessibleForFree": true, "inLanguage": "en", "offers": {"@type": "Offer", "price": 0, "priceCurrency": "EUR"}, "author": {"@type": "Person", "@id": "https://algiras.github.io/#me", "name": "Algimantas Krasauskas", "url": "https://algiras.github.io/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://algiras.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Return on investment calculator, per year", "item": "https://algiras.github.io/return.html"}]}]}</script>
+  <link rel="stylesheet" href="site/style.css">
+</head>
+<body>
+  <nav class="bar" aria-label="Main">
+    <a class="name" href="index.html">Algimantas Krasauskas</a>
+    <a href="loans.html">Loans</a>
+    <a href="rent-or-buy.html">Rent or buy</a>
+    <a href="invest.html">Invest</a>
+    <a href="options.html">Options</a>
+    <a href="tracker.html">Tracker</a>
+    <a href="retire.html">Retirement</a>
+    <a href="debts.html">Debts</a>
+    <a href="lithuania.html">Lithuania</a>
+    <a href="documents.html">Documents</a>
+  </nav>
+  <main>
+    <h1>What did it really earn?</h1>
+    <p class="soft" id="source">Turns what you put in and what you have now into a return a year, so you can compare it with anything else.</p>
+    <p class="notice" id="notice" role="status"></p>
+
+    <div class="tool">
+      <form id="form">
+        <label>Put in at the start, € <input name="initial" type="number" min="0" max="1000000000" step="any" required inputmode="decimal"></label>
+        <label>Added later, in all, € <input name="added" type="number" min="0" max="1000000000" step="any" required inputmode="decimal"></label>
+        <label>Worth at the end, with dividends, € <input name="final" type="number" min="0" max="1000000000" step="any" required inputmode="decimal"></label>
+        <div class="pair">
+          <label>It took <input name="length" type="number" min="1" max="36500" step="any" required inputmode="decimal"></label>
+          <label>Counted in <select name="unit"><option value="years">Years</option><option value="months">Months</option><option value="days">Days</option></select></label>
+        </div>
+        <label>Inflation a year, % <input name="inflation" type="number" min="-5" max="100" step="any" required inputmode="decimal"></label>
+      </form>
+
+      <div class="results" id="results" hidden>
+        <section aria-live="polite">
+          <div class="figure" id="answer"></div>
+          <p id="explain"></p>
+          <dl class="facts" id="facts"></dl>
+        </section>
+        <section id="compare">
+          <h2>The same money elsewhere</h2>
+          <p class="soft">What you would have if it had grown at these rates instead.</p>
+          <ul id="others"></ul>
+        </section>
+      </div>
+    </div>
+    <section class="rules">
+      <h2>Where the numbers come from</h2>
+      <p class="small soft">Only from you. The result is arithmetic on the numbers you enter, with no outside figures.</p>
+    </section>
+    <p class="small soft" style="margin-top: 3rem">Assumes the money you added went in evenly, month by month. Taxes and fees count only if your end amount is already after them. To keep a list of everything you own, use the <a href="tracker.html">investment tracker</a>. This is not financial advice.</p>
+  </main>
+  <footer>
+    <nav class="links" aria-label="Profiles and privacy"><a rel="me" href="https://github.com/Algiras">GitHub</a><a rel="me" href="https://www.linkedin.com/in/asimplek">LinkedIn</a><a rel="me" href="https://www.goodreads.com/author/show/73059719.Algimantas_Krasauskas">Goodreads</a><a rel="me" href="https://www.amazon.com/author/algimantas-krasauskas">Amazon</a><a href="privacy.html">Privacy and terms</a></nav>
+    <div id="data"></div>
+  </footer>
+  <script type="module" src="site/return.js"></script>
+</body>
+</html>
