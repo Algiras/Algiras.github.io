@@ -2,7 +2,7 @@ import { cleanHolding, fromOld, OLD_KEY } from './holdings.js';
 
 // Everything the tools remember lives in this one browser entry.
 const KEY = 'toolbox', OLD_RETURN = 'roi-calculator-inputs';
-const SECTIONS = ['home', 'loans', 'retire', 'invest', 'options', 'debts', 'buy', 'return', 'rates', 'ltHomes', 'ltBuy', 'ltSell', 'ltRent', 'ltShares', 'ltPay', 'ltJobless', 'ltChildcare', 'ltSick', 'ltStaff', 'ltReceive', 'ltPension', 'ltSelf', 'ltCar', 'ltOldAge', 'ltBaby', 'ltLeaving'];
+const SECTIONS = ['home', 'loans', 'retire', 'invest', 'options', 'debts', 'buy', 'return', 'rates', 'ltHomes', 'ltBuy', 'ltSell', 'ltRent', 'ltShares', 'ltPay', 'ltJobless', 'ltChildcare', 'ltSick', 'ltStaff', 'ltReceive', 'ltPension', 'ltSelf', 'ltCar', 'ltOldAge', 'ltBaby', 'ltLeaving', 'contract'];
 
 /** Keeps only known sections holding plain values, so a damaged backup cannot break a page. */
 export function clean(data) {
@@ -51,4 +51,10 @@ export function restore(text) {
   localStorage.setItem(KEY, JSON.stringify(clean(file.data)));
 }
 
-export const erase = () => [KEY, OLD_KEY, OLD_RETURN, 'config-platforms'].forEach(key => localStorage.removeItem(key));
+/** What is filled in a contract's blanks. It can be private, so it only lasts as long as the tab. */
+export const BLANKS_KEY = 'contract-blanks';
+
+export const erase = () => {
+  [KEY, OLD_KEY, OLD_RETURN, 'config-platforms'].forEach(key => localStorage.removeItem(key));
+  try { sessionStorage.removeItem(BLANKS_KEY); } catch { /* Nothing could have been kept there. */ }
+};

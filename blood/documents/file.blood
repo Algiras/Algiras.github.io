@@ -1,0 +1,47 @@
+/// The parts every PDF needs: numbers, numbered objects and the table at the end.
+namespace documents
+
+fn push_digits(mut to: Vec<u8>, x: u64, least: u64) {
+    let size: u64 = 1
+    let rest = x / 10
+    while rest > 0 {
+        size += 1
+        rest = rest / 10
+    }
+    for _ in size..std.num.max(size, least) { to.push_byte(48) }
+    to.push_u64(x)
+}
+
+/// A coordinate with two decimals. Nothing on the page is below zero.
+fn push_place(mut to: Vec<u8>, x: f64) {
+    let n = std.f64.round(std.f64.max(x, 0.0) * 100.0).to_u64()
+    to.push_u64(n / 100)
+    to.push_byte(46)
+    push_digits(mut to, n % 100, 2)
+    to.push_byte(32)
+}
+
+fn begin(mut to: Vec<u8>, mut starts: Vec<u64>) {
+    starts.push(to.len())
+    to.push_u64(starts.len())
+    to.push_str(" 0 obj\n")
+}
+
+/// Ends the file. Object 1 is the catalog and `info` the number of the object with the title.
+fn close_file(mut to: Vec<u8>, starts: Vec<u64>, info: u64) {
+    let table = to.len()
+    to.push_str("xref\n0 ")
+    to.push_u64(starts.len() + 1)
+    to.push_str("\n0000000000 65535 f \n")
+    for start in starts.view_of() {
+        push_digits(mut to, start, 10)
+        to.push_str(" 00000 n \n")
+    }
+    to.push_str("trailer\n<< /Root 1 0 R /Info ")
+    to.push_u64(info)
+    to.push_str(" 0 R /Size ")
+    to.push_u64(starts.len() + 1)
+    to.push_str(" >>\nstartxref\n")
+    to.push_u64(table)
+    to.push_str("\n%%EOF\n")
+}

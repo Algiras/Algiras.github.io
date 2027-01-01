@@ -53,26 +53,6 @@ fn width(text: [u8], size: f64) -> f64 {
     sum.to_f64() * size / 1000.0
 }
 
-fn push_digits(mut to: Vec<u8>, x: u64, least: u64) {
-    let size: u64 = 1
-    let rest = x / 10
-    while rest > 0 {
-        size += 1
-        rest = rest / 10
-    }
-    for _ in size..std.num.max(size, least) { to.push_byte(48) }
-    to.push_u64(x)
-}
-
-/// A coordinate with two decimals. Nothing on the page is below zero.
-fn push_place(mut to: Vec<u8>, x: f64) {
-    let n = std.f64.round(std.f64.max(x, 0.0) * 100.0).to_u64()
-    to.push_u64(n / 100)
-    to.push_byte(46)
-    push_digits(mut to, n % 100, 2)
-    to.push_byte(32)
-}
-
 fn push_grouped(mut to: Vec<u8>, x: u64) {
     if x >= 1000 {
         push_grouped(mut to, x / 1000)
@@ -258,12 +238,6 @@ fn table_page(rows: [f64], from: u64, columns: Vec<str>, note: str, page: u64, p
     to
 }
 
-fn begin(mut to: Vec<u8>, mut starts: Vec<u64>) {
-    starts.push(to.len())
-    to.push_u64(starts.len())
-    to.push_str(" 0 obj\n")
-}
-
 /// `text` has a line each for the title, what is under it, the heading of the comparison, the heading of the
 /// graph, the note under every page and the six column names, then facts of 2 cells and comparison rows of 5,
 /// with tabs between cells. Empty when the input does not work.
@@ -313,18 +287,6 @@ pub fn draw_schedule(rows: [f64], text: str) -> Vec<u8> {
         for c in content.view_of() { to.push_byte(c) }
         to.push_str("\nendstream\nendobj\n")
     }
-    let table = to.len()
-    to.push_str("xref\n0 ")
-    to.push_u64(starts.len() + 1)
-    to.push_str("\n0000000000 65535 f \n")
-    for start in starts.view_of() {
-        push_digits(mut to, start, 10)
-        to.push_str(" 00000 n \n")
-    }
-    to.push_str("trailer\n<< /Root 1 0 R /Info 5 0 R /Size ")
-    to.push_u64(starts.len() + 1)
-    to.push_str(" >>\nstartxref\n")
-    to.push_u64(table)
-    to.push_str("\n%%EOF\n")
+    close_file(mut to, starts, 5)
     to
 }

@@ -26,6 +26,21 @@ export async function openDocuments(source = new URL('./wasm/documents.wasm', im
       return grow(rows.length * 64 + 65536, (wasm, heap) => [wasm.documents_schedule, heap.put(rows), heap.put(words)]);
     },
 
+    /**
+     * A contract written in Markdown. `fonts` are the bytes of the regular, bold and italic font.
+     * Returns the PDF, or with `preview` what is on each page.
+     */
+    contract({ text, caption, size, numbered }, fonts, preview = false) {
+      const words = new TextEncoder().encode(text), under = new TextEncoder().encode(caption), files = new Uint8Array(fonts.reduce((sum, f) => sum + f.length, 0));
+      fonts.reduce((at, font) => { files.set(font, at); return at + font.length; }, 0);
+      const made = grow(words.length * 16 + 262144, (wasm, heap) => [(...parts) => wasm.documents_contract(...parts.slice(0, 8), size, +numbered, +preview, ...parts.slice(8)),
+        heap.put(words), heap.put(under), heap.put(files), heap.put(Uint32Array.from(fonts, f => f.length))]);
+      if (!made || !preview) return made;
+      const [first, ...rest] = new TextDecoder().decode(made).split('\n'), [pages, missing] = first.split('\t');
+      return { missing, pages: Array.from({ length: Number(pages) }, (_, page) => rest.map(line => line.split('\t')).filter(part => Number(part[0]) === page)
+        .map(([, x, y, high, face, wide, words]) => ({ x: Number(x), y: Number(y), size: Number(high), face: Number(face), wide: Number(wide), text: words }))) };
+    },
+
     /** `files` is [{ bytes, pick }]; `pick` is like "1-3,7", and empty means every page. */
     join(files) {
       const total = files.reduce((sum, file) => sum + file.bytes.length, 0);

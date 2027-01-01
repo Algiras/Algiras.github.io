@@ -60,6 +60,8 @@ function drawCards(finance, rate) {
   spark($('art-return'), { lines: [grown(0.09), grown(0.04)] });
   const sheet = (x, turn, kind) => svg('g', { transform: `translate(${x} 12) rotate(${turn} 22 30)`, class: 'sheet' },
     svg('rect', { width: 44, height: 60, rx: 4 }), ...[14, 24, 34].map(y => svg('path', { d: `M9 ${y}h${kind && y > 30 ? 16 : 26}` })));
+  $('art-contract').replaceChildren(svg('svg', { viewBox: '0 0 240 84' }, sheet(70, -4, 1),
+    svg('path', { d: 'M128 58c8-26 18-30 15-12s-9 16-2 4 12-12 11-3 6 6 11-2 8-4 8 1 8 3 15-3', fill: 'none', stroke: 'var(--s1)', 'stroke-width': 2, 'stroke-linecap': 'round' }), svg('path', { d: 'M126 66h66', stroke: 'var(--line)', 'stroke-width': 2 })));
   $('art-documents').replaceChildren(svg('svg', { viewBox: '0 0 240 84' }, sheet(48, -10, 1), sheet(98, 0, 0), sheet(148, 10, 1)));
 }
 
