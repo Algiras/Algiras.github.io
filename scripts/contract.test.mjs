@@ -39,6 +39,17 @@ test('a heading stays with the text under it', () => {
   }
 });
 
+test('signatures never stand alone on a page', () => {
+  for (const before of ['Last clause', '## Ending\n\n1.1. Last clause', '| Last clause | b |', '[center: Last clause]']) for (let n = 25; n < 50; n++) {
+    const made = view(`${'line  \n'.repeat(n)}\n\n${before}\n\n[signatures: Seller | Buyer]`), pages = lines(made);
+    const at = pages.findIndex(p => p.some(line => line.includes('Seller')));
+    assert.ok(pages[at].some(line => line.includes('Last clause')), `${before} ${n}`);
+    if (before.startsWith('##')) assert.ok(pages[at].includes('Ending'), `${n}`);
+    assert.equal(pages.flat().filter(line => line === 'line').length, n);
+    for (const p of made.pages.flat()) assert.ok(p.y >= 70 && p.y <= 775);
+  }
+});
+
 test('characters the fonts lack are reported, and Lithuanian is not among them', () => {
   assert.equal(view('ąčęėįšųūž ĄČĘĖĮŠŲŪŽ „“ – € №').missing, '');
   assert.equal(view('中 and 😀 and 中').missing, '中😀');
