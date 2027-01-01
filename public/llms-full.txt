@@ -495,7 +495,7 @@ Compare Euribor and fixed rates, extra payments and switching banks, using the l
 - `lumpYear`: The one-off comes after, years. Takes a number from 1 to 40.
 - `income`: Take-home pay a month, €. Takes a number from 0 to 1000000.
 - `debts`: Other loan payments, €. Takes a number from 0 to 1000000.
-- `first`: This is our first home. Takes `true` or `false`.
+- `home`: Homes and home loans so far. Takes `first` (No property now or in the last 5 years), `owned` (Own property, but never had a home loan), `half` (Have home loans, each more than half repaid), `another` (Have a home loan, less than half repaid).
 - `otherA`: Compare with, years. Takes a number from 1 to 40.
 - `otherB`: And with, years. Takes a number from 1 to 40.
 - `startMonth`: First payment, month. Takes text.
@@ -509,7 +509,7 @@ Compare Euribor and fixed rates, extra payments and switching banks, using the l
 
 ### Good to know
 
-- Limits since 1 August 2026: all your loan payments may take up to 50% of take-home pay, with the new loan tested at 6% or your own rate if it is higher. A first home needs 10% of the price, and a further home loan normally 30%. Banks can be stricter. Sources: Bank of Lithuania on income and own money.
+- Limits since 1 August 2026: all your loan payments may take up to 50% of take-home pay, with the new loan tested at 6% or your own rate if it is higher. You need 10% of the price yourself if none of the borrowers owns property or has owned any in the last 5 years, and 15% for a first home loan when one of you has. A further home loan needs 30%, or 15% once more than half of each earlier one is repaid. If you are moving and will sell your old home, the bank can take less at first. Banks can be stricter. Sources: Bank of Lithuania on income and own money.
 - 
 - The month of each rate is shown at the top of the page. Your bank uses the Euribor of a set day, which can differ from the monthly average.
 - These are estimates to help you ask better questions, not an offer or financial advice. Insurance, fees and taxes are not included.

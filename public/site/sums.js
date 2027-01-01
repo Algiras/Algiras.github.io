@@ -1,3 +1,8 @@
+import { code } from './lithuania-rules.js';
+
+/** What the household owns and owes already, in the order of OWN_MONEY in blood/finance/sums.blood. */
+const HOMES = ['first', 'owned', 'half', 'another'];
+
 /** Names what goes in and comes out of the smaller sums in blood/finance/sums.blood. `finance` is the opened finance module. */
 export function openSums(finance) {
   const ask = finance.sums;
@@ -8,9 +13,9 @@ export function openSums(finance) {
       return { principal, rate, share };
     },
 
-    /** How much a bank in Lithuania may lend, and which limit decides. */
-    lendingLimit({ price, down, income, debts, months, rate, first }) {
-      const [testRate, room, byIncome, needed, enoughIncome, enoughDown, overIncome, missingDown] = ask('lendingLimit', [price, down, income, debts, months, rate, !!first], 8);
+    /** How much a bank in Lithuania may lend, and which limit decides. `home` is one of HOMES. */
+    lendingLimit({ price, down, income, debts, months, rate, home }) {
+      const [testRate, room, byIncome, needed, enoughIncome, enoughDown, overIncome, missingDown] = ask('lendingLimit', [price, down, income, debts, months, rate, code(HOMES, home)], 8);
       return { testRate, room, byIncome, needed, enoughIncome: enoughIncome === 1, enoughDown: enoughDown === 1, overIncome, missingDown };
     },
 

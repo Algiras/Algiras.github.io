@@ -15,7 +15,7 @@ export function upgradeHomes(values) {
 const WHO = ['me', 'partner', 'both', 'half'], LIVES = ['none', 'me', 'partner', 'both'], RELIEF = ['usual', 'second', 'severe', 'moderate'];
 const JOBS = ['homeTax', 'buying', 'youngFamily', 'otherIncome', 'renting', 'shares', 'jobless', 'childcare', 'pay', 'selfEmployed', 'pensionFund', 'staffOptions', 'sick', 'receiving', 'car', 'oldAge', 'baby', 'leaving', 'properties', 'sale'];
 
-const code = (list, choice) => {
+export const code = (list, choice) => {
   if (!list.includes(choice)) throw new Error(`Choose one of: ${list.join(', ')}.`);
   return list.indexOf(choice);
 };

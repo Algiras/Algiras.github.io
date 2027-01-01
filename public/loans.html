@@ -76,7 +76,14 @@
             <label>Take-home pay a month, € <input name="income" type="number" min="0" max="1000000" step="any" required inputmode="decimal"></label>
             <label>Other loan payments, € <input name="debts" type="number" min="0" max="1000000" step="any" required inputmode="decimal"></label>
           </div>
-          <label class="check"><input name="first" type="checkbox"> This is our first home</label>
+          <label>Homes and home loans so far
+            <select name="home">
+              <option value="first">No property now or in the last 5 years</option>
+              <option value="owned">Own property, but never had a home loan</option>
+              <option value="half">Have home loans, each more than half repaid</option>
+              <option value="another">Have a home loan, less than half repaid</option>
+            </select>
+          </label>
         </fieldset>
       </form>
 
@@ -90,7 +97,7 @@
         <section id="limits">
           <h2>Would a bank in Lithuania lend this?</h2>
           <div class="verdict" id="verdict"></div>
-          <p class="small soft">Limits since 1 August 2026: all your loan payments may take up to 50% of take-home pay, with the new loan tested at 6% or your own rate if it is higher. A first home needs 10% of the price, and a further home loan normally 30%. Banks can be stricter. Sources: Bank of Lithuania on <a href="https://www.lb.lt/lt/duk/kas-yra-dsti-santykis">income</a> and <a href="https://www.lb.lt/lt/naujienos/nuo-rugpjucio-1-d-daugiau-galimybiu-pirma-busta-perkantiesiems-grieztesni-reikalavimai-imantiems-antra-ar-paskesne-busto-paskola">own money</a>.</p>
+          <p class="small soft">Limits since 1 August 2026: all your loan payments may take up to 50% of take-home pay, with the new loan tested at 6% or your own rate if it is higher. You need 10% of the price yourself if none of the borrowers owns property or has owned any in the last 5 years, and 15% for a first home loan when one of you has. A further home loan needs 30%, or 15% once more than half of each earlier one is repaid. If you are moving and will sell your old home, the bank can take less at first. Banks can be stricter. Sources: Bank of Lithuania on <a href="https://www.lb.lt/lt/duk/kas-yra-dsti-santykis">income</a> and <a href="https://www.lb.lt/lt/naujienos/nuo-rugpjucio-1-d-daugiau-galimybiu-pirma-busta-perkantiesiems-grieztesni-reikalavimai-imantiems-antra-ar-paskesne-busto-paskola">own money</a>.</p>
         </section>
 
         <section>

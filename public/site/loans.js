@@ -195,9 +195,9 @@ try {
   const now = new Date(), next = new Date(now.getFullYear(), now.getMonth() + 1);
   const bound = bindForm(form, 'loans', {
     country: 'LT', price: 150000, down: 22500, years: 25, term: '6m', ...offer, fixedYears: 5, extra: 100, lump: 0, lumpYear: 5,
-    income: 2500, debts: 0, first: true, owed: 90000, yearsLeft: 20, marginNow: 1.9, marginNew: 1.4, cost: 800,
+    income: 2500, debts: 0, home: 'first', owed: 90000, yearsLeft: 20, marginNow: 1.9, marginNew: 1.4, cost: 800,
     otherA: 20, otherB: 30, way: 'equal', startMonth: next.getMonth() + 1, startYear: next.getFullYear(),
-  }, show);
+  }, show, ({ first, ...values }) => (first === undefined ? values : { home: String(first) === 'true' ? 'first' : 'another', ...values }));
   onResize($('owed'), () => redraw());
   onResize($('length-owed'), () => redrawLengths());
 } catch (error) {
