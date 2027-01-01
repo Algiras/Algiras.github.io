@@ -1,40 +1,58 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Drops: a film drawn by WebAssembly</title>
-    <meta name="description" content="An 8 second looping film. Blood code compiled to WebAssembly draws every pixel in your browser." />
-    <style>
-      :root { color-scheme: dark; }
-      * { box-sizing: border-box; }
-      body { margin: 0; min-height: 100vh; background: #1f1f1f; color: #efefef; font: 16px/1.5 Inter, system-ui, sans-serif; }
-      main { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; }
-      a { color: #5cc8d3; }
-      h1 { margin: 16px 0 4px; font-size: 1.75rem; line-height: 1.2; }
-      p { margin: 0 0 16px; max-width: 62ch; color: #adb3b8; }
-      canvas { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 8px; background: #1e1f20; }
-      .controls { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
-      button { min-width: 84px; min-height: 44px; border: 0; border-radius: 8px; background: #2f6bc2; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
-      button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-      input { flex: 1; min-width: 0; height: 44px; accent-color: #5cc8d3; }
-      output, #speed { font-variant-numeric: tabular-nums; }
-      #speed { margin-top: 8px; font-size: 0.875rem; }
-    </style>
-  </head>
-  <body>
-    <main>
-      <a href="../index.html">Back to the site</a>
-      <h1>Drops</h1>
-      <p>Code written in Blood and compiled to WebAssembly draws every pixel here. A frame depends only on its time, so you can drag to any moment.</p>
-      <canvas id="screen" width="960" height="540" role="img" aria-label="Glossy teal and blue drops merging and splitting"></canvas>
-      <div class="controls">
-        <button id="play" type="button">Play</button>
-        <input id="time" type="range" min="0" max="8" step="0.01" value="0" aria-label="Time in seconds" />
-        <output id="clock">0.0 s</output>
-      </div>
-      <p id="speed" role="status"></p>
-    </main>
-    <script type="module" src="player.js"></script>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://*.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>Drops: a film drawn by WebAssembly</title>
+  <meta name="description" content="An 8 second looping film. Blood code compiled to WebAssembly draws every pixel in your browser.">
+  <link rel="canonical" href="https://algiras.github.io/drops/">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#1e1f20" media="(prefers-color-scheme: dark)">
+  <meta name="robots" content="max-image-preview:large">
+  <meta property="og:title" content="Drops: a film drawn by WebAssembly">
+  <meta property="og:description" content="An 8 second looping film. Blood code compiled to WebAssembly draws every pixel in your browser.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://algiras.github.io/drops/">
+  <meta property="og:image" content="https://algiras.github.io/share/home.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="og:site_name" content="Algimantas Krasauskas">
+  <link rel="stylesheet" href="../site/style.css">
+  <style>
+    canvas { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; background: #1e1f20; margin-top: 1.5rem; }
+    .controls { display: flex; align-items: center; gap: 0.8rem; margin-top: 0.8rem; }
+    .controls button { min-width: 84px; }
+    .controls input { flex: 1; min-width: 0; padding: 0; border: 0; background: none; accent-color: var(--accent); }
+    output, #speed { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <nav class="bar" aria-label="Main">
+    <a class="name" href="../index.html">Algimantas Krasauskas</a>
+    <a href="../index.html#toolbox">Tools</a>
+    <a href="../index.html#work">Work</a>
+    <a href="../index.html#books">Books</a>
+    <a href="../research.html">Research</a>
+    <a href="../about.html">About</a>
+  </nav>
+  <main>
+    <h1>Drops</h1>
+    <p>Code written in Blood and compiled to WebAssembly draws every pixel here. A frame depends only on its time, so you can drag to any moment.</p>
+    <canvas id="screen" width="960" height="540" role="img" aria-label="Glossy teal and blue drops merging and splitting"></canvas>
+    <div class="controls">
+      <button id="play" class="main" type="button">Play</button>
+      <input id="time" type="range" min="0" max="8" step="0.01" value="0" aria-label="Time in seconds" />
+      <output id="clock">0.0 s</output>
+    </div>
+    <p id="speed" role="status"></p>
+  </main>
+
+  <footer>
+    <nav class="links" aria-label="Profiles and privacy"><a rel="me" href="https://github.com/Algiras">GitHub</a><a rel="me" href="https://www.linkedin.com/in/asimplek">LinkedIn</a><a rel="me" href="https://www.goodreads.com/author/show/73059719.Algimantas_Krasauskas">Goodreads</a><a rel="me" href="https://www.amazon.com/author/algimantas-krasauskas">Amazon</a><a href="../privacy.html">Privacy and terms</a></nav>
+  </footer>
+  <script type="module" src="../site/privacy.js"></script>
+  <script type="module" src="player.js"></script>
+</body>
 </html>

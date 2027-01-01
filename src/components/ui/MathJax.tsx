@@ -1,4 +1,4 @@
-import { useMantineColorScheme } from '@mantine/core';
+import { useComputedColorScheme } from '@mantine/core';
 import React, { useEffect, useRef } from 'react';
 
 interface MathJaxProps {
@@ -13,7 +13,7 @@ const MathJax: React.FC<MathJaxProps> = ({
   className = '',
 }) => {
   const mathRef = useRef<HTMLDivElement>(null);
-  const { colorScheme } = useMantineColorScheme();
+  const colorScheme = useComputedColorScheme('light');
 
   useEffect(() => {
     const loadMathJax = async () => {

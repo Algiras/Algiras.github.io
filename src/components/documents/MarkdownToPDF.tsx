@@ -12,7 +12,7 @@ import {
   Text,
   Textarea,
   Title,
-  useMantineColorScheme,
+  useComputedColorScheme,
   useMantineTheme,
 } from '@mantine/core';
 import {
@@ -51,7 +51,7 @@ interface DocumentTemplate {
 }
 
 const MarkdownToPDF: React.FC = () => {
-  const { colorScheme } = useMantineColorScheme();
+  const colorScheme = useComputedColorScheme('light');
   const theme = useMantineTheme();
   const isDark = colorScheme === 'dark';
   const previewRef = useRef<HTMLDivElement>(null);
@@ -638,7 +638,7 @@ function greet(name) {
     <div className="space-y-6">
       <Card shadow="sm" padding="lg" radius="md" withBorder>
         <Group justify="space-between" mb="md">
-          <Title order={2} className="flex items-center gap-2">
+          <Title order={2} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <FileText size={24} />
             Markdown to PDF Converter
           </Title>

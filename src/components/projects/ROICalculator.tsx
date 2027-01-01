@@ -10,7 +10,6 @@ import {
   Tabs,
   Text,
   Title,
-  useMantineColorScheme,
 } from '@mantine/core';
 import {
   Calculator,
@@ -68,8 +67,6 @@ interface _ROIResult {
 */
 
 const ROICalculator: React.FC = () => {
-  const { colorScheme } = useMantineColorScheme();
-  const isDark = colorScheme === 'dark';
 
   const defaultInputs: ROIInput = {
     initialInvestment: 10000,
@@ -195,15 +192,15 @@ const ROICalculator: React.FC = () => {
       {
         name: 'Initial Investment',
         value: inputs.initialInvestment,
-        color: '#8884d8',
+        color: 'var(--s1)',
       },
       {
         name: 'Additional Investments',
         value: inputs.additionalInvestments,
-        color: '#82ca9d',
+        color: 'var(--s2)',
       },
-      { name: 'Net Profit', value: Math.max(0, netProfit), color: '#ffc658' },
-      { name: 'Total Return', value: totalReturn, color: '#ff7300' },
+      { name: 'Net Profit', value: Math.max(0, netProfit), color: 'var(--s3)' },
+      { name: 'Total Return', value: totalReturn, color: '#8b6fd6' },
     ];
   }, [results, inputs]);
 
@@ -275,17 +272,17 @@ const ROICalculator: React.FC = () => {
   }, [results]);
 
   const chartColors = {
-    primary: isDark ? '#8884d8' : '#6366f1',
-    secondary: isDark ? '#82ca9d' : '#10b981',
-    accent: isDark ? '#ffc658' : '#f59e0b',
-    danger: isDark ? '#ff7300' : '#ef4444',
+    primary: 'var(--s1)',
+    secondary: 'var(--s2)',
+    accent: 'var(--s3)',
+    danger: '#8b6fd6',
   };
 
   return (
     <>
       <Card shadow="sm" padding="lg" radius="md" withBorder>
         <Group justify="space-between" mb="md">
-          <Title order={2} className="flex items-center gap-2">
+          <Title order={2} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <TrendingUp size={24} />
             ROI Calculator
           </Title>
@@ -509,17 +506,17 @@ const ROICalculator: React.FC = () => {
                       <BarChart data={chartData}>
                         <CartesianGrid
                           strokeDasharray="3 3"
-                          stroke={isDark ? '#374151' : '#e5e7eb'}
+                          stroke={'var(--line)'}
                         />
                         <XAxis
                           dataKey="name"
-                          stroke={isDark ? '#9ca3af' : '#6b7280'}
+                          stroke={'var(--soft)'}
                         />
-                        <YAxis stroke={isDark ? '#9ca3af' : '#6b7280'} />
+                        <YAxis stroke={'var(--soft)'} />
                         <Tooltip
                           contentStyle={{
-                            backgroundColor: isDark ? '#1f2937' : '#ffffff',
-                            border: `1px solid ${isDark ? '#374151' : '#e5e7eb'}`,
+                            backgroundColor: 'var(--surface)',
+                            border: `1px solid ${'var(--line)'}`,
                             borderRadius: '8px',
                           }}
                         />
@@ -544,7 +541,7 @@ const ROICalculator: React.FC = () => {
                           cx="50%"
                           cy="50%"
                           outerRadius={80}
-                          fill="#8884d8"
+                          fill="var(--s1)"
                           dataKey="value"
                           label={({ name, percent }) =>
                             `${name} ${((percent || 0) * 100).toFixed(0)}%`
@@ -556,8 +553,8 @@ const ROICalculator: React.FC = () => {
                         </Pie>
                         <Tooltip
                           contentStyle={{
-                            backgroundColor: isDark ? '#1f2937' : '#ffffff',
-                            border: `1px solid ${isDark ? '#374151' : '#e5e7eb'}`,
+                            backgroundColor: 'var(--surface)',
+                            border: `1px solid ${'var(--line)'}`,
                             borderRadius: '8px',
                           }}
                         />
@@ -659,17 +656,17 @@ const ROICalculator: React.FC = () => {
                   <AreaChart data={timeSeriesData}>
                     <CartesianGrid
                       strokeDasharray="3 3"
-                      stroke={isDark ? '#374151' : '#e5e7eb'}
+                      stroke={'var(--line)'}
                     />
                     <XAxis
                       dataKey="period"
-                      stroke={isDark ? '#9ca3af' : '#6b7280'}
+                      stroke={'var(--soft)'}
                     />
-                    <YAxis stroke={isDark ? '#9ca3af' : '#6b7280'} />
+                    <YAxis stroke={'var(--soft)'} />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: isDark ? '#1f2937' : '#ffffff',
-                        border: `1px solid ${isDark ? '#374151' : '#e5e7eb'}`,
+                        backgroundColor: 'var(--surface)',
+                        border: `1px solid ${'var(--line)'}`,
                         borderRadius: '8px',
                       }}
                     />

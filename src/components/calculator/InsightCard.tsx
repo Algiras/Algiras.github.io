@@ -1,4 +1,4 @@
-import { ActionIcon, Box, Button, Card, Checkbox, Group, Stack, Text, ThemeIcon, useMantineColorScheme } from '@mantine/core';
+import { ActionIcon, Box, Button, Card, Checkbox, Group, Stack, Text, ThemeIcon, useComputedColorScheme } from '@mantine/core';
 import { AlertCircle, CheckCircle, Info, Lightbulb, X } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import React, { useState } from 'react';
@@ -41,7 +41,7 @@ export const InsightCard: React.FC<InsightCardProps> = ({
 }) => {
   const [isDismissed, setIsDismissed] = useState(false);
   const [dontShowAgain, setDontShowAgain] = useState(false);
-  const { colorScheme } = useMantineColorScheme();
+  const colorScheme = useComputedColorScheme('light');
   const isDark = colorScheme === 'dark';
 
   const config = INSIGHT_CONFIG[insight.type];
@@ -56,7 +56,7 @@ export const InsightCard: React.FC<InsightCardProps> = ({
 
   return (
     <Card
-      className="insight-card"
+     
       p="md"
       radius="md"
       withBorder

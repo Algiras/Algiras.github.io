@@ -219,7 +219,7 @@ export const PLATFORMS: Platform[] = [
 export const INVESTMENT_CATEGORIES = {
   P2P: { color: 'blue', label: 'P2P Lending' },
   Stock: { color: 'green', label: 'Stocks' },
-  Fund: { color: 'purple', label: 'Funds' },
+  Fund: { color: 'grape', label: 'Funds' },
   Crypto: { color: 'orange', label: 'Cryptocurrency' },
   RealEstate: { color: 'teal', label: 'Real Estate' },
   Alternative: { color: 'pink', label: 'Alternative' },

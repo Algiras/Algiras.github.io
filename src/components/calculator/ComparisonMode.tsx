@@ -1,4 +1,4 @@
-import { Badge, Box, Card, Group, SimpleGrid, Stack, Text, ThemeIcon, useMantineColorScheme } from '@mantine/core';
+import { Badge, Box, Card, Group, SimpleGrid, Stack, Text, ThemeIcon, useComputedColorScheme } from '@mantine/core';
 import { ArrowDown, ArrowUp, Minus } from 'lucide-react';
 import React, { ReactNode } from 'react';
 
@@ -27,7 +27,7 @@ export const ComparisonMode: React.FC<ComparisonModeProps> = ({
   compareMetrics,
   metricFormatter = (v) => String(v),
 }) => {
-  const { colorScheme } = useMantineColorScheme();
+  const colorScheme = useComputedColorScheme('light');
   const isDark = colorScheme === 'dark';
 
   if (scenarios.length < 2) {

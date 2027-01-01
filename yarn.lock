@@ -2061,7 +2061,6 @@ __metadata:
     qrcode.react: ^4.2.0
     react: ^18.2.0
     react-dom: ^18.2.0
-    react-ga4: ^2.1.0
     react-is: ^19.1.0
     react-router-dom: ^7.6.3
     recharts: ^3.1.0
@@ -6396,13 +6395,6 @@ __metadata:
   peerDependencies:
     react: ^18.3.1
   checksum: a752496c1941f958f2e8ac56239172296fcddce1365ce45222d04a1947e0cc5547df3e8447f855a81d6d39f008d7c32eab43db3712077f09e3f67c4874973e85
-  languageName: node
-  linkType: hard
-
-"react-ga4@npm:^2.1.0":
-  version: 2.1.0
-  resolution: "react-ga4@npm:2.1.0"
-  checksum: 314aa86dd7cb868535f26bfb8b537d3b3c20649c66b2b942fba72e081295441446932a4ae96499231c8a4836ab0a222a97b1bd03633b8cc1477991efe93444cd
   languageName: node
   linkType: hard
 

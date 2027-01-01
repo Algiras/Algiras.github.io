@@ -13,7 +13,6 @@ import {
   Text,
   ThemeIcon,
   Title,
-  useMantineColorScheme,
 } from '@mantine/core';
 import { useLocalStorage } from '@mantine/hooks';
 import {
@@ -856,32 +855,23 @@ const DashboardView: React.FC<{
   onClearAll,
 }) => {
   const COLORS = [
-    '#8884d8',
-    '#82ca9d',
-    '#ffc658',
-    '#ff7c7c',
-    '#8dd1e1',
-    '#d084d0',
-    '#ffb347',
-    '#87ceeb',
+    'var(--s1)',
+    'var(--s2)',
+    'var(--s3)',
+    '#8b6fd6',
+    '#c98a00',
+    '#d1578f',
   ];
   const [timeframe, setTimeframe] = React.useState<'1M' | '3M' | '1Y' | 'ALL'>(
     '1Y'
   );
   const fileRef = React.useRef<HTMLInputElement>(null);
-  const { colorScheme } = useMantineColorScheme();
 
   // Theme-aware chart styling
   const chartTheme = {
-    grid:
-      colorScheme === 'dark'
-        ? 'rgba(255, 255, 255, 0.1)'
-        : 'rgba(0, 0, 0, 0.1)',
-    text: colorScheme === 'dark' ? '#ffffff' : '#000000',
-    axis:
-      colorScheme === 'dark'
-        ? 'rgba(255, 255, 255, 0.6)'
-        : 'rgba(0, 0, 0, 0.6)',
+    grid: 'var(--line)',
+    text: 'var(--ink)',
+    axis: 'var(--soft)',
     background: 'transparent',
   };
 
@@ -967,7 +957,7 @@ const DashboardView: React.FC<{
             <Button
               size="xs"
               variant="gradient"
-              gradient={{ from: 'corporate', to: 'accent' }}
+              
               onClick={onNavigateToAnalytics}
             >
               Open Analytics
@@ -977,7 +967,7 @@ const DashboardView: React.FC<{
       </Group>
       {/* Key Metrics */}
       <SimpleGrid cols={{ base: 1, sm: 2, lg: 4 }} spacing="md">
-        <Card withBorder p="md" className="glass-effect">
+        <Card withBorder p="md">
           <Group justify="space-between" align="flex-start">
             <div>
               <Text size="sm" c="dimmed" fw={500}>
@@ -993,7 +983,7 @@ const DashboardView: React.FC<{
           </Group>
         </Card>
 
-        <Card withBorder p="md" className="glass-effect">
+        <Card withBorder p="md">
           <Group justify="space-between" align="flex-start">
             <div>
               <Text size="sm" c="dimmed" fw={500}>
@@ -1027,7 +1017,7 @@ const DashboardView: React.FC<{
           </Group>
         </Card>
 
-        <Card withBorder p="md" className="glass-effect">
+        <Card withBorder p="md">
           <Group justify="space-between" align="flex-start">
             <div>
               <Text size="sm" c="dimmed" fw={500}>
@@ -1063,7 +1053,7 @@ const DashboardView: React.FC<{
           </Group>
         </Card>
 
-        <Card withBorder p="md" className="glass-effect">
+        <Card withBorder p="md">
           <Group justify="space-between" align="flex-start">
             <div>
               <Text size="sm" c="dimmed" fw={500}>
@@ -1121,9 +1111,9 @@ const DashboardView: React.FC<{
       {/* Charts */}
       <Grid>
         <Grid.Col span={{ base: 12, lg: 8 }}>
-          <Card withBorder p="md" h={400} className="glass-effect">
+          <Card withBorder p="md" h={400}>
             <Group justify="space-between" mb="md">
-              <Title order={3} size="h4" className="animate-gradient-text">
+              <Title order={3} size="h4">
                 Performance Over Time
               </Title>
               <Group gap="xs">
@@ -1233,17 +1223,10 @@ const DashboardView: React.FC<{
                     });
                   }}
                   contentStyle={{
-                    backgroundColor:
-                      colorScheme === 'dark'
-                        ? 'rgba(30, 30, 30, 0.95)'
-                        : 'rgba(255, 255, 255, 0.95)',
+                    backgroundColor: 'var(--surface)',
                     border: `1px solid ${chartTheme.grid}`,
                     borderRadius: '8px',
                     color: chartTheme.text,
-                    boxShadow:
-                      colorScheme === 'dark'
-                        ? '0 4px 12px rgba(0, 0, 0, 0.3)'
-                        : '0 4px 12px rgba(0, 0, 0, 0.1)',
                   }}
                 />
                 <Legend
@@ -1273,9 +1256,9 @@ const DashboardView: React.FC<{
         </Grid.Col>
 
         <Grid.Col span={{ base: 12, lg: 4 }}>
-          <Card withBorder p="md" h={400} className="glass-effect">
+          <Card withBorder p="md" h={400}>
             <Group justify="space-between" mb="md">
-              <Title order={3} size="h4" className="animate-gradient-text">
+              <Title order={3} size="h4">
                 Allocation by Type
               </Title>
             </Group>
@@ -1301,11 +1284,7 @@ const DashboardView: React.FC<{
                     <Cell
                       key={`cell-${index}`}
                       fill={COLORS[index % COLORS.length]}
-                      stroke={
-                        colorScheme === 'dark'
-                          ? 'rgba(255, 255, 255, 0.1)'
-                          : 'rgba(0, 0, 0, 0.1)'
-                      }
+                      stroke="var(--surface)"
                       strokeWidth={1}
                     />
                   ))}
@@ -1346,9 +1325,9 @@ const DashboardView: React.FC<{
       </Grid>
 
       {/* Platform Performance */}
-      <Card withBorder p="md" className="glass-effect">
+      <Card withBorder p="md">
         <Group justify="space-between" mb="md">
-          <Title order={3} size="h4" className="animate-gradient-text">
+          <Title order={3} size="h4">
             Platform Performance
           </Title>
         </Group>
@@ -1388,17 +1367,10 @@ const DashboardView: React.FC<{
                 name === 'return' ? 'Return %' : name,
               ]}
               contentStyle={{
-                backgroundColor:
-                  colorScheme === 'dark'
-                    ? 'rgba(30, 30, 30, 0.95)'
-                    : 'rgba(255, 255, 255, 0.95)',
+                backgroundColor: 'var(--surface)',
                 border: `1px solid ${chartTheme.grid}`,
                 borderRadius: '8px',
                 color: chartTheme.text,
-                boxShadow:
-                  colorScheme === 'dark'
-                    ? '0 4px 12px rgba(0, 0, 0, 0.3)'
-                    : '0 4px 12px rgba(0, 0, 0, 0.1)',
               }}
             />
             <Legend
@@ -1411,15 +1383,15 @@ const DashboardView: React.FC<{
       </Card>
 
       {/* All Investments */}
-      <Card withBorder p="md" className="glass-effect">
+      <Card withBorder p="md">
         <Group justify="space-between" mb="md">
-          <Title order={3} size="h4" className="animate-gradient-text">
+          <Title order={3} size="h4">
             All Investments ({investments.length})
           </Title>
           <Button
             size="sm"
             variant="gradient"
-            gradient={{ from: 'corporate', to: 'accent' }}
+            
             leftSection={<Plus size={16} />}
             onClick={onAddInvestment}
           >
@@ -1445,7 +1417,7 @@ const DashboardView: React.FC<{
               <Group gap="sm">
                 <Button
                   variant="gradient"
-                  gradient={{ from: 'corporate', to: 'accent' }}
+                  
                   leftSection={<Plus size={16} />}
                   onClick={onAddInvestment}
                 >
