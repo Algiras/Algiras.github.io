@@ -30,6 +30,10 @@ pub struct Sheet {
     page: u64
     y: f64
     size: f64
+    /// Where the block before the signatures begins: its first mark, page and top.
+    block: u64
+    block_page: u64
+    block_top: f64
 }
 
 fn read_letters(data: [u8]) -> Vec<u32> {
@@ -389,6 +393,25 @@ fn table(mut s: Sheet, fonts: [Font], all: [u32], rows: Vec<Span>) {
 }
 
 /// Up to three people sign next to each other, over a line with `caption` under it.
+/// Signatures do not stand alone on a page: what comes before them moves along.
+fn need_with_block(mut s: Sheet, high: f64) {
+    if s.y - high >= BOTTOM { return }
+    let up = TOP - s.block_top
+    if s.block_page != s.page || s.block_top >= TOP || s.block >= s.marks.len() || s.y + up - high < BOTTOM {
+        need(mut s, high)
+        return
+    }
+    let y = s.y + up
+    turn(mut s)
+    for i in s.block..s.marks.len() {
+        let m = s.marks[i]
+        s.marks[i] = Mark { page: s.page, x: m.x, y: m.y + up, size: m.size, face: m.face, wide: m.wide, from: m.from, to: m.to }
+    }
+    s.y = y
+    s.block_page = s.page
+    s.block_top = TOP
+}
+
 fn signatures(mut s: Sheet, fonts: [Font], line: [u32], caption: [Letter]) {
     let cells = cells_of(line)
     let at: u64 = 0
@@ -401,7 +424,7 @@ fn signatures(mut s: Sheet, fonts: [Font], line: [u32], caption: [Letter]) {
             most = std.num.max(most, wrap(name.view_of(), fonts, s.size, room - 24.0).len())
         }
         let high = 91.0 + s.size * 1.3 * (most - 1).to_f64()
-        need(mut s, high)
+        need_with_block(mut s, high)
         for i in 0..count {
             let x = SIDE + room * i.to_f64()
             let name = words(line[cells[at + i].from..cells[at + i].to], BOLD)
@@ -423,7 +446,7 @@ fn signatures(mut s: Sheet, fonts: [Font], line: [u32], caption: [Letter]) {
 fn lay_out(data: [u8], caption: [u8], size: f64, numbered: bool, fonts: [Font]) -> Sheet {
     let letters = read_letters(data)
     let all = letters.view_of()
-    let s = Sheet { marks: Vec.new(), text: Vec.new(), missing: Vec.new(), title: Vec.new(), page: 0, y: TOP, size: size }
+    let s = Sheet { marks: Vec.new(), text: Vec.new(), missing: Vec.new(), title: Vec.new(), page: 0, y: TOP, size: size, block: 0, block_page: 0, block_top: TOP }
     let lines: Vec<Span> = Vec.new()
     let indents: Vec<u64> = Vec.new()
     let hard: Vec<bool> = Vec.new()
@@ -439,6 +462,7 @@ fn lay_out(data: [u8], caption: [u8], size: f64, numbered: bool, fonts: [Font]) 
     let wide = PAGE_WIDE - SIDE * 2.0
     let small = words(read_letters(caption).view_of(), REGULAR)
     let fresh = true
+    let after_heading = false
     let i: u64 = 0
     while i < lines.len() {
         let line = all[lines[i].from..lines[i].to]
@@ -448,6 +472,12 @@ fn lay_out(data: [u8], caption: [u8], size: f64, numbered: bool, fonts: [Font]) 
             continue
         }
         let level = heading(line)
+        if !after_heading && !starts(line, "[signatures:") {
+            s.block = s.marks.len()
+            s.block_page = s.page
+            s.block_top = s.y
+        }
+        after_heading = level > 0
         if level > 0 {
             let big = if level == 1 { size * 1.45 } else if level == 2 { size * 1.14 } else { size }
             let text = words(line[level + 1..line.len()], BOLD)
