@@ -10,7 +10,7 @@ Personal portfolio/CV website with financial calculators, document tools, and ga
 
 ```bash
 yarn dev              # Start dev server
-yarn build            # Type-check (tsc) then build (vite build)
+yarn build            # Type-check (tsc), build (vite build), then give the release its own folder (scripts/release.mjs)
 yarn test             # Run Jest tests (uses --experimental-vm-modules)
 node --test scripts/*.test.mjs scripts/data/*.test.mjs  # Test the WASM tools, storage and data
 yarn lint             # ESLint with zero warnings allowed
@@ -35,6 +35,7 @@ yarn clean:all        # Organize imports + lint fix + format
 
 **Key directories:**
 - `public/*.html` — Front page, calculators and PDF tool: plain HTML with no build step. Their scripts, styles and data are in `public/site/`
+- `scripts/release.mjs` — Copies `site/` to `site-<contents>/` in the build and points the pages to it, so a browser never mixes files of two releases. Folders of the last 7 days stay online. Load files with relative imports or `import.meta.url`, never a fixed `/site/` address
 - `public/share/` — Link previews for social networks, written by `node scripts/share-pages.mjs`
 - `public/sitemap.xml`, `public/llms.txt`, `public/llms-full.txt` — Written from the pages by `node scripts/seo.mjs`; a test fails when they are out of date
 - `public/site/analytics.js` — Google Analytics and its consent banner. Never send it anything a visitor typed
