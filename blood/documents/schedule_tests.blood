@@ -1,0 +1,24 @@
+namespace documents
+
+test "amounts are written with cents and thousands" {
+    assert cents(1234567.895).view_of() == std.bytes.of_str("1,234,567.90")
+    assert cents(0.05).view_of() == std.bytes.of_str("0.05")
+    assert whole(1000).view_of() == std.bytes.of_str("1,000")
+}
+
+test "the graph has at most five steps, each 1, 2 or 5 with zeros" {
+    assert round_step(9000.0) == 2000.0
+    assert round_step(25000.0) == 5000.0
+    assert round_step(50001.0) == 20000.0
+}
+
+test "a schedule without months, or with missing headings, is refused" {
+    let none: [f64; 0] = []
+    let one: [f64; 6] = [2027.0, 2.0, 100.0, 90.0, 10.0, 0.0]
+    let wrong: [f64; 6] = [2027.0, 13.0, 100.0, 90.0, 10.0, 0.0]
+    let text = "a\nb\nc\nd\ne\n1\t2\t3\t4\t5\t6"
+    assert draw_schedule(none, text).len() == 0
+    assert draw_schedule(one, "a").len() == 0
+    assert draw_schedule(wrong, text).len() == 0
+    assert draw_schedule(one, text).len() > 1000
+}

@@ -2,7 +2,8 @@ import { drawOnce } from './motion.js';
 import { el, svg } from './ui.js';
 
 function ticks(low, high) {
-  const rough = (high - low || 1) / 4, power = 10 ** Math.floor(Math.log10(rough));
+  if (high === low) high = low + 1;
+  const rough = (high - low) / 4, power = 10 ** Math.floor(Math.log10(rough));
   const step = [1, 2, 2.5, 5, 10].find(n => n * power >= rough) * power;
   const out = [];
   for (let i = Math.floor(low / step); i * step < high + step; i++) out.push(i * step);

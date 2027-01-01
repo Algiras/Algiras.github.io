@@ -26,6 +26,19 @@ export function openSums(finance) {
       return { repaid: [...out].filter((_, i) => i % 2 === 0), interest: [...out].filter((_, i) => i % 2 === 1) };
     },
 
+    /** Every payment in whole cents. `loan` comes from the finance module, and `rates` are those it was made with. */
+    schedule({ principal, loan, rates, year, month }) {
+      const count = loan.months, [total, interest, ...flat] = ask('paymentSchedule', [year, month, principal, count, ...rates.slice(0, count), ...loan.payments.slice(0, count)], 2 + count * 6);
+      const [first, last] = [flat.slice(0, 6), flat.slice(-6)];
+      return { total, interest, first: first[2], from: first.slice(0, 2), until: last.slice(0, 2), flat };
+    },
+
+    /** How much more a month another length costs, and the interest it saves. Both are schedules. */
+    otherLength(yours, other) {
+      const [monthly, saved] = ask('otherLength', [yours.first, yours.interest, other.first, other.interest], 2);
+      return { monthly, saved };
+    },
+
     /** `plans` holds the plans by order from the finance module. */
     debtFacts(plans, list, extra) {
       const [monthly, sizeMore, saved] = ask('debtFacts', [plans.rate.interest, plans.size.interest, plans.minimums.interest, extra, ...list.map(d => d.minimum)], 3);
