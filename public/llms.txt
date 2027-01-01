@@ -69,7 +69,7 @@ Fields you leave out keep their starting value. The page says that the numbers c
 - [Drops](https://algiras.github.io/drops/index.html): The film at the top of this page, with a timeline. Every frame is calculated as you watch.
 - [Markdown to PDF](https://algiras.github.io/classic.html#/documents/markdown-to-pdf): Write in Markdown and save it as a PDF.
 - [Investment tracker](https://algiras.github.io/classic.html#/finance/investment-tracker): Keep a record of what you own and how it does.
-- [Earlier calculators](https://algiras.github.io/classic.html#/finance): The first versions, including return on investment.
+- [Return on investment](https://algiras.github.io/classic.html#/finance/roi-calculator): Compare what an investment cost with what it brought back.
 - [Miego Pasakos](https://miegopasakos.lt/): Calm Lithuanian bedtime stories for children aged 3 to 7.
 - [kirtis](https://github.com/Algiras/kirtis): Places stress marks on Lithuanian words and checks them in recorded speech.
 - [lietuva-lex](https://algiras.github.io/lietuva-lex/): An explorer for the many forms a Lithuanian word can take.

@@ -385,4 +385,3 @@ To apply enhancements to existing calculators:
 4. Roll out to remaining 7 calculators using the same pattern
 5. Monitor for performance issues or edge cases
 
-See `CalculatorDemo.tsx` for a complete reference implementation.

@@ -3,26 +3,13 @@ import { HashRouter as Router, Link, Route, Routes } from 'react-router-dom';
 import MarkdownToPDF from './components/documents/MarkdownToPDF';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import Layout from './components/Layout';
-import DebtPayoffCalculator from './components/projects/DebtPayoffCalculator';
 import { InvestmentTracker } from './components/projects/investment-tracker';
-import InvestmentCalculator from './components/projects/InvestmentCalculator';
-import LoanComparison from './components/projects/LoanComparison';
-import MortgageCalculator from './components/projects/MortgageCalculator';
-import RefinanceCalculator from './components/projects/RefinanceCalculator';
-import RetirementPlanner from './components/projects/RetirementPlanner';
 import ROICalculator from './components/projects/ROICalculator';
-import { CalculatorDemo } from './components/calculator';
 import RouteTransition from './components/RouteTransition';
 import ScrollToTop from './components/ScrollToTop';
 import ToolWrapper from './components/ToolWrapper';
+import Moved, { MOVED } from './components/Moved';
 import Akotchi from './games/akotchi/Akotchi';
-import About from './pages/About';
-import Documents from './pages/Documents';
-import Finance from './pages/Finance';
-import FinancialDashboard from './pages/FinancialDashboard';
-import FrontPage from './pages/FrontPage';
-import Games from './pages/Games';
-import Research from './pages/Research';
 
 function App() {
   return (
@@ -32,47 +19,14 @@ function App() {
         <RouteTransition />
         <Layout>
           <Routes>
-            <Route path="/" element={<FrontPage />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/finance" element={<Finance />} />
-            <Route path="/dashboard" element={<FinancialDashboard />} />
-            <Route
-              path="/finance/investment-calculator"
-              element={
-                <ToolWrapper category="finance">
-                  <InvestmentCalculator />
-                </ToolWrapper>
-              }
-            />
+            {Object.entries(MOVED).map(([path, to]) => (
+              <Route key={path} path={path} element={<Moved to={to} />} />
+            ))}
             <Route
               path="/finance/investment-tracker"
               element={
                 <ToolWrapper category="finance" useContainer={false}>
                   <InvestmentTracker />
-                </ToolWrapper>
-              }
-            />
-            <Route
-              path="/finance/loan-comparison"
-              element={
-                <ToolWrapper category="finance" useContainer={false}>
-                  <LoanComparison />
-                </ToolWrapper>
-              }
-            />
-            <Route
-              path="/finance/mortgage-calculator"
-              element={
-                <ToolWrapper category="finance">
-                  <MortgageCalculator />
-                </ToolWrapper>
-              }
-            />
-            <Route
-              path="/finance/retirement-planner"
-              element={
-                <ToolWrapper category="finance">
-                  <RetirementPlanner />
                 </ToolWrapper>
               }
             />
@@ -85,31 +39,6 @@ function App() {
               }
             />
             <Route
-              path="/finance/debt-payoff"
-              element={
-                <ToolWrapper category="finance">
-                  <DebtPayoffCalculator />
-                </ToolWrapper>
-              }
-            />
-            <Route
-              path="/finance/refinance"
-              element={
-                <ToolWrapper category="finance">
-                  <RefinanceCalculator />
-                </ToolWrapper>
-              }
-            />
-            <Route
-              path="/calculator-demo"
-              element={
-                <ToolWrapper category="finance">
-                  <CalculatorDemo />
-                </ToolWrapper>
-              }
-            />
-            <Route path="/documents" element={<Documents />} />
-            <Route
               path="/documents/markdown-to-pdf"
               element={
                 <ToolWrapper category="documents">
@@ -117,8 +46,6 @@ function App() {
                 </ToolWrapper>
               }
             />
-            <Route path="/research" element={<Research />} />
-            <Route path="/games" element={<Games />} />
             <Route
               path="/games/akotchi"
               element={
