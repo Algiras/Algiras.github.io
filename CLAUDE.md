@@ -42,6 +42,7 @@ yarn clean:all        # Organize imports + lint fix + format
 - `blood/` — Blood source of the WASM modules; `sh blood/build.sh` checks, tests and builds them
 - `scripts/data/` — Fetches ECB and Eurostat figures (weekly in `refresh-data.yml`)
 - `public/site/data/lithuania.json` — Lithuanian tax rates and fees, updated by hand each January from the official pages linked in `lithuania.html`
+- `blood/finance/sums.blood` — The smaller sums behind every page, named by `public/site/sums.js`. Put new sums in Blood; JavaScript only reads forms, words results, rounds and draws
 - `blood/finance/lithuania.blood` — The Lithuanian rules. `public/site/lithuania-rules.js` only names what goes in and out. After adding an amount, list it in `public/site/amounts.js`, run `node scripts/amounts.mjs` and rebuild
 - `classic.html` — Entry of the React app. `public/site/old-links.js` sends old `/#/…` links to it
 - `src/components/Moved.tsx` — Old addresses that now open a page in `public/`

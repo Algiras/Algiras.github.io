@@ -34,7 +34,34 @@ fn home_tax(r: [f64], x: [f64], mut out: [f64]) {
     out[2] = if total <= r[HOMES_NOT_CHARGED] { 0.0 } else { total }
 }
 
-/// In: price, loan, register entries. Out: notary for the sale, its request, ownership, mortgage, mortgage entry.
+/// Adds to `out`, from `at`, how much of `others` falls in each band, and then the tax on it.
+fn add_bands(r: [f64], others: f64, mut out: [f64], at: u64) {
+    for i in 0..6u64 {
+        let start = r[HOMES_BANDS_0_0 + i]
+        let top = if i < 5 { std.f64.min(others, r[HOMES_BANDS_0_0 + i + 1]) } else { others }
+        let taxed = above(top, start)
+        out[at + i] = out[at + i] + taxed
+        out[at + 6 + i] = out[at + 6 + i] + taxed * r[HOMES_BANDS_0_1 + i] / 100.0
+    }
+}
+
+/// Equal owners. In: a main home, other homes, the council's rate, owners, how many are registered in the main home. An owner who is
+/// not has their part of it counted with the others. Out: main tax, other tax, total, then the value and the tax in each band.
+fn equal_homes(r: [f64], x: [f64], mut out: [f64]) {
+    for i in 0..15u64 { out[i] = 0.0 }
+    for i in 0..x[3].to_u64() {
+        let here = i.to_f64() < x[4]
+        let others = if here { x[1] / x[3] } else { (x[0] + x[1]) / x[3] }
+        let owner: [f64; 3] = [if here { x[0] / x[3] } else { 0.0 }, others, x[2]]
+        let tax: [f64; 3] = [0.0; 3]
+        home_tax(r, owner, mut tax)
+        for k in 0..3u64 { out[k] = out[k] + tax[k] }
+        add_bands(r, others, mut out, 3)
+    }
+}
+
+/// In: price, loan, register entries, other costs. Out: notary for the sale, its request, ownership, mortgage, mortgage entry,
+/// all of these, own money, all fees with the other costs, cash to have ready, fees in percent of the price.
 fn buying(r: [f64], x: [f64], mut out: [f64]) {
     let vat = 1.0 + r[VAT] / 100.0
     out[0] = clamp(x[0] * r[NOTARY_SALE_PERCENT] / 100.0, r[NOTARY_SALE_MIN], r[NOTARY_SALE_MAX]) * vat
@@ -47,6 +74,11 @@ fn buying(r: [f64], x: [f64], mut out: [f64]) {
         out[3] = clamp(x[0] * r[NOTARY_MORTGAGE_PERCENT] / 100.0, r[NOTARY_MORTGAGE_MIN], most) * vat
         out[4] = r[REGISTER_MORTGAGE]
     }
+    out[5] = out[0] + out[1] + out[2] + out[3] + out[4]
+    out[6] = above(x[0], x[1])
+    out[7] = out[5] + x[3]
+    out[8] = out[6] + out[7]
+    out[9] = percent_of(out[5], x[0])
 }
 
 /// In: price, loan, children. Out: what the state adds, 0 when the home costs too much.
@@ -55,37 +87,84 @@ fn young_family(r: [f64], x: [f64], mut out: [f64]) {
     out[0] = if x[0] > r[YOUNG_FAMILY_MAX_PRICE] { 0.0 } else { std.f64.min(x[1], r[YOUNG_FAMILY_MAX_LOAN]) * percent / 100.0 }
 }
 
-/// In: rent a month, homes, licence price, other income. Out: yearly rent, tax as income, tax with licences.
+/// In: gain, other income, owners in equal shares. Out: the tax of all owners, and the income the low rate covers.
+fn gain_tax(r: [f64], x: [f64], mut out: [f64]) {
+    out[0] = other_income_tax(r, x[0] / x[2], x[1]) * x[2]
+    out[1] = r[OTHER_INCOME_UP_TO] * r[AVERAGE_WAGE]
+}
+
+/// In: price paid, price sold for, costs, other income, owners, 1 when free of tax. Out: gain, tax, what is left, tax in percent of the gain.
+fn sale(r: [f64], x: [f64], mut out: [f64]) {
+    out[0] = x[1] - x[0] - x[2]
+    let taxed: [f64; 3] = [out[0], x[3], x[4]]
+    let tax: [f64; 2] = [0.0; 2]
+    gain_tax(r, taxed, mut tax)
+    out[1] = if x[5] == 1.0 { 0.0 } else { tax[0] }
+    out[2] = out[0] - out[1]
+    out[3] = percent_of(out[1], out[0])
+}
+
+/// In: rent a month, homes, licence price, other income. Out: yearly rent, tax as income, tax with licences, the lower one,
+/// the difference, what is left a year and a month.
 fn renting(r: [f64], x: [f64], mut out: [f64]) {
     let income = x[0] * 12.0
     out[0] = income
     out[1] = other_income_tax(r, income, x[3])
     out[2] = x[2] * x[1] + other_income_tax(r, income - r[RENT_LICENCE_UP_TO], x[3])
+    out[3] = std.f64.min(out[1], out[2])
+    out[4] = std.f64.abs(out[1] - out[2])
+    out[5] = income - out[3]
+    out[6] = out[5] / 12.0
 }
 
-/// In: gain, 1 when held long, other income. Out: tax outside an investment account, and inside one.
+/// In: gain, 1 when held long, other income. Out: tax outside an investment account, inside one,
+/// the lower one, the difference, and what is left after the lower one and outside an account.
 fn shares(r: [f64], x: [f64], mut out: [f64]) {
     let taxed = above(x[0], r[SHARES_FREE])
     out[0] = if x[1] == 1.0 { taxed * r[OTHER_INCOME_RATE] / 100.0 } else { other_income_tax(r, taxed, x[2]) }
     out[1] = above(x[0], 0.0) * r[SHARES_ACCOUNT] / 100.0
+    out[2] = std.f64.min(out[0], out[1])
+    out[3] = std.f64.abs(out[0] - out[1])
+    out[4] = x[0] - out[2]
+    out[5] = x[0] - out[0]
 }
 
-/// In: average pay, 1 near pension age or 2 with long service too. Out: benefit in months 1, 4 and 7, and the number of months.
+/// In: average pay, 1 near pension age or 2 with long service too. Out: benefit in months 1, 4 and 7,
+/// the number of months, all of them together, and the first month in percent of pay after tax.
 fn jobless(r: [f64], x: [f64], mut out: [f64]) {
     for i in 0..3u64 { out[i] = clamp(r[MINIMUM_WAGE] * r[JOBLESS_FIXED] / 100.0 + x[0] * r[JOBLESS_STEPS_0 + i] / 100.0, r[JOBLESS_MIN], r[JOBLESS_MAX]) }
     out[3] = r[JOBLESS_MONTHS] + (if x[1] >= 1.0 { r[JOBLESS_NEAR_PENSION] } else { 0.0 }) + (if x[1] >= 2.0 { r[JOBLESS_LONG_SERVICE] } else { 0.0 })
+    out[4] = (out[0] + out[1]) * 3.0 + out[2] * (out[3] - 6.0)
+    out[5] = percent_of(out[0], net_pay(r, x[0]))
 }
 
-/// One month. In: carer's pay, the other parent's pay, paid until, the child's age, 1 when alone.
-/// Out: 1 when the other parent is paid, the rate, before tax, after tax.
+const CHILDCARE_MONTH: u64 = 5
+
+/// From the end of maternity leave, month by month. In: carer's pay, the other parent's pay, the child's age at the end, 1 when both
+/// parents take part, 1 when alone. Out: the number of months, all of them after tax, then for each month the child's age,
+/// 1 when the other parent is paid, the rate, before tax, after tax.
 fn childcare(r: [f64], x: [f64], mut out: [f64]) {
-    let last = x[3] >= x[2] - 2.0
-    let other = last && x[4] != 1.0
-    let rate = if last || x[3] < 4.0 { r[CHILDCARE_OWN] } else if x[2] == 18.0 { r[CHILDCARE_SHORT] } else if x[3] < 12.0 { r[CHILDCARE_LONG_0] } else { r[CHILDCARE_LONG_1] }
-    out[0] = if other { 1.0 } else { 0.0 }
-    out[1] = rate
-    out[2] = clamp((if other { x[1] } else { x[0] }) * rate / 100.0, r[CHILDCARE_MIN], 2.0 * r[CHILDCARE_WAGE] * rate / 100.0)
-    out[3] = out[2] * (1.0 - (r[CHILDCARE_TAX] + r[CHILDCARE_HEALTH]) / 100.0)
+    let alone = x[4] == 1.0
+    let end = if x[3] == 1.0 || alone { x[2] } else { x[2] - 2.0 }
+    let age: f64 = 2.0
+    let months: u64 = 0
+    out[1] = 0.0
+    while age < end {
+        let last = age >= x[2] - 2.0
+        let other = last && !alone
+        let rate = if last || age < 4.0 { r[CHILDCARE_OWN] } else if x[2] == 18.0 { r[CHILDCARE_SHORT] } else if age < 12.0 { r[CHILDCARE_LONG_0] } else { r[CHILDCARE_LONG_1] }
+        let gross = clamp((if other { x[1] } else { x[0] }) * rate / 100.0, r[CHILDCARE_MIN], 2.0 * r[CHILDCARE_WAGE] * rate / 100.0)
+        let at = 2 + months * CHILDCARE_MONTH
+        out[at] = age
+        out[at + 1] = flag(other)
+        out[at + 2] = rate
+        out[at + 3] = gross
+        out[at + 4] = gross * (1.0 - (r[CHILDCARE_TAX] + r[CHILDCARE_HEALTH]) / 100.0)
+        out[1] = out[1] + out[at + 4]
+        months = months + 1
+        age = age + 1.0
+    }
+    out[0] = months.to_f64()
 }
 
 fn insured_rate(r: [f64]) -> f64 { r[PAY_PENSION] + r[PAY_SICKNESS] + r[PAY_MATERNITY] }
@@ -105,12 +184,32 @@ fn monthly_pay(r: [f64], x: [f64], mut out: [f64]) {
     out[6] = gross * (1.0 + (r[PAY_EMPLOYER_0] + r[PAY_EMPLOYER_1] + r[PAY_EMPLOYER_2] + r[PAY_EMPLOYER_3]) / 100.0)
 }
 
+fn net_pay(r: [f64], gross: f64) -> f64 {
+    let job: [f64; 4] = [gross, 0.0, 0.0, 0.0]
+    let out: [f64; 7] = [0.0; 7]
+    monthly_pay(r, job, mut out)
+    out[4]
+}
+
+/// Monthly pay, and after it: net pay in percent, what is left of a raise of 100, and child benefit.
+fn pay_facts(r: [f64], x: [f64], mut out: [f64]) {
+    let raised: [f64; 4] = [x[0] + 100.0, x[1], x[2], x[3]]
+    let next: [f64; 7] = [0.0; 7]
+    monthly_pay(r, x, mut out)
+    monthly_pay(r, raised, mut next)
+    out[7] = percent_of(out[4], x[0])
+    out[8] = next[4] - out[4]
+    out[9] = x[2] * r[PAY_CHILD_BENEFIT]
+}
+
 /// A year of individual activity. In: income, costs or -1 for the flat 30%, 1 when saving, children, 1 when health cover is paid elsewhere.
-/// Out: profit, tax, relief, social, health, kept.
+/// Out: profit, tax, relief, social, health, kept, all taxes, the same in percent of income, kept a month, social and health together.
+/// Costs count up to the income.
 fn self_employed(r: [f64], x: [f64], mut out: [f64]) {
     let income = x[0]
     let flat = x[1] < 0.0
-    let profit = above(income, if flat { income * 0.3 } else { x[1] })
+    let costs = std.f64.min(x[1], income)
+    let profit = above(income, if flat { income * 0.3 } else { costs })
     let over = profit > r[SELF_EMPLOYED_CREDIT_END]
     let credit = r[SELF_EMPLOYED_CREDIT]
     let share = credit - credit * above(profit, r[SELF_EMPLOYED_CREDIT_FULL]) / (r[SELF_EMPLOYED_CREDIT_END] - r[SELF_EMPLOYED_CREDIT_FULL])
@@ -123,11 +222,16 @@ fn self_employed(r: [f64], x: [f64], mut out: [f64]) {
     out[2] = relief
     out[3] = std.f64.min(base, r[SELF_EMPLOYED_CAP] * r[AVERAGE_WAGE]) * (insured_rate(r) + saving) / 100.0
     out[4] = std.f64.max(base, if x[4] == 1.0 { 0.0 } else { r[MINIMUM_WAGE] * 12.0 }) * r[PAY_HEALTH] / 100.0
-    out[5] = income - (if flat { 0.0 } else { x[1] }) - out[1] - out[3] - out[4]
+    out[5] = income - (if flat { 0.0 } else { costs }) - out[1] - out[3] - out[4]
+    out[6] = out[1] + out[3] + out[4]
+    out[7] = percent_of(out[6], income)
+    out[8] = out[5] / 12.0
+    out[9] = out[3] + out[4]
 }
 
 /// In: value, paid in by the person, paid in by the state, gross pay, yearly return, 1 at pension age, years.
 /// Out: what leaving pays, monthly payments by the person and the state, a quarter taken now, the extra state pension,
+/// what goes to Sodra, how much more staying gives in the end, how many years of the extra pension that is,
 /// then the value staying and leaving, in pairs, from today to the last year.
 fn pension_fund(r: [f64], x: [f64], mut out: [f64]) {
     let growth = monthly_factor(x[4])
@@ -140,9 +244,9 @@ fn pension_fund(r: [f64], x: [f64], mut out: [f64]) {
     out[4] = std.f64.min(x[2], x[0]) / (r[AVERAGE_WAGE] * 12.0 * r[PAY_PENSION] / 100.0) * r[PENSION_FUND_UNIT_VALUE]
     let stay: f64 = x[0]
     let alone: f64 = out[0]
-    let at: u64 = 5
+    let at: u64 = 8
     while at + 1 < out.len() {
-        if at > 5 {
+        if at > 8 {
             for _ in 0..12u64 {
                 stay = stay * growth + own + state
                 alone = alone * growth + own
@@ -152,10 +256,14 @@ fn pension_fund(r: [f64], x: [f64], mut out: [f64]) {
         out[at + 1] = alone
         at = at + 2
     }
+    out[5] = x[0] - out[0]
+    out[6] = stay - alone
+    out[7] = if out[4] > 0.0 { out[6] / out[4] / 12.0 } else { 0.0 }
 }
 
 /// Shares from an employer's options, sold the same year. In: shares, price paid, worth when taken, sale price, gross pay a month.
 /// Out: the benefit, then job tax, social, sale tax and what is kept, before three years and after.
+/// Then how much more waiting leaves, the gain before tax, and what the shares cost.
 fn staff_options(r: [f64], x: [f64], mut out: [f64]) {
     let benefit = above(x[2], x[1]) * x[0]
     let now: [f64; 7] = [0.0; 7]
@@ -177,33 +285,42 @@ fn staff_options(r: [f64], x: [f64], mut out: [f64]) {
     out[6] = 0.0
     out[7] = above(gain, r[SHARES_FREE]) * r[OTHER_INCOME_RATE] / 100.0
     out[8] = gain - out[7]
+    out[9] = out[8] - out[4]
+    out[10] = gain
+    out[11] = x[1] * x[0]
 }
 
 /// In: average pay, working days, 1 when caring for someone, the employer's rate.
-/// Out: days paid by the employer and by Sodra, Sodra's day, both sums before tax, both after tax, and usual pay.
+/// Out: days paid by the employer and by Sodra, Sodra's day, both sums before tax, both after tax, usual pay,
+/// then both after tax together, what is lost against usual pay, both before tax together, and the most Sodra pays a day.
 fn sick(r: [f64], x: [f64], mut out: [f64]) {
     let daily = x[0] / r[SICK_DAYS]
     let caring = x[2] == 1.0
     let rate = if caring { r[SICK_CARE] } else { r[SICK_OWN] }
-    let usual: [f64; 7] = [0.0; 7]
-    let job: [f64; 4] = [x[0], 0.0, 0.0, 0.0]
-    monthly_pay(r, job, mut usual)
+    let most = 2.0 * r[CHILDCARE_WAGE] / r[SICK_DAYS] * rate / 100.0
     out[0] = if caring { 0.0 } else { std.f64.min(x[1], r[SICK_EMPLOYER_DAYS]) }
     out[1] = x[1] - out[0]
-    out[2] = clamp(daily * rate / 100.0, r[SICK_MIN], 2.0 * r[CHILDCARE_WAGE] / r[SICK_DAYS] * rate / 100.0)
+    out[2] = clamp(daily * rate / 100.0, r[SICK_MIN], most)
     out[3] = out[0] * daily * x[3] / 100.0
     out[4] = out[1] * out[2]
     out[5] = out[3] * (1.0 - r[SICK_TAX] / 100.0)
     out[6] = out[4] * (1.0 - (r[SICK_TAX] + r[SICK_HEALTH]) / 100.0)
-    out[7] = usual[4] / r[SICK_DAYS] * x[1]
+    out[7] = net_pay(r, x[0]) / r[SICK_DAYS] * x[1]
+    out[8] = out[5] + out[6]
+    out[9] = above(out[7], out[8])
+    out[10] = out[3] + out[4]
+    out[11] = most
 }
 
-/// In: value, 1 from close family. Out: tax when inherited, and as a gift.
+/// In: value, 1 from close family. Out: tax when inherited, as a gift, the difference, and what is left each way.
 fn receiving(r: [f64], x: [f64], mut out: [f64]) {
     let counted = x[0] * r[INHERITANCE_PART] / 100.0
     let close = x[1] == 1.0
     out[0] = if close { 0.0 } else { above(counted, r[INHERITANCE_FREE]) * (if counted > r[INHERITANCE_UP_TO] { r[INHERITANCE_HIGH] } else { r[INHERITANCE_LOW] }) / 100.0 }
     out[1] = if close { 0.0 } else { other_income_tax(r, x[0] - r[GIFTS_FREE], 0.0) }
+    out[2] = std.f64.abs(out[1] - out[0])
+    out[3] = x[0] - out[0]
+    out[4] = x[0] - out[1]
 }
 
 /// In: grams of CO2 per km, fuel (0 petrol, 1 diesel, 2 gas). Out: the tax.
@@ -213,7 +330,8 @@ fn car(r: [f64], x: [f64], mut out: [f64]) {
 }
 
 /// In: years of service, units, years still to work, pay, years after pension age (negative is before).
-/// Out: 1 with enough service, service, units, general part, own part, full, amount, amount at pension age, top-up.
+/// Out: 1 with enough service, service, units, general part, own part, full, amount, amount at pension age, top-up,
+/// and the years missing from full service.
 fn old_age(r: [f64], x: [f64], mut out: [f64]) {
     let service = x[0] + x[2]
     let units = x[1] + x[2] * std.f64.min(r[OLD_AGE_MAX_UNITS], x[3] / r[AVERAGE_WAGE])
@@ -232,10 +350,12 @@ fn old_age(r: [f64], x: [f64], mut out: [f64]) {
     out[6] = amount
     out[7] = later
     out[8] = above(r[OLD_AGE_FLOOR], later) * std.f64.min(1.0, service / r[OLD_AGE_REQUIRED])
+    out[9] = above(r[OLD_AGE_REQUIRED], service)
 }
 
 /// In: mother's pay, father's pay, the father's days, 1 after a complicated birth, babies.
-/// Out: for the mother and then the father: calendar days, a day's pay, before tax, after tax. Then the grant.
+/// Out: for the mother and then the father: calendar days, a day's pay, before tax, after tax.
+/// Then the grant, everything after tax, the father's part in percent of his usual pay, and child benefit a month.
 fn baby(r: [f64], x: [f64], mut out: [f64]) {
     let month = r[SICK_DAYS]
     let longer = x[3] == 1.0 || x[4] > 1.0
@@ -251,10 +371,14 @@ fn baby(r: [f64], x: [f64], mut out: [f64]) {
         out[who * 4 + 3] = gross * (1.0 - (r[CHILDCARE_TAX] + r[CHILDCARE_HEALTH]) / 100.0)
     }
     out[8] = r[BABY_GRANT] * x[4]
+    out[9] = out[3] + out[7] + out[8]
+    out[10] = percent_of(out[7], net_pay(r, x[1]) / month * x[2] * 5.0 / 7.0)
+    out[11] = r[PAY_CHILD_BENEFIT] * x[4]
 }
 
 /// In: average pay, years with the employer, the article of the Labour Code, months of pay agreed, unused days.
-/// Out: months of severance, severance, unused leave, the long-service payment from Sodra.
+/// Out: months of severance, severance, unused leave, the long-service payment from Sodra, all of these,
+/// and the employer's part.
 fn leaving(r: [f64], x: [f64], mut out: [f64]) {
     let years = x[1]
     let article = x[2]
@@ -267,6 +391,8 @@ fn leaving(r: [f64], x: [f64], mut out: [f64]) {
     out[1] = wages * x[0]
     out[2] = x[4] * x[0] / r[SICK_DAYS]
     out[3] = if no_fault { months * x[0] * r[BABY_RATE] / 100.0 } else { 0.0 }
+    out[4] = out[1] + out[2] + out[3]
+    out[5] = out[1] + out[2]
 }
 
 /// The part of property `i` that belongs to me (0) or my partner (1).
@@ -279,12 +405,15 @@ fn owned(x: [f64], i: u64, who: u64) -> f64 {
 /// A list of properties. In: the council's rate, then for each its value, owner (0 me, 1 partner, 2 both, 3 half is
 /// someone else's) and who is registered there (0 nobody, 1 me, 2 partner, 3 both). Out: for me and then my partner the
 /// value of other homes, main tax, other tax, total and which home is the main one (-1 for none). Then the least
-/// possible, the tax with nobody registered, and what each property brings.
+/// possible, the tax with nobody registered, what each property brings,
+/// and after these: main tax, other tax and total of both of us, the same a month, the value of all properties, then the value and the tax in each band.
 fn properties(r: [f64], x: [f64], mut out: [f64]) {
     let count = (x.len() - 1) / 3
     out[10] = 0.0
     out[11] = 0.0
-    for i in 0..count { out[12 + i] = 0.0 }
+    for i in 12..out.len() { out[i] = 0.0 }
+    let sums = 12 + count
+    for i in 0..count { out[sums + 4] = out[sums + 4] + x[1 + i * 3] }
     for who in 0..2u64 {
         let all: f64 = 0.0
         let home: u64 = count
@@ -317,6 +446,8 @@ fn properties(r: [f64], x: [f64], mut out: [f64]) {
         out[at + 2] = tax[1]
         out[at + 3] = tax[2]
         out[at + 4] = if home < count { home.to_f64() } else { -1.0 }
+        for k in 0..3u64 { out[sums + k] = out[sums + k] + tax[k] }
+        add_bands(r, others, mut out, sums + 5)
         if tax[2] > 0.0 {
             for i in 0..count {
                 if i == home { out[12 + i] = out[12 + i] + tax[0] }
@@ -324,20 +455,21 @@ fn properties(r: [f64], x: [f64], mut out: [f64]) {
             }
         }
     }
+    out[sums + 3] = out[sums + 2] / 12.0
 }
 
 /// Runs one calculator. Returns false for an unknown one or too few amounts.
 pub fn lithuania(which: u32, r: [f64], x: [f64], mut out: [f64]) -> bool {
     if r.len() != AMOUNT_COUNT { return false }
-    if which == 0 { home_tax(r, x, mut out) }
+    if which == 0 { equal_homes(r, x, mut out) }
     else if which == 1 { buying(r, x, mut out) }
     else if which == 2 { young_family(r, x, mut out) }
-    else if which == 3 { out[0] = other_income_tax(r, x[0], x[1]) }
+    else if which == 3 { gain_tax(r, x, mut out) }
     else if which == 4 { renting(r, x, mut out) }
     else if which == 5 { shares(r, x, mut out) }
     else if which == 6 { jobless(r, x, mut out) }
     else if which == 7 { childcare(r, x, mut out) }
-    else if which == 8 { monthly_pay(r, x, mut out) }
+    else if which == 8 { pay_facts(r, x, mut out) }
     else if which == 9 { self_employed(r, x, mut out) }
     else if which == 10 { pension_fund(r, x, mut out) }
     else if which == 11 { staff_options(r, x, mut out) }
@@ -348,6 +480,7 @@ pub fn lithuania(which: u32, r: [f64], x: [f64], mut out: [f64]) -> bool {
     else if which == 16 { baby(r, x, mut out) }
     else if which == 17 { leaving(r, x, mut out) }
     else if which == 18 { properties(r, x, mut out) }
+    else if which == 19 { sale(r, x, mut out) }
     else { return false }
     true
 }

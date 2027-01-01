@@ -1,12 +1,13 @@
 import { lineChart, onResize } from './chart.js';
 import { openFinance } from './finance.js';
 import { roll } from './motion.js';
+import { openSums } from './sums.js';
 import { $, bindForm, dataControls, duration, facts, money, percent } from './ui.js';
 import { barList, heatGrid } from './visuals.js';
 
 dataControls();
 try {
-  const finance = await openFinance();
+  const finance = await openFinance(), sums = openSums(finance);
   let redraw = () => {};
 
   const show = values => {
@@ -17,10 +18,10 @@ try {
     const plan = finance.invest(values);
     roll($('kept'), plan.kept, money);
     $('explain').textContent = `That is what you keep after ${duration(values.years * 12)} and ${money(plan.tax)} of tax. It would buy what ${money(plan.today)} buys today.`;
-    const reached = plan.rows.findIndex(r => r.value >= values.goal);
+    const { reached, growth } = sums.investingFacts(values.goal, plan.rows);
     facts($('facts'), [
       ['You put in', money(plan.paid)], ['Lost to fees', money(plan.fees)],
-      [`${money(values.goal)} before tax`, reached < 0 ? 'Not in this time' : reached === 0 ? 'Already there' : `In year ${reached}`],
+      [`${money(values.goal)} before tax`, reached === null ? 'Not in this time' : reached === 0 ? 'Already there' : `In year ${reached}`],
     ]);
 
     const fees = [...new Set([0.2, 1, 2, values.fee])].sort((a, b) => a - b);
@@ -37,7 +38,7 @@ try {
 
     redraw = () => {
       const years = plan.rows.map((_, i) => i), step = Math.max(1, Math.ceil(values.years / 10));
-      const paid = plan.rows.map(r => r.paid), growth = plan.rows.map(r => r.value - r.paid);
+      const paid = plan.rows.map(r => r.paid);
       // Bars cannot show a loss, so those plans are drawn as lines.
       const loses = growth.some(v => v < -0.01);
       lineChart($('growth'), {

@@ -4,7 +4,7 @@ export const AMOUNTS = [
   'homes.mainFree', 'homes.notCharged', ...[0, 1].flatMap(part => [0, 1, 2, 3, 4, 5].map(i => `homes.bands.${i}.${part}`)),
   'notary.sale.percent', 'notary.sale.min', 'notary.sale.max', 'notary.mortgage.percent', 'notary.mortgage.min', 'notary.mortgage.smallUpTo', 'notary.mortgage.smallMax', 'notary.mortgage.max', 'notary.request', 'register.ownership', 'register.mortgage',
   'youngFamily.maxPrice', 'youngFamily.maxLoan', 'youngFamily.percent.0', 'youngFamily.percent.1', 'youngFamily.percent.2', 'youngFamily.percent.3',
-  'pay.allowance', 'pay.taper', 'pay.childAllowance', 'pay.pension', 'pay.sickness', 'pay.maternity', 'pay.health', 'pay.pensionSaving', 'pay.employer.0', 'pay.employer.1', 'pay.employer.2', 'pay.employer.3', 'pay.disability.severe', 'pay.disability.moderate',
+  'pay.allowance', 'pay.taper', 'pay.childAllowance', 'pay.childBenefit', 'pay.pension', 'pay.sickness', 'pay.maternity', 'pay.health', 'pay.pensionSaving', 'pay.employer.0', 'pay.employer.1', 'pay.employer.2', 'pay.employer.3', 'pay.disability.severe', 'pay.disability.moderate',
   'pensionFund.stateRate', 'pensionFund.stateWage', 'pensionFund.unitValue', 'pensionFund.part', 'pensionFund.partFee',
   'selfEmployed.base', 'selfEmployed.creditFull', 'selfEmployed.creditEnd', 'selfEmployed.credit', 'selfEmployed.cap', 'rent.licenceUpTo', 'shares.free', 'shares.account',
   'jobless.fixed', 'jobless.steps.0', 'jobless.steps.1', 'jobless.steps.2', 'jobless.min', 'jobless.max', 'jobless.months', 'jobless.nearPension', 'jobless.longService',

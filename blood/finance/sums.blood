@@ -1,0 +1,272 @@
+/// The smaller sums behind the pages: what a bank may lend, what switching saves, what an option position
+/// or a list of investments comes to. `x` is what the page knows and `out` gets the results.
+namespace finance
+
+// Bank of Lithuania limits since 1 August 2026.
+const LENDING_SHARE: f64 = 0.5
+const LENDING_TEST_RATE: f64 = 6.0
+const FIRST_HOME: f64 = 0.1
+const NEXT_HOME: f64 = 0.3
+
+fn percent_of(part: f64, whole: f64) -> f64 { if whole == 0.0 { 0.0 } else { part / whole * 100.0 } }
+fn flag(yes: bool) -> f64 { if yes { 1.0 } else { 0.0 } }
+
+/// In: price, own money, Euribor, margin. Out: the loan, its rate, the share of the price borrowed.
+fn borrowing(x: [f64], mut out: [f64]) {
+    out[0] = x[0] - x[1]
+    out[1] = x[2] + x[3]
+    out[2] = percent_of(out[0], x[0])
+}
+
+/// In: price, own money, income, other debts a month, months, rate, 1 for a first home. Out: the rate used for the
+/// test, the payment allowed, the loan that allows, own money needed, 1 when each is enough, and how much is missing.
+fn lending_limit(x: [f64], mut out: [f64]) {
+    out[0] = std.f64.max(LENDING_TEST_RATE, x[5])
+    out[1] = above(x[2] * LENDING_SHARE, x[3])
+    out[2] = largest_loan(out[1], out[0], x[4].to_u64())
+    out[3] = x[0] * (if x[6] == 1.0 { FIRST_HOME } else { NEXT_HOME })
+    out[4] = flag(x[0] - x[1] <= out[2])
+    out[5] = flag(x[1] >= out[3])
+    out[6] = above(x[0] - x[1], out[2])
+    out[7] = above(out[3], x[1])
+}
+
+/// In: first payment and interest now, the same after switching, the cost. Out: saved a month, saved in all, months to earn the cost back.
+fn switching(x: [f64], mut out: [f64]) {
+    out[0] = x[0] - x[2]
+    out[1] = x[1] - x[3] - x[4]
+    out[2] = if out[0] > 0.0 { std.f64.max(1.0, std.f64.ceil(x[4] / out[0])) } else { 0.0 }
+}
+
+/// In: the balance after each month, then each month's payment. Out: for every year the part that repays the loan, and the interest.
+fn loan_years(x: [f64], mut out: [f64]) {
+    let months = (x.len() - 1) / 2
+    for year in 0..months / 12 {
+        let paid: f64 = 0.0
+        for month in 0..12u64 { paid = paid + x[months + 1 + year * 12 + month] }
+        out[year * 2] = x[year * 12] - x[year * 12 + 12]
+        out[year * 2 + 1] = above(paid, out[year * 2])
+    }
+}
+
+/// In: interest when the highest rate goes first, the smallest debt, only minimums, then extra a month and each debt's minimum.
+/// Out: paid a month, what the smallest first costs more, saved against the minimums.
+fn debt_facts(x: [f64], mut out: [f64]) {
+    out[0] = 0.0
+    for i in 3..x.len() { out[0] = out[0] + x[i] }
+    out[1] = x[1] - x[0]
+    out[2] = x[2] - x[0]
+}
+
+/// In: price, own money, years of the loan, rate, upkeep, then what buyer and renter own each year.
+/// Out: how far the buyer is ahead at the end, the year buying catches up or -1, the monthly cost of owning at first.
+fn home_facts(x: [f64], mut out: [f64]) {
+    let years = (x.len() - 5) / 2
+    let loan = x[0] - x[1]
+    out[0] = x[x.len() - 2] - x[x.len() - 1]
+    out[1] = -1.0
+    for year in 1..years { if out[1] < 0.0 && x[5 + year * 2] >= x[6 + year * 2] { out[1] = year.to_f64() } }
+    out[2] = (if loan > 0.0 { annuity(loan, x[3], x[2].to_u64() * 12) } else { 0.0 }) + x[0] * x[4] / 1200.0
+}
+
+/// In: the goal, then what was paid in and the value each year. Out: the year the goal is reached or -1, then the growth each year.
+fn investing_facts(x: [f64], mut out: [f64]) {
+    out[0] = -1.0
+    for year in 0..(x.len() - 1) / 2 {
+        let value = x[2 + year * 2]
+        if out[0] < 0.0 && value >= x[0] { out[0] = year.to_f64() }
+        out[1 + year] = value - x[1 + year * 2]
+    }
+}
+
+/// What came of money put in at once and evenly month by month. In: at the start, added in all, at the end, how long, how
+/// many of that unit make a year, inflation, then rates to compare with. Out: put in, years, 1 when there is an answer,
+/// percent a year, gain, gain in percent, percent a year after inflation, then the end value at each rate.
+fn money_return(x: [f64], mut out: [f64]) {
+    for i in 0..out.len() { out[i] = 0.0 }
+    let paid = x[0] + x[1]
+    let time = x[3] / x[4]
+    out[0] = paid
+    out[1] = time
+    if !(paid > 0.0) { return }
+    let months = clamp(std.f64.floor(time * 12.0 + 0.5), 1.0, 600.0)
+    let added = if x[1] > 0.0 { months.to_u64() } else { 0 }
+    let amounts = Vec.filled<f64>(added + 2, 0.0)
+    let years = Vec.filled<f64>(added + 2, 0.0)
+    amounts[0] = -x[0]
+    for i in 0..added {
+        amounts[i + 1] = -x[1] / months
+        years[i + 1] = (i.to_f64() + 0.5) / months * time
+    }
+    amounts[added + 1] = x[2]
+    years[added + 1] = time
+    let yearly = yearly_return(amounts, years)
+    if yearly == NO_RETURN { return }
+    out[2] = 1.0
+    out[3] = yearly
+    out[4] = x[2] - paid
+    out[5] = percent_of(out[4], paid)
+    out[6] = ((1.0 + yearly / 100.0) / (1.0 + x[5] / 100.0) - 1.0) * 100.0
+    for i in 6..x.len() {
+        let sum: f64 = 0.0
+        for k in 0..added + 1 { sum = sum - amounts[k] * std.f64.pow(1.0 + x[i] / 100.0, time - years[k]) }
+        out[i + 1] = sum
+    }
+}
+
+/// Profit of an option position. `x`: shares owned for each option, 1 bought or -1 sold, 1 for a put, agreed price, share price today,
+/// option price, contracts, shares in a contract, fees, yearly swing, interest, days left. `years` is 0 on the last day.
+fn position_profit(x: [f64], at: f64, years: f64) -> f64 {
+    let put = x[2] == 1.0
+    let worth = above(if put { x[3] } else { at }, if put { at } else { x[3] })
+    if years > 0.0 && at > 0.0 {
+        let price: [f64; 5] = [0.0; 5]
+        let _ = option_price(Quote { spot: at, strike: x[3], years, swing: x[9], rate: x[10], dividend: 0.0, put }, mut price)
+        worth = price[0]
+    }
+    (x[0] * (at - x[4]) + x[1] * (worth - x[5])) * x[6] * x[7] - x[8]
+}
+
+/// In: the position, then pairs of a share price and the days left. Out: the profit for each pair.
+fn position_profits(x: [f64], mut out: [f64]) {
+    for i in 0..out.len() { out[i] = position_profit(x, x[12 + i * 2], x[13 + i * 2] / 365.0) }
+}
+
+/// In: the position. Out: the most and the least it can make, 1 when either has no limit, the break-even price or 0,
+/// 1 when it gains above that price, the chance of a gain, the money needed, the fair price, and how far the price is above it.
+/// On the last day profit is a straight line on each side of the agreed price, so its ends and its zero can be read off.
+fn position_outcome(x: [f64], mut out: [f64]) {
+    let put = x[2] == 1.0
+    let side = x[1]
+    let strike = x[3]
+    let units = x[6] * x[7]
+    let slope = x[0] + (if put { 0.0 } else { side })
+    let at_zero = position_profit(x, 0.0, 0.0)
+    let at_strike = position_profit(x, strike, 0.0)
+    let even: f64 = 0.0
+    if at_zero * at_strike < 0.0 { even = strike * at_zero / (at_zero - at_strike) }
+    else if slope != 0.0 && at_strike * slope < 0.0 { even = strike - at_strike / (slope * units) }
+    let rises = at_zero < at_strike || slope > 0.0
+    let quote = Quote { spot: x[4], strike, years: x[11] / 365.0, swing: x[9], rate: x[10], dividend: 0.0, put }
+    let fair: [f64; 5] = [0.0; 5]
+    let _ = option_price(quote, mut fair)
+    let chance = flag(at_strike > 0.0)
+    if even > 0.0 {
+        let end: [f64; 5] = [0.0; 5]
+        quote.strike = even
+        quote.put = false
+        let _ = option_price(quote, mut end)
+        chance = if rises { end[4] } else { 1.0 - end[4] }
+    }
+    out[0] = std.f64.max(at_zero, at_strike)
+    out[1] = std.f64.min(at_zero, at_strike)
+    out[2] = flag(slope > 0.0)
+    out[3] = flag(slope < 0.0)
+    out[4] = even
+    out[5] = flag(rises)
+    out[6] = chance
+    // The money that leaves the account, or has to stay in it.
+    out[7] = (x[0] * x[4] + (if side > 0.0 { x[5] } else if put { strike - x[5] } else { -x[5] })) * units + x[8]
+    out[8] = fair[0]
+    out[9] = x[5] - fair[0]
+}
+
+const HELD: u64 = 9
+const HELD_OUT: u64 = 6
+
+/// Adds up investments. In, for each: paid, fees, value, income, euros for one unit of its currency (0 when unknown), 1 when sold,
+/// 1 when its dates are known, the day bought, the day sold or today. The last number is today.
+/// Out: value now, put in, worth with income, income, fees, gain, gain in percent, 1 with a yearly return, that return. Then for each:
+/// put in, worth, gain, 1 with a yearly return, that return, value still held. Yearly returns need a year of history.
+fn add_holdings(x: [f64], mut out: [f64]) {
+    for i in 0..out.len() { out[i] = 0.0 }
+    let count = x.len() / HELD
+    let first = x[count * HELD]
+    let dated: u64 = 0
+    for i in 0..count {
+        let h = i * HELD
+        if x[h + 4] > 0.0 && x[h + 6] == 1.0 && x[h + 8] > x[h + 7] {
+            dated = dated + 1
+            first = std.f64.min(first, x[h + 7])
+        }
+    }
+    let last = first
+    let amounts = Vec.filled<f64>(dated * 2 + 1, 0.0)
+    let years = Vec.filled<f64>(dated * 2 + 1, 0.0)
+    let at: u64 = 0
+    for i in 0..count {
+        let h = i * HELD
+        let o = 9 + i * HELD_OUT
+        let rate = x[h + 4]
+        if !(rate > 0.0) { continue }
+        let cost = (x[h] + x[h + 1]) * rate
+        let worth = (x[h + 2] + x[h + 3]) * rate
+        out[o] = cost
+        out[o + 1] = worth
+        out[o + 2] = worth - cost
+        if x[h + 5] != 1.0 { out[o + 5] = x[h + 2] * rate }
+        out[0] = out[0] + out[o + 5]
+        out[1] = out[1] + cost
+        out[2] = out[2] + worth
+        out[3] = out[3] + x[h + 3] * rate
+        out[4] = out[4] + x[h + 1] * rate
+        if x[h + 6] != 1.0 || !(x[h + 8] > x[h + 7]) { continue }
+        let time = (x[h + 8] - x[h + 7]) / 365.25
+        if time >= 0.999 && cost > 0.0 {
+            let pair: [f64; 2] = [-cost, worth]
+            let when: [f64; 2] = [0.0, time]
+            let yearly = yearly_return(pair, when)
+            if yearly != NO_RETURN {
+                out[o + 3] = 1.0
+                out[o + 4] = yearly
+            }
+        }
+        amounts[at] = -cost
+        years[at] = (x[h + 7] - first) / 365.25
+        amounts[at + 1] = worth
+        years[at + 1] = (x[h + 8] - first) / 365.25
+        at = at + 2
+        last = std.f64.max(last, x[h + 8])
+    }
+    out[5] = out[2] - out[1]
+    out[6] = percent_of(out[5], out[1])
+    if dated > 0 && (last - first) / 365.25 >= 0.999 {
+        let yearly = yearly_return(amounts, years)
+        if yearly != NO_RETURN {
+            out[7] = 1.0
+            out[8] = yearly
+        }
+    }
+}
+
+/// In: the number of groups, then pairs of a group and an amount. Out: each group's sum, then its percent of all.
+fn add_groups(x: [f64], mut out: [f64]) {
+    let count = x[0].to_u64()
+    let all: f64 = 0.0
+    for i in 0..count { out[i] = 0.0 }
+    for i in 0..(x.len() - 1) / 2 {
+        let group = x[1 + i * 2].to_u64()
+        out[group] = out[group] + x[2 + i * 2]
+        all = all + x[2 + i * 2]
+    }
+    for i in 0..count { out[count + i] = percent_of(out[i], all) }
+}
+
+/// Runs one of the sums. Returns false for an unknown one.
+pub fn page_sums(which: u32, x: [f64], mut out: [f64]) -> bool {
+    if which == 0 { out[0] = above(x[0], x[1]) }
+    else if which == 1 { borrowing(x, mut out) }
+    else if which == 2 { lending_limit(x, mut out) }
+    else if which == 3 { switching(x, mut out) }
+    else if which == 4 { loan_years(x, mut out) }
+    else if which == 5 { debt_facts(x, mut out) }
+    else if which == 6 { home_facts(x, mut out) }
+    else if which == 7 { investing_facts(x, mut out) }
+    else if which == 8 { money_return(x, mut out) }
+    else if which == 9 { position_profits(x, mut out) }
+    else if which == 10 { position_outcome(x, mut out) }
+    else if which == 11 { add_holdings(x, mut out) }
+    else if which == 12 { add_groups(x, mut out) }
+    else { return false }
+    true
+}

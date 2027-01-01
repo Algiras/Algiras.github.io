@@ -112,9 +112,9 @@ test('pension fund: staying against leaving', () => {
 // Sodra, 2026-12-30: "Sodros" išmokos 2027 metais.
 test('unemployment benefit: the 2027 example and limits of Sodra', () => {
   const steps = [861.75, 711.75, 561.75];
-  rules.jobless({ pay: 1500 }).forEach((amount, i) => near(amount, steps[i]));
-  rules.jobless({ pay: 100 }).forEach(amount => near(amount, 390));
-  near(rules.jobless({ pay: 9000 })[0], 1765.51);
+  rules.jobless({ pay: 1500 }).steps.forEach((amount, i) => near(amount, steps[i]));
+  rules.jobless({ pay: 100 }).steps.forEach(amount => near(amount, 390));
+  near(rules.jobless({ pay: 9000 }).steps[0], 1765.51);
 });
 
 // Sodra, "Vaiko priežiūros išmoka": its examples, and the highest amounts for the first quarter of 2027.
@@ -149,7 +149,7 @@ test('shares: the 500 € exemption, the 5-year rule and the investment account'
   near(ask(10500).plain, 1500); near(ask(10000).account, 1500);
   near(ask(100500).plain, 30265.8 * 0.15 + 60531.6 * 0.2 + 9202.6 * 0.25);
   near(ask(100500, 'long').plain, 15000);
-  assert.deepEqual(ask(-100), { plain: 0, account: 0 });
+  assert.deepEqual([ask(-100).plain, ask(-100).account], [0, 0]);
   // The tax authority's example: 2,400 € put in, 2,500 € taken out, so 100 € is taxed.
   near(ask(2500 - 2400).account, 15);
 });
@@ -186,7 +186,7 @@ test('inheritance and gifts: the official examples', () => {
   near(ask(30000).inherited, 900); near(ask(4286).inherited, 0);
   near(ask(3000).gift, 75); near(ask(6000).gift, 525); near(ask(2500).gift, 0);
   near(ask(300000).inherited, 20700);
-  assert.deepEqual(ask(900000, true), { inherited: 0, gift: 0 });
+  assert.deepEqual([ask(900000, true).inherited, ask(900000, true).gift], [0, 0]);
 });
 
 // Tax authority, questions 1, 3, 5 and 6 on the tax on homes.
@@ -225,7 +225,7 @@ test('self-employment: the yearly limit, and health cover paid elsewhere', () =>
 });
 
 test('unemployment benefit: longer close to pension age', () => {
-  assert.deepEqual(['none', 'near', 'service'].map(rules.joblessMonths), [9, 11, 15]);
+  assert.deepEqual(['none', 'near', 'service'].map(near => rules.jobless({ pay: 1500, near }).months), [9, 11, 15]);
 });
 
 test('childcare: a parent alone also gets the last two months', () => {
@@ -300,6 +300,6 @@ test('links and numbers from the older home tax form still work', () => {
 test('Blood gets every official amount, in the order its code expects', () => {
   assert.equal(readFileSync(new URL('../blood/finance/amounts.blood', import.meta.url), 'utf8'), build(), 'run node scripts/amounts.mjs');
   const leaves = (value, path = []) => (typeof value === 'number' ? [path.join('.')] : value && typeof value === 'object' ? Object.entries(value).flatMap(([key, part]) => leaves(part, [...path, key])) : []);
-  const shownOnly = ['year', 'car.year', 'homes.mainRate', 'pay.childBenefit'];
+  const shownOnly = ['year', 'car.year', 'homes.mainRate'];
   assert.deepEqual(leaves(data).filter(path => !AMOUNTS.includes(path) && !shownOnly.includes(path)), []);
 });

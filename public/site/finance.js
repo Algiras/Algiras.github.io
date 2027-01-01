@@ -1,9 +1,27 @@
 import { openModule } from './wasm.js';
 
+const SUMS = ['margin', 'borrowing', 'lendingLimit', 'switching', 'loanYears', 'debtFacts', 'homeFacts', 'investingFacts', 'moneyReturn', 'positionProfits', 'positionOutcome', 'addHoldings', 'addGroups'];
+
 /** Opens the finance module and returns its calculations. */
 export async function openFinance(source = new URL('./wasm/finance.wasm', import.meta.url)) {
   const run = await openModule(source);
+  const fill = (name, size, entered, before = []) => {
+    const numbers = Float64Array.from(entered, Number);
+    if (!numbers.every(Number.isFinite)) throw new Error('A number is missing.');
+    return run((wasm, heap) => {
+      const out = heap.room(Float64Array, size);
+      if (wasm[name](...before.flatMap(part => (typeof part === 'number' ? [part] : heap.put(part).slice)), ...heap.put(numbers).slice, ...out.slice) < 0) throw new Error(`Unknown calculation in ${name}`);
+      return out.read();
+    });
+  };
+
   return {
+    /** One Lithuanian calculation. lithuania-rules.js names the numbers. */
+    lithuania: (job, amounts, entered, size) => fill('finance_lithuania', size, entered, [job, amounts]),
+
+    /** One of the sums in sums.blood. sums.js names the numbers. */
+    sums: (name, entered, size) => fill('finance_sums', size, entered, [SUMS.indexOf(name)]),
+
     /** `rates` holds the yearly rate in percent for every month. */
     loan({ principal, months, linear = false, extra = 0, lump = 0, lumpMonth = 0, shorten = true, rates }) {
       return run((wasm, heap) => {
@@ -15,17 +33,6 @@ export async function openFinance(source = new URL('./wasm/finance.wasm', import
         if (cleared < 0) return null;
         const [interest, first, highest, total] = summary.read();
         return { months: cleared, interest, first, highest, total, balances: balances.read(), payments: payments.read() };
-      });
-    },
-
-    /** One Lithuanian calculation. lithuania-rules.js names the numbers. */
-    lithuania(job, amounts, entered, size) {
-      const numbers = Float64Array.from(entered, Number);
-      if (!numbers.every(Number.isFinite)) throw new Error('A number is missing.');
-      return run((wasm, heap) => {
-        const out = heap.room(Float64Array, size);
-        if (wasm.finance_lithuania(job, ...heap.put(amounts).slice, ...heap.put(numbers).slice, ...out.slice) < 0) throw new Error(`No calculation ${job}`);
-        return out.read();
       });
     },
 
@@ -60,15 +67,6 @@ export async function openFinance(source = new URL('./wasm/finance.wasm', import
       });
     },
 
-    /** Percent a year for payments [[amount, years since the first], …], negative when paid in. Null when there is no answer. */
-    yearlyReturn: flows => run((wasm, heap) => {
-      const found = wasm.finance_yearly_return(...[0, 1].flatMap(i => heap.put(Float64Array.from(flows, f => f[i])).slice));
-      return found === -1000 ? null : found;
-    }),
-
-    /** `bands` is [[start, percent], …], lowest first. Each rate applies only inside its band. */
-    banded: (amount, bands) => run((wasm, heap) => wasm.finance_banded(amount, ...[0, 1].flatMap(i => heap.put(Float64Array.from(bands, b => b[i])).slice))),
-
     /** An option's fair price, how it changes, and the chance it ends worth something. */
     option({ spot, strike, years, swing, rate, dividend = 0, put }) {
       return run((wasm, heap) => {
@@ -84,8 +82,6 @@ export async function openFinance(source = new URL('./wasm/finance.wasm', import
       const swing = run(wasm => wasm.finance_implied_swing(spot, strike, years, rate, dividend, +put, price));
       return swing < 0 ? null : swing;
     },
-
-    largestLoan: (payment, rate, months) => run(wasm => wasm.finance_largest_loan(payment, rate, months)),
 
     retirement(p, paths = 4000, seed = 1) {
       return run((wasm, heap) => {
