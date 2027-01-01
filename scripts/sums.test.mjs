@@ -10,13 +10,14 @@ const sums = openSums(finance);
 const near = (a, b, by = 0.01) => assert.ok(Math.abs(a - b) <= by, `${a} is not ${b}`);
 const loan = (principal, months, rate) => finance.loan({ principal, months, rates: new Array(months).fill(rate) });
 
-test('the limits of the Bank of Lithuania: half of income, tested at 6%, and 10% or 30% of your own money', () => {
-  const ask = values => sums.lendingLimit({ price: 150000, down: 22500, income: 2500, debts: 0, months: 300, rate: 4, first: true, ...values });
+test('the limits of the Bank of Lithuania: half of income, tested at 6%, and 10%, 15% or 30% of your own money', () => {
+  const ask = values => sums.lendingLimit({ price: 150000, down: 22500, income: 2500, debts: 0, months: 300, rate: 4, home: 'first', ...values });
   const limit = ask({});
   assert.deepEqual([limit.testRate, limit.room, limit.needed, limit.enoughIncome, limit.enoughDown], [6, 1250, 15000, true, true]);
   near(loan(limit.byIncome, 300, 6).first, 1250);
   assert.equal(ask({ rate: 7 }).testRate, 7);
-  assert.deepEqual([ask({ first: false }).needed, ask({ first: false }).enoughDown, ask({ first: false }).missingDown], [45000, false, 22500]);
+  assert.deepEqual(['owned', 'half', 'another'].map(home => ask({ home }).needed), [22500, 22500, 45000]);
+  assert.deepEqual([ask({ home: 'another' }).enoughDown, ask({ home: 'another' }).missingDown], [false, 22500]);
   const poor = ask({ income: 1000, debts: 600 });
   assert.deepEqual([poor.room, poor.byIncome, poor.enoughIncome, poor.overIncome], [0, 0, false, 127500]);
 });
