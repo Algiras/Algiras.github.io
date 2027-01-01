@@ -1,0 +1,71 @@
+namespace finance
+
+fn near(a: f64, b: f64, by: f64) -> bool { std.f64.abs(a - b) < by }
+
+// Worked examples from Hull, "Options, Futures, and Other Derivatives".
+test "matches the textbook prices of a call and a put" {
+    let out: [f64; 5] = [0.0; 5]
+    let q = Quote { spot: 42.0, strike: 40.0, years: 0.5, swing: 20.0, rate: 10.0, dividend: 0.0, put: false }
+    assert option_price(q, mut out) == 0
+    assert near(out[0], 4.76, 0.005)
+    q.put = true
+    assert option_price(q, mut out) == 0
+    assert near(out[0], 0.81, 0.005)
+}
+
+test "finds the textbook swing behind a price" {
+    let q = Quote { spot: 21.0, strike: 20.0, years: 0.25, swing: 1.0, rate: 10.0, dividend: 0.0, put: false }
+    assert near(implied_swing(q, 1.875), 23.5, 0.1)
+    assert implied_swing(q, 0.5) == -1.0
+    assert implied_swing(q, 30.0) == -1.0
+}
+
+test "a call and a put at the same price differ by the share less the cash" {
+    let call: [f64; 5] = [0.0; 5]
+    let put: [f64; 5] = [0.0; 5]
+    let q = Quote { spot: 90.0, strike: 110.0, years: 2.0, swing: 35.0, rate: 3.0, dividend: 2.0, put: false }
+    assert option_price(q, mut call) == 0
+    q.put = true
+    assert option_price(q, mut put) == 0
+    assert near(call[0] - put[0], 90.0 * std.f64.exp(-0.04) - 110.0 * std.f64.exp(-0.06), 0.000001)
+    assert near(call[4] + put[4], 1.0, 0.000000001)
+}
+
+test "the changes agree with small steps of the price itself" {
+    let at: [f64; 5] = [0.0; 5]
+    let up: [f64; 5] = [0.0; 5]
+    let down: [f64; 5] = [0.0; 5]
+    let q = Quote { spot: 100.0, strike: 95.0, years: 0.7, swing: 30.0, rate: 4.0, dividend: 1.0, put: true }
+    assert option_price(q, mut at) == 0
+    let moved = q
+    moved.spot = 100.01
+    let _ = option_price(moved, mut up)
+    moved.spot = 99.99
+    let _ = option_price(moved, mut down)
+    assert near(at[1], (up[0] - down[0]) / 0.02, 0.00001)
+    moved = q
+    moved.years = 0.7 - 0.01 / 365.0
+    let _ = option_price(moved, mut up)
+    moved.years = 0.7 + 0.01 / 365.0
+    let _ = option_price(moved, mut down)
+    assert near(at[2], (up[0] - down[0]) / 0.02, 0.00001)
+    moved = q
+    moved.swing = 30.01
+    let _ = option_price(moved, mut up)
+    moved.swing = 29.99
+    let _ = option_price(moved, mut down)
+    assert near(at[3], (up[0] - down[0]) / 0.02, 0.00001)
+}
+
+test "the normal distribution is right in the middle and far out" {
+    assert near(normal_below(0.0), 0.5, 0.000000000001)
+    assert near(normal_below(1.96), 0.9750021048517795, 0.000000000001)
+    assert near(normal_below(-6.0) * 1.0e9, 0.9865876450377, 0.0000001)
+    assert near(normal_below(3.9999), normal_below(4.0001), 0.0000001)
+}
+
+test "refuses a price of zero and no time left" {
+    let out: [f64; 5] = [0.0; 5]
+    assert option_price(Quote { spot: 0.0, strike: 1.0, years: 1.0, swing: 1.0, rate: 0.0, dividend: 0.0, put: false }, mut out) == -1
+    assert option_price(Quote { spot: 1.0, strike: 1.0, years: 0.0, swing: 1.0, rate: 0.0, dividend: 0.0, put: false }, mut out) == -1
+}

@@ -29,6 +29,9 @@ const topics = {
   sell: { title: 'Tax when you sell property in Lithuania', text: 'When a sale is free of tax, and what you pay when it is not.', lines: [range(40, 7500).map(gain => rules.selling({ gain }).tax)] },
   rent: { title: 'Tax on rent in Lithuania', text: 'Income tax or a business licence: see which costs less.', lines: ['plain', 'licensed'].map(way => range(40, 50).map(rent => rules.renting({ rent, homes: 1, licence: 400 })[way])) },
   shares: { title: 'Tax on shares in Lithuania', text: 'An ordinary account or an investment account: see the tax on both.', lines: ['plain', 'account'].map(way => range(40, 5000).map(gain => rules.shares({ gain, held: 'short' })[way])) },
+  staff: { title: 'Employer stock options in Lithuania', text: 'What you keep if you wait three years, and if you do not.', lines: ['late', 'early'].map(way => range(40, 1).map(sells => Math.max(0, rules.staffOptions({ shares: 1000, pays: 1, worth: Math.max(1, sells), sells: Math.max(1, sells), gross: 3000 })[way].keep))) },
+  sick: { title: 'Sick pay in Lithuania', text: 'What you get for the days you miss, and who pays it.', lines: [range(21, 1).map(days => rules.sick({ pay: 2000, days, employerRate: 62.06 }).usual), range(21, 1).map(days => { const s = rules.sick({ pay: 2000, days, employerRate: 62.06 }); return s.employerNet + s.sodraNet; })] },
+  receive: { title: 'Tax on inheritance and gifts in Lithuania', text: 'Who pays nothing, and what the others pay.', lines: ['gift', 'inherited'].map(way => range(60, 5000).map(value => rules.receiving({ value })[way])) },
   jobless: { title: 'Unemployment benefit in Lithuania', text: 'What you would get each month for nine months.', lines: [range(9, 1).map(month => rules.jobless({ pay: 2000 })[Math.min(2, Math.floor(month / 3))])] },
   childcare: { title: 'Childcare leave: 18 or 24 months?', text: 'What each choice pays after tax in Lithuania, month by month.', lines: [24, 18].map(until => { let sum = 0; return range(22, 1).map(i => (sum += rules.childcare({ pay: 2000, otherPay: 2500, until, both: true }).months[i]?.net ?? 0)); }) },
   pay: { title: 'Pay after tax in Lithuania', text: 'What reaches your account, what goes to tax, and the new relief for parents.', lines: [range(40, 150), range(40, 150).map(gross => rules.pay({ gross }).net)] },
@@ -42,6 +45,7 @@ const pages = {
   loans: { title: 'Plan a home loan', lines: [loan(0), loan(150)] },
   'rent-or-buy': { title: 'Rent or buy?', lines: [home.map(r => r.buy), home.map(r => r.rent)] },
   invest: { title: 'What could it grow to?', lines: [grow(0.06), grow(0.045)] },
+  options: { title: 'What could an option make or lose?', lines: [0.5, 0.001].map(years => range(40, 1.5).map(x => finance.option({ spot: 70 + x, strike: 100, years, swing: 30, rate: 2, put: false }).price)) },
   retire: { title: 'Will the money last?', lines: [grow(0.05), grow(0.02)] },
   debts: { title: 'Which debt first?', lines: [debts('minimums'), debts('rate')] },
 };

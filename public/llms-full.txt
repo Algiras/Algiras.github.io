@@ -15,7 +15,7 @@ Fields you leave out keep their starting value. The page says that the numbers c
 
 https://algiras.github.io/lithuania.html
 
-Calculators for taxes and benefits in Lithuania: homes, rent, shares, pay, self-employment, childcare leave, unemployment, pensions and cars, with official sources.
+Calculators for taxes and benefits in Lithuania: homes, rent, shares, pay, sick and childcare leave, unemployment, inheritance and more, with official sources.
 
 ### Yearly tax on homes
 
@@ -139,6 +139,32 @@ The same gain can be taxed in two ways: sold from an ordinary account, or taken 
 - [Tax authority: questions about the investment account](https://www.vmi.lt/evmi/5552)
 - [Income tax law: articles 6, 12-1 and 17 (point 30)](https://www.e-tar.lt/portal/lt/legalAct/TAR.C677663D2202/asr)
 
+### Stock options from your employer
+
+https://algiras.github.io/lithuania.html#staff
+
+Wait three years from the day you got the right, and the discount is free of tax. Use it sooner, and it is taxed like pay.
+
+#### Fields
+
+- `shares`: Number of shares. Takes a number from 1 to 100000000.
+- `pays`: You pay for each, €. Takes a number from 0 to 1000000.
+- `worth`: Each is worth when you get it, €. Takes a number from 0 to 1000000.
+- `sells`: You sell each for, €. Takes a number from 0 to 1000000.
+- `gross`: Your pay before tax, € a month. Takes a number from 0 to 1000000.
+
+#### Good to know
+
+- Both results assume the same share prices, and that you sell in the year you get the shares.
+- You must be free to refuse the shares. If they are given to you automatically, the three-year rule does not apply, and the agreement has to be from 1 February 2020 or later. The €500 that is free when you sell does not apply if the company itself buys the shares back. If you keep shares you got early and sell them after three years, the gain is taxed at 15%.
+
+#### Sources
+
+- [Tax authority: when the benefit is free of tax, with examples](https://www.vmi.lt/evmi/documents/20142/737112/nelygGPMI_17_58p_komentaras_paskelbti_2023-07-11.pdf/983713ac-d404-1f85-925a-cc8c3388a8e9)
+- [Tax authority: what the shares count as having cost](https://www.vmi.lt/evmi/documents/20142/391071/GPMI_pakeitimai_nuo+2021.pdf/74b08507-5343-d52e-b427-6d405fde3654)
+- [Income tax law: articles 6 (part 6, point 7) and 17 (points 30 and 58)](https://www.e-tar.lt/portal/lt/legalAct/TAR.C677663D2202/asr)
+- [Social insurance law: article 11, point 25](https://e-seimas.lrs.lt/portal/legalAct/lt/TAD/TAIS.1327/asr)
+
 ### Pay after tax
 
 https://algiras.github.io/lithuania.html#pay
@@ -211,6 +237,31 @@ The benefit has a fixed part and a part based on your pay. It gets smaller every
 - [Sodra: its own calculator](https://sodra.lt/skaiciuokles/nedarbo-ismokos-skaiciuokle)
 - [Income tax law: article 17, point 2, on why it is not taxed](https://www.e-tar.lt/portal/lt/legalAct/TAR.C677663D2202/asr)
 
+### Sick leave
+
+https://algiras.github.io/lithuania.html#sick
+
+What you get while you are ill or care for someone, and how much less it is than your usual pay.
+
+#### Fields
+
+- `pay`: Your average pay before tax, € a month. Takes a number from 0 to 1000000.
+- `days`: Working days you miss. Takes a number from 1 to 90.
+- `employerRate`: Your employer pays for the first 2 days, %. Takes a number from 62.06 to 100.
+- `care`: I am caring for a family member. Takes `true` or `false`.
+
+#### Good to know
+
+- Sodra takes the average of three months, and skips the month just before you fell ill.
+- Sodra pays if you have 3 months of sickness insurance in the last 12, or 6 in the last 24. Your employer pays its 2 days either way. Apply to Sodra once and the request stays valid. A month is counted as 21 working days, as in Sodra’s limits, so the real amount differs a little. Self-employed people get nothing for the first 2 days. The limits are for the first quarter of 2027.
+
+#### Sources
+
+- [Sodra: sick pay, its rates and limits](https://sodra.lt/ismokos/sveikatos-ir-neigalumo-ismokos/susirgau)
+- [Sodra: caring for a family member](https://sodra.lt/ismokos/sveikatos-ir-neigalumo-ismokos/slaugau-seimos-nari)
+- [Sodra: its own calculator](https://sodra.lt/skaiciuokles/ligos-ismokos-skaiciuokle)
+- [Tax authority: sick pay is taxed at 15%](https://www.vmi.lt/evmi/kaip-apmokestinamas-darbo-uzmokestis-)
+
 ### Childcare leave: 18 or 24 months?
 
 https://algiras.github.io/lithuania.html#childcare
@@ -235,6 +286,29 @@ What each choice pays after tax, from the end of maternity leave until your chil
 - [Sodra: lowest and highest benefits from January 2027](https://sodra.lt/naujienos/sodros-ismokos-2027-metais-keiciasi-maziausi-ir-didziausi-dydziai)
 - [Sodra: its own calculator](https://sodra.lt/skaiciuokles/vaiko-prieziuros-ismokos-skaiciuokle)
 - [Income tax law: article 6, part 6, point 2, on the 15% rate](https://www.e-tar.lt/portal/lt/legalAct/TAR.C677663D2202/asr)
+
+### Inheritance and gifts
+
+https://algiras.github.io/lithuania.html#receive
+
+Close family pays nothing. From anyone else, the same property can cost very different amounts.
+
+#### Fields
+
+- `value`: Value of what you get, €. Takes a number from 0 to 1000000000.
+- `from`: It comes from. Takes `other` (Someone else: an uncle, a cousin, a partner, a friend), `close` (A husband, wife, parent, child, brother, sister, grandparent or grandchild).
+
+#### Good to know
+
+- For property in Lithuania, the tax is worked out from the value the notary states.
+- Inheritance is taxed on 70% of its value, less €3,000: at 5%, or at 10% on all of it once that 70% is over €150,000. Gifts from people outside close family are free up to €2,500 a year in all. The gift result assumes no other income outside work that year. Guardians and the people in their care pay no inheritance tax, but do pay on gifts. A council can lower the inheritance tax.
+
+#### Sources
+
+- [Tax authority: inheritance tax](https://www.vmi.lt/evmi/paveldimo-turto-mokestis1)
+- [Inheritance tax law: articles 6 and 7](https://e-seimas.lrs.lt/portal/legalAct/lt/TAD/TAIS.197557/asr)
+- [Tax authority: gifts, with examples](https://www.vmi.lt/evmi/documents/20142/391092/KM1789+priz%C5%B3,+laim%C4%97jim%C5%B3+ir+dovan%C5%B3+apmokestinimas+pajam%C5%B3+mokes%C4%8Diu.pdf/e9d8ba3b-dcd3-4117-7a14-22fa69118c3d)
+- [Income tax law: articles 6 and 17 (point 26)](https://www.e-tar.lt/portal/lt/legalAct/TAR.C677663D2202/asr)
 
 ### Stay in the pension fund, or leave?
 
@@ -385,6 +459,38 @@ See what regular investing could grow to after fees, tax and inflation, and how 
 
 - [Lithuanian income tax law: articles 6 and 12-1, on the investment account](https://www.e-tar.lt/portal/lt/legalAct/TAR.C677663D2202/asr)
 - [Lithuanian tax authority: questions about the investment account](https://www.vmi.lt/evmi/5552)
+
+## Options calculator: break-even, profit and fair price
+
+https://algiras.github.io/options.html
+
+See what buying or selling an option could make or lose, where it breaks even, whether its price is fair, and the tax on it in Lithuania.
+
+### Fields
+
+- `choice`: What you do. Takes `call` (Buy a call: gain if the price rises), `put` (Buy a put: gain if the price falls), `protect` (Own the shares and buy a put: limit a loss), `covered` (Own the shares and sell a call: earn its price), `cashPut` (Sell a put: be paid to buy lower).
+- `spot`: Share price today, €. Takes a number from 0.01 to 1000000.
+- `strike`: Agreed price, €. Takes a number from 0.01 to 1000000.
+- `premium`: Option price for a share, €. Takes a number from 0 to 1000000.
+- `days`: Days until the last day. Takes a number from 1 to 3650.
+- `contracts`: Contracts. Takes a number from 1 to 100000.
+- `size`: Shares in a contract. Takes a number from 1 to 10000.
+- `fees`: All fees, €. Takes a number from 0 to 1000000.
+- `swing`: The share moves a year by, %. Takes a number from 1 to 500.
+- `rate`: Interest without risk, %. Takes a number from -5 to 50.
+
+### Good to know
+
+- The yearly move is called volatility. In about two years out of three, the share ends within this distance of where it started.
+- Gains from options and shares share one €500 a year that is free of tax, and a loss on one lowers the gain on another in the same year. An investment account can also hold options on listed shares, and is taxed at 15% when you take out more than you put in.
+- The fair price assumes an option used only on its last day, a share without dividends, and moves that stay the same size. American options can be used earlier, and real prices jump. Options from an employer have their own rules.
+- Most of the money paid for options can be lost quickly. This is not financial advice.
+
+### Sources
+
+- [Lithuanian tax authority: how gains from options and other derivatives are counted, with examples](https://www.vmi.lt/evmi/documents/20142/737112/patikslintas+komentaras_2024.pdf/2c5bdeeb-75dd-133b-19f5-8ce23878058f)
+- [Lithuanian income tax law: articles 6, 12-1, 17 (point 30) and 19](https://www.e-tar.lt/portal/lt/legalAct/TAR.C677663D2202/asr)
+- [Nobel Prize: the Black, Merton and Scholes method for the fair price](https://www.nobelprize.org/prizes/economic-sciences/1997/press-release/)
 
 ## Retirement planner for 29 European countries
 

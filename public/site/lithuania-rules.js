@@ -16,7 +16,7 @@ export function openRules(rules, banded) {
     return { low, atLow, tax: atLow + Math.max(0, incomeTax(taxed + other) - incomeTax(low) - incomeTax(other)) };
   };
 
-  return {
+  const rulesFor = {
     incomeBands,
 
     /** Yearly tax on homes. Equal owners are taxed one by one, each on their own share. */
@@ -121,10 +121,45 @@ export function openRules(rules, banded) {
       };
     },
 
+    /** Shares from an employer's options, taken and sold in one year: before 3 years have passed since the right was given, or after. */
+    staffOptions({ shares, pays, worth, sells, gross }) {
+      const benefit = Math.max(0, worth - pays) * shares, { free } = rules.shares;
+      const now = rulesFor.pay({ gross }), then = rulesFor.pay({ gross: gross + benefit / 12 });
+      // Above 60 average wages a year only the health contribution goes on.
+      const insured = Math.min(benefit, Math.max(0, rules.incomeBands[2][0] * averageWage - gross * 12));
+      const job = (then.tax - now.tax) * 12, social = (insured * (pay.pension + pay.sickness + pay.maternity) + benefit * pay.health) / 100;
+      // A taxed benefit raises what the shares count as having cost.
+      const early = { job, social, sale: otherIncomeTax(Math.max(0, sells - Math.max(worth, pays)) * shares - free).tax };
+      const late = { job: 0, social: 0, sale: Math.max(0, (sells - pays) * shares - free) * rules.otherIncome.rate / 100 };
+      const keep = way => (sells - pays) * shares - way.job - way.social - way.sale;
+      return { benefit, early: { ...early, keep: keep(early) }, late: { ...late, keep: keep(late) } };
+    },
+
+    /** Sick pay for `days` working days. The employer pays the first days, except when you care for someone. */
+    sick({ pay: average, days, care, employerRate }) {
+      const r = rules.sick, daily = average / r.days, rate = care ? r.care : r.own;
+      const byEmployer = care ? 0 : Math.min(days, r.employerDays), bySodra = days - byEmployer;
+      const sodraDay = clamp(daily * rate / 100, r.min, 2 * rules.childcare.wage / r.days * rate / 100);
+      const employer = byEmployer * daily * employerRate / 100, sodra = bySodra * sodraDay;
+      return {
+        byEmployer, bySodra, sodraDay, employer, sodra,
+        employerNet: employer * (1 - r.tax / 100), sodraNet: sodra * (1 - (r.tax + r.health) / 100),
+        usual: rulesFor.pay({ gross: average }).net / r.days * days,
+      };
+    },
+
+    /** Tax on the same property when inherited, and when received as a gift. */
+    receiving({ value, close }) {
+      const r = rules.inheritance, counted = value * r.part / 100;
+      if (close) return { inherited: 0, gift: 0 };
+      return { inherited: Math.max(0, counted - r.free) * (counted > r.upTo ? r.high : r.low) / 100, gift: otherIncomeTax(value - rules.gifts.free).tax };
+    },
+
     /** Registration tax for one car. */
     car({ co2, fuel }) {
       const { free, last, step } = rules.car;
       return co2 <= free ? 0 : step[fuel] * Math.ceil((Math.min(co2, last + 1) - free) / 10);
     },
   };
+  return rulesFor;
 }

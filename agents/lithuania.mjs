@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { pathToFileURL } from 'node:url';
 
-const CALCULATORS = { homes: 'homes', buy: 'buying', sell: 'selling', rent: 'renting', shares: 'shares', pay: 'pay', self: 'selfEmployed', jobless: 'jobless', childcare: 'childcare', pension: 'pensionFund', car: 'car' };
+const CALCULATORS = { homes: 'homes', buy: 'buying', sell: 'selling', rent: 'renting', shares: 'shares', pay: 'pay', self: 'selfEmployed', jobless: 'jobless', childcare: 'childcare', sick: 'sick', staff: 'staffOptions', receive: 'receiving', pension: 'pensionFund', car: 'car' };
 
 async function run({ calculator, values = {} }, site) {
   if (!site) throw new Error('Set SKILLZ_SITE to the path of public/site.');

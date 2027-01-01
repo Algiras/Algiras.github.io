@@ -146,3 +146,38 @@ test('shares: the 500 € exemption, the 5-year rule and the investment account'
   // The tax authority's example: 2,400 € put in, 2,500 € taken out, so 100 € is taxed.
   near(ask(2500 - 2400).account, 15);
 });
+
+// Tax authority: "Pajamų, gautų natūra, pripažinimas", and its commentary on article 17, part 1, point 58.
+test('employer options: free of job taxes after 3 years, taxed as pay before', () => {
+  const ask = values => rules.staffOptions({ shares: 10, pays: 0, worth: 100, sells: 100, gross: 2500, ...values });
+  near(ask({}).benefit, 1000); near(ask({ pays: 20 }).benefit, 800);
+  const given = ask({ shares: 60, worth: 10, sells: 10 });
+  near(given.benefit, 600); near(given.late.job + given.late.social, 0);
+  // Above the allowance, 20% income tax and 19.5% contributions. The allowance also shrinks by 49 cents for each euro.
+  near(given.early.job, 600 * 0.2 + 600 * 0.49 * 0.2); near(given.early.social, 600 * 0.195);
+  // Free shares cost 0 € after 3 years, and their market price when the benefit was taxed.
+  near(ask({ sells: 150 }).late.sale, (1500 - 500) * 0.15); near(ask({ sells: 150 }).early.sale, 0); near(ask({ sells: 200 }).early.sale, 500 * 0.15);
+  // The 15% has no upper limit after 3 years.
+  near(ask({ shares: 10000, sells: 100 }).late.sale, 999500 * 0.15);
+  // Contributions other than health stop at 60 average wages a year.
+  near(ask({ shares: 10000, gross: 20000 }).early.social, 1000000 * 0.0698);
+  near(ask({ pays: 100, worth: 50, sells: 50 }).early.sale, 0);
+});
+
+// Sodra: "Susirgau", with the lowest and highest amounts for the first quarter of 2027.
+test('sick pay: the published limits for a day, and who pays which days', () => {
+  const ask = values => rules.sick({ pay: 2000, days: 10, care: false, employerRate: 62.06, ...values });
+  near(ask({ pay: 9000 }).sodraDay, 156.45); near(ask({ pay: 9000, care: true }).sodraDay, 166.23); near(ask({ pay: 100 }).sodraDay, 14.67);
+  near(ask({}).employer, 2 * 2000 / 21 * 0.6206); near(ask({}).sodra, 8 * 2000 / 21 * 0.6206);
+  near(ask({}).employerNet, ask({}).employer * 0.85); near(ask({}).sodraNet, ask({}).sodra * 0.79);
+  assert.equal(ask({ days: 1 }).bySodra, 0); assert.equal(ask({ care: true }).byEmployer, 0);
+});
+
+// Tax authority: property worth 30,000 € from an uncle costs 900 €; gifts of 3,000 € and 6,000 € are taxed on 500 € and 3,500 €.
+test('inheritance and gifts: the official examples', () => {
+  const ask = (value, close = false) => rules.receiving({ value, close });
+  near(ask(30000).inherited, 900); near(ask(4286).inherited, 0);
+  near(ask(3000).gift, 75); near(ask(6000).gift, 525); near(ask(2500).gift, 0);
+  near(ask(300000).inherited, 20700);
+  assert.deepEqual(ask(900000, true), { inherited: 0, gift: 0 });
+});

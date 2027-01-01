@@ -52,6 +52,22 @@ export async function openFinance(source = new URL('./wasm/finance.wasm', import
     /** `bands` is [[start, percent], …], lowest first. Each rate applies only inside its band. */
     banded: (amount, bands) => run((wasm, heap) => wasm.finance_banded(amount, ...[0, 1].flatMap(i => heap.put(Float64Array.from(bands, b => b[i])).slice))),
 
+    /** An option's fair price, how it changes, and the chance it ends worth something. */
+    option({ spot, strike, years, swing, rate, dividend = 0, put }) {
+      return run((wasm, heap) => {
+        const out = heap.room(Float64Array, 5);
+        if (wasm.finance_option(spot, strike, years, swing, rate, dividend, +put, ...out.slice) < 0) return null;
+        const [price, perShare, perDay, perSwing, chance] = out.read();
+        return { price, perShare, perDay, perSwing, chance };
+      });
+    },
+
+    /** The yearly swing that a price implies, or null when no swing fits. */
+    impliedSwing({ spot, strike, years, rate, dividend = 0, put, price }) {
+      const swing = run(wasm => wasm.finance_implied_swing(spot, strike, years, rate, dividend, +put, price));
+      return swing < 0 ? null : swing;
+    },
+
     largestLoan: (payment, rate, months) => run(wasm => wasm.finance_largest_loan(payment, rate, months)),
 
     retirement(p, paths = 4000, seed = 1) {

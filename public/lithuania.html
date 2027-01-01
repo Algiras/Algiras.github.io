@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://*.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; form-action 'none'; base-uri 'none'; object-src 'none'">
   <title>Tax and benefit calculators for Lithuania, 2027</title>
-  <meta name="description" content="Calculators for taxes and benefits in Lithuania: homes, rent, shares, pay, self-employment, childcare leave, unemployment, pensions and cars, with official sources.">
+  <meta name="description" content="Calculators for taxes and benefits in Lithuania: homes, rent, shares, pay, sick and childcare leave, unemployment, inheritance and more, with official sources.">
   <link rel="canonical" href="https://algiras.github.io/lithuania.html">
   <meta property="og:title" content="Tax and benefit calculators for Lithuania, 2027">
-  <meta property="og:description" content="Calculators for taxes and benefits in Lithuania: homes, rent, shares, pay, self-employment, childcare leave, unemployment, pensions and cars, with official sources.">
+  <meta property="og:description" content="Calculators for taxes and benefits in Lithuania: homes, rent, shares, pay, sick and childcare leave, unemployment, inheritance and more, with official sources.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://algiras.github.io/lithuania.html">
   <meta property="og:image" content="https://algiras.github.io/share/lithuania.png">
@@ -19,7 +19,7 @@
   <meta name="theme-color" content="#1e1f20" media="(prefers-color-scheme: dark)">
   <meta name="robots" content="max-image-preview:large">
   <meta property="og:site_name" content="Algimantas Krasauskas">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Tax and benefit calculators for Lithuania, 2027", "description": "Calculators for taxes and benefits in Lithuania: homes, rent, shares, pay, self-employment, childcare leave, unemployment, pensions and cars, with official sources.", "url": "https://algiras.github.io/lithuania.html", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "browserRequirements": "Needs WebAssembly", "isAccessibleForFree": true, "inLanguage": "en", "offers": {"@type": "Offer", "price": 0, "priceCurrency": "EUR"}, "author": {"@type": "Person", "@id": "https://algiras.github.io/#me", "name": "Algimantas Krasauskas", "url": "https://algiras.github.io/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://algiras.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Tax and benefit calculators for Lithuania, 2027", "item": "https://algiras.github.io/lithuania.html"}]}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Tax and benefit calculators for Lithuania, 2027", "description": "Calculators for taxes and benefits in Lithuania: homes, rent, shares, pay, sick and childcare leave, unemployment, inheritance and more, with official sources.", "url": "https://algiras.github.io/lithuania.html", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "browserRequirements": "Needs WebAssembly", "isAccessibleForFree": true, "inLanguage": "en", "offers": {"@type": "Offer", "price": 0, "priceCurrency": "EUR"}, "author": {"@type": "Person", "@id": "https://algiras.github.io/#me", "name": "Algimantas Krasauskas", "url": "https://algiras.github.io/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://algiras.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Tax and benefit calculators for Lithuania, 2027", "item": "https://algiras.github.io/lithuania.html"}]}]}</script>
   <link rel="stylesheet" href="site/style.css">
 </head>
 <body>
@@ -28,6 +28,7 @@
     <a href="loans.html">Loans</a>
     <a href="rent-or-buy.html">Rent or buy</a>
     <a href="invest.html">Invest</a>
+    <a href="options.html">Options</a>
     <a href="retire.html">Retirement</a>
     <a href="debts.html">Debts</a>
     <a href="lithuania.html" aria-current="page">Lithuania</a>
@@ -43,10 +44,13 @@
       <a href="#sell">Selling</a>
       <a href="#rent">Renting out</a>
       <a href="#shares">Shares</a>
+      <a href="#staff">Employer options</a>
       <a href="#pay">Pay</a>
       <a href="#self">Self-employed</a>
       <a href="#jobless">Losing a job</a>
+      <a href="#sick">Sick leave</a>
       <a href="#childcare">Childcare leave</a>
+      <a href="#receive">Inheritance and gifts</a>
       <a href="#pension">Pension fund</a>
       <a href="#car">Car</a>
     </nav>
@@ -244,6 +248,47 @@
       </div>
     </section>
 
+    <section class="topic" id="staff" aria-labelledby="staff-title">
+      <h2 id="staff-title">Stock options from your employer</h2>
+      <p class="soft">Wait three years from the day you got the right, and the discount is free of tax. Use it sooner, and it is taxed like pay.</p>
+      <div class="tool">
+        <form id="staff-form">
+          <label>Number of shares <input name="shares" type="number" min="1" max="100000000" step="1" required inputmode="numeric"></label>
+          <label>You pay for each, € <input name="pays" type="number" min="0" max="1000000" step="any" required inputmode="decimal"></label>
+          <label>Each is worth when you get it, € <input name="worth" type="number" min="0" max="1000000" step="any" required inputmode="decimal"></label>
+          <label>You sell each for, € <input name="sells" type="number" min="0" max="1000000" step="any" required inputmode="decimal"></label>
+          <label>Your pay before tax, € a month <input name="gross" type="number" min="0" max="1000000" step="any" required inputmode="decimal"></label>
+          <p class="small soft">Both results assume the same share prices, and that you sell in the year you get the shares.</p>
+        </form>
+        <div class="results">
+          <p class="notice" id="staff-notice" role="status"></p>
+          <div id="staff-results">
+            <div aria-live="polite">
+              <div class="figure" id="staff-answer"></div>
+              <p id="staff-explain"></p>
+              <dl class="facts" id="staff-facts"></dl>
+            </div>
+            <h3>What you keep</h3>
+            <ul id="staff-ways"></ul>
+            <h3>Where the tax comes from</h3>
+            <div class="scroll"><table>
+              <thead><tr><th></th><th>Before 3 years</th><th>After 3 years</th></tr></thead>
+              <tbody id="staff-parts"></tbody>
+            </table></div>
+          </div>
+        </div>
+      </div>
+      <div class="rules">
+        <h3>Official rules</h3>
+        <ul class="sources">
+          <li><a href="https://www.vmi.lt/evmi/documents/20142/737112/nelygGPMI_17_58p_komentaras_paskelbti_2023-07-11.pdf/983713ac-d404-1f85-925a-cc8c3388a8e9" hreflang="lt">Tax authority: when the benefit is free of tax, with examples</a></li>
+          <li><a href="https://www.vmi.lt/evmi/documents/20142/391071/GPMI_pakeitimai_nuo+2021.pdf/74b08507-5343-d52e-b427-6d405fde3654" hreflang="lt">Tax authority: what the shares count as having cost</a></li>
+          <li><a href="https://www.e-tar.lt/portal/lt/legalAct/TAR.C677663D2202/asr" hreflang="lt">Income tax law: articles 6 (part 6, point 7) and 17 (points 30 and 58)</a></li>
+          <li><a href="https://e-seimas.lrs.lt/portal/legalAct/lt/TAD/TAIS.1327/asr" hreflang="lt">Social insurance law: article 11, point 25</a></li>
+        </ul>
+        <p class="small soft">You must be free to refuse the shares. If they are given to you automatically, the three-year rule does not apply, and the agreement has to be from 1 February 2020 or later. The €500 that is free when you sell does not apply if the company itself buys the shares back. If you keep shares you got early and sell them after three years, the gain is taxed at 15%.</p>
+      </div>
+    </section>
     <section class="topic" id="pay" aria-labelledby="pay-title">
       <h2 id="pay-title">Pay after tax</h2>
       <p class="soft">What reaches your account each month, and what your job costs the employer.</p>
@@ -349,6 +394,43 @@
       </div>
     </section>
 
+    <section class="topic" id="sick" aria-labelledby="sick-title">
+      <h2 id="sick-title">Sick leave</h2>
+      <p class="soft">What you get while you are ill or care for someone, and how much less it is than your usual pay.</p>
+      <div class="tool">
+        <form id="sick-form">
+          <label>Your average pay before tax, € a month <input name="pay" type="number" min="0" max="1000000" step="any" required inputmode="decimal"></label>
+          <label>Working days you miss <input name="days" type="number" min="1" max="90" step="1" required inputmode="numeric"></label>
+          <label>Your employer pays for the first 2 days, % <input name="employerRate" type="number" min="62.06" max="100" step="any" required inputmode="decimal"></label>
+          <label class="check"><input name="care" type="checkbox"> I am caring for a family member</label>
+          <p class="small soft">Sodra takes the average of three months, and skips the month just before you fell ill.</p>
+        </form>
+        <div class="results">
+          <p class="notice" id="sick-notice" role="status"></p>
+          <div id="sick-results">
+            <div aria-live="polite">
+              <div class="figure" id="sick-answer"></div>
+              <p id="sick-explain"></p>
+              <dl class="facts" id="sick-facts"></dl>
+            </div>
+            <h3>Who pays</h3>
+            <ul id="sick-who"></ul>
+            <h3>After tax, by days missed</h3>
+            <div class="chart" id="sick-chart"></div>
+          </div>
+        </div>
+      </div>
+      <div class="rules">
+        <h3>Official rules</h3>
+        <ul class="sources">
+          <li><a href="https://sodra.lt/ismokos/sveikatos-ir-neigalumo-ismokos/susirgau" hreflang="lt">Sodra: sick pay, its rates and limits</a></li>
+          <li><a href="https://sodra.lt/ismokos/sveikatos-ir-neigalumo-ismokos/slaugau-seimos-nari" hreflang="lt">Sodra: caring for a family member</a></li>
+          <li><a href="https://sodra.lt/skaiciuokles/ligos-ismokos-skaiciuokle" hreflang="lt">Sodra: its own calculator</a></li>
+          <li><a href="https://www.vmi.lt/evmi/kaip-apmokestinamas-darbo-uzmokestis-" hreflang="lt">Tax authority: sick pay is taxed at 15%</a></li>
+        </ul>
+        <p class="small soft">Sodra pays if you have 3 months of sickness insurance in the last 12, or 6 in the last 24. Your employer pays its 2 days either way. Apply to Sodra once and the request stays valid. A month is counted as 21 working days, as in Sodra’s limits, so the real amount differs a little. Self-employed people get nothing for the first 2 days. The limits are for the first quarter of 2027.</p>
+      </div>
+    </section>
     <section class="topic" id="childcare" aria-labelledby="childcare-title">
       <h2 id="childcare-title">Childcare leave: 18 or 24 months?</h2>
       <p class="soft">What each choice pays after tax, from the end of maternity leave until your child is 18 or 24 months old.</p>
@@ -387,6 +469,41 @@
       </div>
     </section>
 
+    <section class="topic" id="receive" aria-labelledby="receive-title">
+      <h2 id="receive-title">Inheritance and gifts</h2>
+      <p class="soft">Close family pays nothing. From anyone else, the same property can cost very different amounts.</p>
+      <div class="tool">
+        <form id="receive-form">
+          <label>Value of what you get, € <input name="value" type="number" min="0" max="1000000000" step="any" required inputmode="decimal"></label>
+          <label>It comes from <select name="from"><option value="other">Someone else: an uncle, a cousin, a partner, a friend</option><option value="close">A husband, wife, parent, child, brother, sister, grandparent or grandchild</option></select></label>
+          <p class="small soft">For property in Lithuania, the tax is worked out from the value the notary states.</p>
+        </form>
+        <div class="results">
+          <p class="notice" id="receive-notice" role="status"></p>
+          <div id="receive-results">
+            <div aria-live="polite">
+              <div class="figure" id="receive-answer"></div>
+              <p id="receive-explain"></p>
+              <dl class="facts" id="receive-facts"></dl>
+            </div>
+            <h3>Tax on each way</h3>
+            <ul id="receive-ways"></ul>
+            <h3>Tax by value, from someone else</h3>
+            <div class="chart" id="receive-chart"></div>
+          </div>
+        </div>
+      </div>
+      <div class="rules">
+        <h3>Official rules</h3>
+        <ul class="sources">
+          <li><a href="https://www.vmi.lt/evmi/paveldimo-turto-mokestis1" hreflang="lt">Tax authority: inheritance tax</a></li>
+          <li><a href="https://e-seimas.lrs.lt/portal/legalAct/lt/TAD/TAIS.197557/asr" hreflang="lt">Inheritance tax law: articles 6 and 7</a></li>
+          <li><a href="https://www.vmi.lt/evmi/documents/20142/391092/KM1789+priz%C5%B3,+laim%C4%97jim%C5%B3+ir+dovan%C5%B3+apmokestinimas+pajam%C5%B3+mokes%C4%8Diu.pdf/e9d8ba3b-dcd3-4117-7a14-22fa69118c3d" hreflang="lt">Tax authority: gifts, with examples</a></li>
+          <li><a href="https://www.e-tar.lt/portal/lt/legalAct/TAR.C677663D2202/asr" hreflang="lt">Income tax law: articles 6 and 17 (point 26)</a></li>
+        </ul>
+        <p class="small soft">Inheritance is taxed on 70% of its value, less €3,000: at 5%, or at 10% on all of it once that 70% is over €150,000. Gifts from people outside close family are free up to €2,500 a year in all. The gift result assumes no other income outside work that year. Guardians and the people in their care pay no inheritance tax, but do pay on gifts. A council can lower the inheritance tax.</p>
+      </div>
+    </section>
     <section class="topic" id="pension" aria-labelledby="pension-title">
       <h2 id="pension-title">Stay in the pension fund, or leave?</h2>
       <p class="soft">Until 31 December 2027, anyone who joined the second pension pillar before 2026 can leave it, at any age.</p>

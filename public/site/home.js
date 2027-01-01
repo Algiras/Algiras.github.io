@@ -45,6 +45,8 @@ function drawCards(finance, rate) {
   spark($('art-buy'), { lines: [home.map(r => r.buy), home.map(r => r.rent)] });
   const { rows } = finance.invest({ initial: 1000, monthly: 200, raise: 3, years: 20, annualReturn: 7, fee: 0.5, tax: 15, inflation: 2.5 });
   spark($('art-invest'), { stack: [rows.map(r => r.paid), rows.map(() => 0), rows.map(r => r.value - r.paid)] });
+  const call = years => Array.from({ length: 25 }, (_, i) => finance.option({ spot: 70 + i * 2.5, strike: 100, years, swing: 30, rate: 2, put: false }).price);
+  spark($('art-options'), { lines: [call(0.001), call(0.5)] });
   const { bands } = finance.retirement({ age: 35, retireAt: 65, planTo: 90, savings: 10000, monthly: 300, spending: 1200, pension: 557, annualReturn: 6, swing: 11, inflation: 2.5 });
   spark($('art-retire'), { lines: [bands.map(b => b.middle)], band: [bands.map(b => b.low), bands.map(b => b.high)] });
   const list = [{ owed: 2000, rate: 20, minimum: 60 }, { owed: 5000, rate: 11, minimum: 120 }, { owed: 8000, rate: 6, minimum: 180 }];

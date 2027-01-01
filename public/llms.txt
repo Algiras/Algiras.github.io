@@ -13,10 +13,11 @@ Fields you leave out keep their starting value. The page says that the numbers c
 
 ## Calculators
 
-- [Tax and benefit calculators for Lithuania, 2027](https://algiras.github.io/lithuania.html): Calculators for taxes and benefits in Lithuania: homes, rent, shares, pay, self-employment, childcare leave, unemployment, pensions and cars, with official sources.
+- [Tax and benefit calculators for Lithuania, 2027](https://algiras.github.io/lithuania.html): Calculators for taxes and benefits in Lithuania: homes, rent, shares, pay, sick and childcare leave, unemployment, inheritance and more, with official sources.
 - [Home loan planner with current Euribor](https://algiras.github.io/loans.html): Compare Euribor and fixed rates, extra payments and switching banks, using the latest Euribor and average home loan rates in 20 countries.
 - [Rent or buy a home: which leaves you richer?](https://algiras.github.io/rent-or-buy.html): Compare buying a home with renting and investing the difference, year by year, with current loan rates in 20 countries.
 - [Investment calculator with fees, tax and inflation](https://algiras.github.io/invest.html): See what regular investing could grow to after fees, tax and inflation, and how much a cheaper fund would save you.
+- [Options calculator: break-even, profit and fair price](https://algiras.github.io/options.html): See what buying or selling an option could make or lose, where it breaks even, whether its price is fair, and the tax on it in Lithuania.
 - [Retirement planner for 29 European countries](https://algiras.github.io/retire.html): See how likely your savings are to last, using 4,000 simulated futures and the average pension and inflation in your country.
 - [Debt payoff planner: which debt to pay first](https://algiras.github.io/debts.html): Compare paying the highest rate first, the smallest debt first, or only the minimums, and see when each debt ends.
 
@@ -27,10 +28,13 @@ Fields you leave out keep their starting value. The page says that the numbers c
 - [Tax when you sell property](https://algiras.github.io/lithuania.html#sell): Your own home can be free of tax. Otherwise the gain is taxed.
 - [Renting out a home](https://algiras.github.io/lithuania.html#rent): Pay income tax on the rent, or a fixed price for a business licence. See which costs less.
 - [Selling shares and funds](https://algiras.github.io/lithuania.html#shares): The same gain can be taxed in two ways: sold from an ordinary account, or taken out of an investment account.
+- [Stock options from your employer](https://algiras.github.io/lithuania.html#staff): Wait three years from the day you got the right, and the discount is free of tax. Use it sooner, and it is taxed like pay.
 - [Pay after tax](https://algiras.github.io/lithuania.html#pay): What reaches your account each month, and what your job costs the employer.
 - [Self-employed](https://algiras.github.io/lithuania.html#self): Individual activity under a certificate, over a whole year.
 - [If you lose your job](https://algiras.github.io/lithuania.html#jobless): The benefit has a fixed part and a part based on your pay. It gets smaller every three months and lasts up to nine.
+- [Sick leave](https://algiras.github.io/lithuania.html#sick): What you get while you are ill or care for someone, and how much less it is than your usual pay.
 - [Childcare leave: 18 or 24 months?](https://algiras.github.io/lithuania.html#childcare): What each choice pays after tax, from the end of maternity leave until your child is 18 or 24 months old.
+- [Inheritance and gifts](https://algiras.github.io/lithuania.html#receive): Close family pays nothing. From anyone else, the same property can cost very different amounts.
 - [Stay in the pension fund, or leave?](https://algiras.github.io/lithuania.html#pension): Until 31 December 2027, anyone who joined the second pension pillar before 2026 can leave it, at any age.
 - [Registering a car](https://algiras.github.io/lithuania.html#car): A one-time tax when a car is first registered or changes hands, based on its CO₂.
 

@@ -24,5 +24,8 @@
   "shares": { "free": 500, "account": 15 },
   "jobless": { "fixed": 15, "steps": [45, 35, 25], "min": 390, "max": 1765.51 },
   "childcare": { "wage": 2647, "min": 624, "own": 78, "short": 60, "long": [45, 30], "tax": 15, "health": 6 },
+  "sick": { "days": 21, "employerDays": 2, "own": 62.06, "care": 65.94, "min": 14.67, "tax": 15, "health": 6 },
+  "inheritance": { "part": 70, "free": 3000, "upTo": 150000, "low": 5, "high": 10 },
+  "gifts": { "free": 2500 },
   "car": { "year": 2026, "free": 130, "last": 300, "step": { "petrol": 21.63, "diesel": 43.26, "gas": 19.467 } }
 }

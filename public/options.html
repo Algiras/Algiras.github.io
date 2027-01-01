@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://*.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>Options calculator: break-even, profit and fair price</title>
+  <meta name="description" content="See what buying or selling an option could make or lose, where it breaks even, whether its price is fair, and the tax on it in Lithuania.">
+  <link rel="canonical" href="https://algiras.github.io/options.html">
+  <meta property="og:title" content="Options calculator: break-even, profit and fair price">
+  <meta property="og:description" content="See what buying or selling an option could make or lose, where it breaks even, whether its price is fair, and the tax on it in Lithuania.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://algiras.github.io/options.html">
+  <meta property="og:image" content="https://algiras.github.io/share/options.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#1e1f20" media="(prefers-color-scheme: dark)">
+  <meta name="robots" content="max-image-preview:large">
+  <meta property="og:site_name" content="Algimantas Krasauskas">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Options calculator: break-even, profit and fair price", "description": "See what buying or selling an option could make or lose, where it breaks even, whether its price is fair, and the tax on it in Lithuania.", "url": "https://algiras.github.io/options.html", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "browserRequirements": "Needs WebAssembly", "isAccessibleForFree": true, "inLanguage": "en", "offers": {"@type": "Offer", "price": 0, "priceCurrency": "EUR"}, "author": {"@type": "Person", "@id": "https://algiras.github.io/#me", "name": "Algimantas Krasauskas", "url": "https://algiras.github.io/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://algiras.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Options calculator: break-even, profit and fair price", "item": "https://algiras.github.io/options.html"}]}]}</script>
+  <link rel="stylesheet" href="site/style.css">
+</head>
+<body>
+  <nav class="bar" aria-label="Main">
+    <a class="name" href="index.html">Algimantas Krasauskas</a>
+    <a href="loans.html">Loans</a>
+    <a href="rent-or-buy.html">Rent or buy</a>
+    <a href="invest.html">Invest</a>
+    <a href="options.html" aria-current="page">Options</a>
+    <a href="retire.html">Retirement</a>
+    <a href="debts.html">Debts</a>
+    <a href="lithuania.html">Lithuania</a>
+    <a href="documents.html">Documents</a>
+  </nav>
+  <main>
+    <h1>What could an option make or lose?</h1>
+    <p class="soft" id="source">An option is a right to buy (a call) or sell (a put) a share at an agreed price until a set day. You can lose everything you pay for one, and more if you sell one.</p>
+    <p class="notice" id="notice" role="status"></p>
+
+    <div class="tool">
+      <form id="form">
+        <fieldset>
+          <legend>The option</legend>
+          <label>What you do <select name="choice">
+            <option value="call">Buy a call: gain if the price rises</option>
+            <option value="put">Buy a put: gain if the price falls</option>
+            <option value="protect">Own the shares and buy a put: limit a loss</option>
+            <option value="covered">Own the shares and sell a call: earn its price</option>
+            <option value="cashPut">Sell a put: be paid to buy lower</option>
+          </select></label>
+          <div class="pair">
+            <label>Share price today, € <input name="spot" type="number" min="0.01" max="1000000" step="any" required inputmode="decimal"></label>
+            <label>Agreed price, € <input name="strike" type="number" min="0.01" max="1000000" step="any" required inputmode="decimal"></label>
+          </div>
+          <div class="pair">
+            <label>Option price for a share, € <input name="premium" type="number" min="0" max="1000000" step="any" required inputmode="decimal"></label>
+            <label>Days until the last day <input name="days" type="number" min="1" max="3650" step="1" required inputmode="numeric"></label>
+          </div>
+          <div class="pair">
+            <label>Contracts <input name="contracts" type="number" min="1" max="100000" step="1" required inputmode="numeric"></label>
+            <label>Shares in a contract <input name="size" type="number" min="1" max="10000" step="1" required inputmode="numeric"></label>
+          </div>
+          <label>All fees, € <input name="fees" type="number" min="0" max="1000000" step="any" required inputmode="decimal"></label>
+        </fieldset>
+        <fieldset>
+          <legend>What you expect</legend>
+          <div class="pair">
+            <label>The share moves a year by, % <input name="swing" type="number" min="1" max="500" step="any" required inputmode="decimal"></label>
+            <label>Interest without risk, % <input name="rate" type="number" min="-5" max="50" step="any" required inputmode="decimal"></label>
+          </div>
+          <p class="small soft">The yearly move is called volatility. In about two years out of three, the share ends within this distance of where it started.</p>
+        </fieldset>
+      </form>
+
+      <div class="results" id="results" hidden>
+        <section aria-live="polite">
+          <div class="figure" id="even"></div>
+          <p id="explain"></p>
+          <dl class="facts" id="facts"></dl>
+        </section>
+        <section>
+          <h2>Profit by share price</h2>
+          <div class="chart" id="chart"></div>
+        </section>
+        <section>
+          <h2>Is the price fair?</h2>
+          <p id="fair"></p>
+        </section>
+        <section>
+          <h2>If you close it earlier</h2>
+          <p class="soft">Your profit or loss at different prices, as the days run out.</p>
+          <div id="grid"></div>
+        </section>
+        <section>
+          <h2>After tax in Lithuania</h2>
+          <p class="soft">Profit on the last day, if it is your only gain from investments and your only income outside work that year.</p>
+          <div class="scroll"><table>
+            <thead><tr><th>Share price</th><th>Profit</th><th>Tax</th><th>You keep</th></tr></thead>
+            <tbody id="tax"></tbody>
+          </table></div>
+        </section>
+      </div>
+    </div>
+    <section class="rules">
+      <h2>Where the numbers come from</h2>
+      <ul class="sources">
+        <li><a href="https://www.vmi.lt/evmi/documents/20142/737112/patikslintas+komentaras_2024.pdf/2c5bdeeb-75dd-133b-19f5-8ce23878058f" hreflang="lt">Lithuanian tax authority: how gains from options and other derivatives are counted, with examples</a></li>
+        <li><a href="https://www.e-tar.lt/portal/lt/legalAct/TAR.C677663D2202/asr" hreflang="lt">Lithuanian income tax law: articles 6, 12-1, 17 (point 30) and 19</a></li>
+        <li><a href="https://www.nobelprize.org/prizes/economic-sciences/1997/press-release/">Nobel Prize: the Black, Merton and Scholes method for the fair price</a></li>
+      </ul>
+      <p class="small soft">Gains from options and shares share one €500 a year that is free of tax, and a loss on one lowers the gain on another in the same year. An investment account can also hold options on listed shares, and is taxed at 15% when you take out more than you put in.</p>
+      <p class="small soft">The fair price assumes an option used only on its last day, a share without dividends, and moves that stay the same size. American options can be used earlier, and real prices jump. Options from an employer have <a href="lithuania.html#staff">their own rules</a>.</p>
+    </section>
+    <p class="small soft" style="margin-top: 3rem">Most of the money paid for options can be lost quickly. This is not financial advice.</p>
+  </main>
+  <footer>
+    <nav class="links" aria-label="Profiles and privacy"><a rel="me" href="https://github.com/Algiras">GitHub</a><a rel="me" href="https://www.linkedin.com/in/asimplek">LinkedIn</a><a rel="me" href="https://www.goodreads.com/author/show/73059719.Algimantas_Krasauskas">Goodreads</a><a rel="me" href="https://www.amazon.com/author/algimantas-krasauskas">Amazon</a><a href="privacy.html">Privacy and terms</a></nav>
+    <div id="data"></div>
+  </footer>
+  <script type="module" src="site/options.js"></script>
+</body>
+</html>
