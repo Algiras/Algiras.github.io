@@ -18,6 +18,17 @@ export async function openFinance(source = new URL('./wasm/finance.wasm', import
       });
     },
 
+    /** One Lithuanian calculation. lithuania-rules.js names the numbers. */
+    lithuania(job, amounts, entered, size) {
+      const numbers = Float64Array.from(entered, Number);
+      if (!numbers.every(Number.isFinite)) throw new Error('A number is missing.');
+      return run((wasm, heap) => {
+        const out = heap.room(Float64Array, size);
+        if (wasm.finance_lithuania(job, ...heap.put(amounts).slice, ...heap.put(numbers).slice, ...out.slice) < 0) throw new Error(`No calculation ${job}`);
+        return out.read();
+      });
+    },
+
     /** One row for today and one for the end of each year. */
     invest(p) {
       return run((wasm, heap) => {

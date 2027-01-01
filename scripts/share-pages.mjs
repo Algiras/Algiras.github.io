@@ -15,7 +15,7 @@ const root = new URL('../public/', import.meta.url), out = new URL('share/', roo
 const read = path => readFileSync(new URL(path, root));
 const data = JSON.parse(read('site/data/lithuania.json'));
 const finance = await openFinance(new Uint8Array(read('site/wasm/finance.wasm')));
-const rules = openRules(data, finance.banded);
+const rules = openRules(data, finance);
 const range = (count, step) => Array.from({ length: count + 1 }, (_, i) => i * step);
 
 const fund = rules.pensionFund({ value: 15000, own: 7000, state: 4000, oldAge: false, gross: 2500, years: 20, annualReturn: 5 });

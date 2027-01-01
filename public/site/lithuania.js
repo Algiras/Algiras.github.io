@@ -32,7 +32,7 @@ function splitChart(target, title, incomes, split) {
 dataControls();
 try {
   const [data, finance] = await Promise.all([getJson('data/lithuania.json'), openFinance()]);
-  const rules = openRules(data, finance.banded);
+  const rules = openRules(data, finance);
   const checked = new Date(`${data.checked}T00:00:00Z`).toLocaleDateString('en-IE', { dateStyle: 'long', timeZone: 'UTC' });
   $('source').textContent = `Rules for ${data.year}, checked against the official pages on ${checked}. Each calculator links to its sources, which are in Lithuanian.`;
   if (new Date().getFullYear() > data.year) $('notice').textContent = `These are the rules of ${data.year}. Check the official pages for newer amounts.`;

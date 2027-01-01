@@ -14,7 +14,7 @@ async function startQuickLoan() {
   const [period, euribor] = latest(rates, '6m');
   $('source').textContent = `6-month Euribor averaged ${percent(euribor)} in ${monthName(period)}. Source: European Central Bank.`;
   drawCards(finance, euribor + typicalMargin(rates, 'LT'));
-  const { homes } = openRules(lithuania, finance.banded);
+  const { homes } = openRules(lithuania, finance);
   const values = Array.from({ length: 51 }, (_, i) => i * 10000);
   spark($('art-lithuania'), { lines: [1, 2].map(owners => values.map(others => homes({ main: 0, others, owners, mainRate: 0.1 }).total)) });
   const loans = countries.filter(c => rates.mortgages[c.code]).map(c => ({ code: c.code, name: c.name, ...rates.mortgages[c.code] })).sort((a, b) => a.value - b.value);

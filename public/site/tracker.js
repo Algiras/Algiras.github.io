@@ -33,7 +33,7 @@ try {
     show();
   };
 
-  function show() {
+  const show = () => {
     const used = [...new Set(list.map(h => h.currency))].filter(code => code !== 'EUR');
     $('rates').hidden = !used.length;
     if ($('rate-fields').dataset.for !== used.join()) {
@@ -62,7 +62,7 @@ try {
         el('td', {}, el('button', { type: 'button', 'aria-label': `Change ${h.name}`, onclick: () => { edit(h); form.scrollIntoView({ block: 'nearest' }); fields.name.focus(); } }, 'Change'), ' ',
           el('button', { type: 'button', 'aria-label': `Remove ${h.name}`, onclick: () => { if (confirm(`Remove ${h.name} from your list?`)) { if (editing === h.id) edit(null); keep(list.filter(x => x.id !== h.id)); } } }, 'Remove')));
     }));
-  }
+  };
 
   fields.sold.addEventListener('change', () => { $('sold-on').hidden = !fields.sold.checked; if (fields.sold.checked && !fields.end.value) fields.end.value = today; });
   form.addEventListener('submit', event => {

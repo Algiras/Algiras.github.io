@@ -2,14 +2,16 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { openFinance } from '../public/site/finance.js';
+import { AMOUNTS } from '../public/site/amounts.js';
+import { build } from './amounts.mjs';
 import { openRules, upgradeHomes } from '../public/site/lithuania-rules.js';
 
 const read = path => readFileSync(new URL(`../public/site/${path}`, import.meta.url));
 const finance = await openFinance(new Uint8Array(read('wasm/finance.wasm')));
 const data = JSON.parse(read('data/lithuania.json'));
-const rules = openRules(data, finance.banded);
+const rules = openRules(data, finance);
 // The tax authority's examples use the wages of 2026.
-const rules2026 = openRules({ ...data, averageWage: 2312.15, minimumWage: 1153 }, finance.banded);
+const rules2026 = openRules({ ...data, averageWage: 2312.15, minimumWage: 1153 }, finance);
 const near = (a, b, by = 0.01) => assert.ok(Math.abs(a - b) <= by, `${a} is not ${b}`);
 
 test('property tax: the examples of the tax authority', () => {
@@ -235,7 +237,7 @@ test('childcare: a parent alone also gets the last two months', () => {
 
 // Sodra: "Kitąmet pensijos didės" and "Senatvės pensija". Each person's required service is that of the year they retired.
 test('old-age pension: the examples of Sodra', () => {
-  const ask = (required, values) => openRules({ ...data, oldAge: { ...data.oldAge, required } }, finance.banded).oldAge({ years: 35, units: 35, more: 0, gross: 0, shift: 0, ...values });
+  const ask = (required, values) => openRules({ ...data, oldAge: { ...data.oldAge, required } }, finance).oldAge({ years: 35, units: 35, more: 0, gross: 0, shift: 0, ...values });
   near(ask(34, { years: 33, units: 32 }).amount, 646.64);
   near(ask(30.5, { years: 42, units: 40 }).amount, 853.74);
   assert.equal(ask(35, { years: 14 }), null);
@@ -284,7 +286,7 @@ test('property tax: a list of properties gives the same as the simple sums', () 
   near(ask([300000, 'half', 'none']).total, 200);
   const mixed = ask([500000, 'me', 'me'], [120000, 'both', 'none'], [90000, 'partner', 'none'], [400000, 'me', 'none']);
   near(mixed.parts.reduce((a, b) => a + b, 0), mixed.total);
-  near(mixed.total, rules.homeTax([{ main: 500000, others: 460000 }, { main: 0, others: 150000 }], 0.1).total);
+  near(mixed.total, rules.homes({ main: 500000, others: 460000, owners: 1, mainRate: 0.1 }).total + rules.homes({ main: 0, others: 150000, owners: 1, mainRate: 0.1 }).total);
   assert.ok(mixed.best <= mixed.total && mixed.total <= mixed.unregistered);
 });
 
@@ -293,4 +295,11 @@ test('links and numbers from the older home tax form still work', () => {
   assert.equal(upgradeHomes({ others: 5 }).lives1, 'none');
   assert.equal(upgradeHomes({ value1: '1', value3: '2' }).count, 3);
   assert.deepEqual(upgradeHomes({}), {});
+});
+
+test('Blood gets every official amount, in the order its code expects', () => {
+  assert.equal(readFileSync(new URL('../blood/finance/amounts.blood', import.meta.url), 'utf8'), build(), 'run node scripts/amounts.mjs');
+  const leaves = (value, path = []) => (typeof value === 'number' ? [path.join('.')] : value && typeof value === 'object' ? Object.entries(value).flatMap(([key, part]) => leaves(part, [...path, key])) : []);
+  const shownOnly = ['year', 'car.year', 'homes.mainRate', 'pay.childBenefit'];
+  assert.deepEqual(leaves(data).filter(path => !AMOUNTS.includes(path) && !shownOnly.includes(path)), []);
 });

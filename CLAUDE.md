@@ -26,7 +26,7 @@ yarn clean:all        # Organize imports + lint fix + format
 **Routing:** React Router v7 with `HashRouter` (required for GitHub Pages — do not switch to BrowserRouter). Routes defined in `src/App.tsx`. Tool/calculator pages are wrapped in `ToolWrapper` which provides consistent layout with breadcrumbs.
 
 **State management:**
-- Local component state and Mantine Form for calculators
+- `public/site/store.js` keeps what people enter in the static pages
 - `useLocalStorage` hook (in `src/hooks/`) with cross-tab sync for persistence
 - XState v5 state machines for the Akotchi pet game (`src/games/akotchi/machine.ts`)
 - `ThemeContext` (`src/context/`) for light/dark theme with OS preference detection
@@ -42,9 +42,9 @@ yarn clean:all        # Organize imports + lint fix + format
 - `blood/` — Blood source of the WASM modules; `sh blood/build.sh` checks, tests and builds them
 - `scripts/data/` — Fetches ECB and Eurostat figures (weekly in `refresh-data.yml`)
 - `public/site/data/lithuania.json` — Lithuanian tax rates and fees, updated by hand each January from the official pages linked in `lithuania.html`
+- `blood/finance/lithuania.blood` — The Lithuanian rules. `public/site/lithuania-rules.js` only names what goes in and out. After adding an amount, list it in `public/site/amounts.js`, run `node scripts/amounts.mjs` and rebuild
 - `classic.html` — Entry of the React app. `public/site/old-links.js` sends old `/#/…` links to it
 - `src/components/Moved.tsx` — Old addresses that now open a page in `public/`
-- `src/components/projects/` — Investment tracker and return on investment
 - `src/games/akotchi/` — Tamagotchi-like pet game with XState machine
 - `src/components/documents/` — Document tools (Markdown to PDF)
 - `src/hooks/` — Custom hooks including `useLocalStorage`, `useCalculatorPersistence`
@@ -56,7 +56,6 @@ yarn clean:all        # Organize imports + lint fix + format
 - **Path alias:** `src/*` maps to `./src/*` (configured in tsconfig.json)
 - **TypeScript:** Strict mode with `noUnusedLocals` and `noUnusedParameters` enabled
 - **Icons:** Lucide React
-- **Charts:** Recharts
 - **Error tracking:** Sentry (conditional on `SENTRY_AUTH_TOKEN` env var)
 - **Analytics:** Google Analytics 4 via react-ga4 with consent management
 

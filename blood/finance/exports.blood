@@ -77,6 +77,11 @@ pub fn finance_implied_swing(spot: f64, strike: f64, years: f64, rate: f64, divi
 @export("finance_yearly_return")
 pub fn finance_yearly_return(amounts: [f64], years: [f64]) -> f64 { yearly_return(amounts, years) }
 
+@export("finance_lithuania")
+pub fn finance_lithuania(which: u32, amounts: [f64], entered: [f64], mut out: [f64]) -> i32 {
+    if lithuania(which, amounts, entered, mut out) { 1 } else { -1 }
+}
+
 /// Keeps the exports in the module: a cdylib only includes what its entry function reaches.
 @export("finance_root")
 pub fn root(run: u32) -> u32 {
@@ -96,6 +101,7 @@ pub fn root(run: u32) -> u32 {
         let _ = finance_option(1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0, mut summary)
         let _ = finance_implied_swing(1.0, 1.0, 1.0, 1.0, 1.0, 0, 1.0)
         let _ = finance_yearly_return(rates, rates)
+        let _ = finance_lithuania(99, rates, rates, mut summary)
     }
     1
 }
