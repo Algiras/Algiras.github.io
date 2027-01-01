@@ -1,0 +1,121 @@
+/// Retirement planning over many simulated market histories. Everything is in today's money, so
+/// returns are after inflation and a pension is assumed to keep up with prices.
+namespace finance
+
+@derive(Copy)
+pub struct Retirement {
+    pub age: u64
+    pub retire_at: u64
+    pub plan_to: u64
+    pub savings: f64
+    /// Saved every month until retirement.
+    pub monthly: f64
+    /// Spent every month in retirement, from the pension first and then from savings.
+    pub spending: f64
+    pub pension: f64
+    /// Average yearly return before inflation, in percent.
+    pub annual_return: f64
+    /// How much yearly returns vary (standard deviation), in percent.
+    pub swing: f64
+    pub inflation: f64
+}
+
+pub const RETIRE_SUMMARY_LEN: u64 = 3
+pub const MAX_PATHS: u64 = 20000
+
+pub fn is_valid_retirement(r: Retirement) -> bool {
+    r.age < r.plan_to && r.retire_at < r.plan_to && r.plan_to <= 120
+        && r.savings >= 0.0 && r.monthly >= 0.0 && r.spending >= 0.0 && r.pension >= 0.0
+        && r.annual_return > -100.0 && r.annual_return <= 100.0
+        && r.swing >= 0.0 && r.swing <= 100.0 && r.inflation > -100.0 && r.inflation <= 100.0
+}
+
+/// Yearly growth after inflation for every path: year by year, one value per path.
+pub fn simulate_markets(r: Retirement, paths: u64, seed: u64) -> Vec<f64> {
+    let years = r.plan_to - r.age
+    let out = Vec.with_capacity<f64>(years * paths)
+    let rng = std.rand.seeded(seed)
+    // Lognormal growth whose average is exactly the expected return.
+    let mean = 1.0 + r.annual_return / 100.0
+    let ratio = r.swing / 100.0 / mean
+    let variance = std.f64.ln(1.0 + ratio * ratio)
+    let center = std.f64.ln(mean / (1.0 + r.inflation / 100.0)) - variance / 2.0
+    let spread = std.f64.sqrt(variance)
+    for _ in 0..years * paths { out.push(std.f64.exp(center + spread * rng.normal())) }
+    out
+}
+
+/// Plays one year for one path. Returns the new balance, or -1 once the money has run out.
+pub fn play_year(balance: f64, growth: f64, retired: bool, saved: f64, needed: f64) -> f64 {
+    if balance < 0.0 { return -1.0 }
+    if !retired {
+        // Savings arrive through the year, so they get half a year of growth.
+        return balance * growth + saved * std.f64.sqrt(growth)
+    }
+    if needed > balance { -1.0 } else { (balance - needed) * growth }
+}
+
+/// The share of paths where the money lasts, when spending `spending` a month.
+pub fn chance(r: Retirement, spending: f64, growth: [f64], paths: u64) -> f64 {
+    let years = r.plan_to - r.age
+    let needed = std.f64.max(spending - r.pension, 0.0) * 12.0
+    let lasted: u64 = 0
+    for path in 0..paths {
+        let balance: f64 = r.savings
+        for year in 0..years {
+            balance = play_year(balance, growth[year * paths + path], r.age + year >= r.retire_at, r.monthly * 12.0, needed)
+        }
+        if balance >= 0.0 { lasted += 1 }
+    }
+    lasted.to_f64() / paths.to_f64()
+}
+
+/// The most you could spend a month and still have the money last in `wanted` of the paths.
+pub fn safe_spending(r: Retirement, wanted: f64, growth: [f64], paths: u64) -> f64 {
+    let low: f64 = r.pension
+    let high: f64 = r.pension + 100.0
+    let doubled: u64 = 0
+    while chance(r, high, growth, paths) >= wanted && doubled < 40 {
+        low = high
+        high = r.pension + (high - r.pension) * 2.0
+        doubled += 1
+    }
+    for _ in 0..16u64 {
+        let middle = (low + high) / 2.0
+        if chance(r, middle, growth, paths) >= wanted { low = middle } else { high = middle }
+    }
+    low
+}
+
+/// Fills `summary` with the chance the money lasts, the spending that lasts in 90% of paths, and
+/// the median balance at retirement. Fills `bands` with the 10th, 50th and 90th percentile balance
+/// at each age, starting today. Returns the number of ages, or -1 for inputs that do not work.
+pub fn plan_retirement(r: Retirement, paths: u64, seed: u64, mut summary: [f64], mut bands: [f64]) -> i32 {
+    if !is_valid_retirement(r) || paths == 0 || paths > MAX_PATHS { return -1 }
+    let years = r.plan_to - r.age
+    if summary.len() < RETIRE_SUMMARY_LEN || bands.len() < (years + 1) * 3 { return -1 }
+    let growth = simulate_markets(r, paths, seed)
+    let needed = std.f64.max(r.spending - r.pension, 0.0) * 12.0
+    let balances = Vec.filled<f64>(paths, r.savings)
+    let sorted = Vec.filled<f64>(paths, r.savings)
+    summary[2] = r.savings
+    for at in 0..=years {
+        if at > 0 {
+            let year = at - 1
+            for path in 0..paths {
+                balances[path] = play_year(balances[path], growth[year * paths + path], r.age + year >= r.retire_at, r.monthly * 12.0, needed)
+                sorted[path] = std.f64.max(balances[path], 0.0)
+            }
+            std.slice.sort_f64(mut sorted)
+        }
+        bands[at * 3] = sorted[paths / 10]
+        bands[at * 3 + 1] = sorted[paths / 2]
+        bands[at * 3 + 2] = sorted[paths - 1 - paths / 10]
+        if r.age + at == r.retire_at { summary[2] = sorted[paths / 2] }
+    }
+    let lasted: u64 = 0
+    for balance in balances { if balance >= 0.0 { lasted += 1 } }
+    summary[0] = lasted.to_f64() / paths.to_f64()
+    summary[1] = safe_spending(r, 0.9, growth, paths)
+    (years + 1).to_i32()
+}

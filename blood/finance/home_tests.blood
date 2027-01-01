@@ -1,0 +1,43 @@
+namespace finance
+
+fn flat() -> Home {
+    Home {
+        price: 100000.0, down: 100000.0, buying_cost: 0.0, selling_cost: 0.0, rate: 5.0, loan_years: 20, upkeep: 0.0
+        growth: 0.0, rent: 500.0, rent_growth: 0.0, invest_return: 0.0, years: 10
+    }
+}
+
+test "without growth, a cash buyer is ahead by the rent saved" {
+    let rows = Vec.filled<f64>(22, 0.0)
+    assert rent_or_buy(flat(), mut rows) == 11
+    assert std.f64.abs(rows[20] - 160000.0) < 0.001
+    assert std.f64.abs(rows[21] - 100000.0) < 0.001
+}
+
+test "with a loan, buyer and renter spend the same" {
+    let h = flat()
+    h.down = 20000.0
+    h.rate = 0.0
+    h.rent = 0.0
+    let rows = Vec.filled<f64>(22, 0.0)
+    assert rent_or_buy(h, mut rows) == 11
+    // Half the loan is repaid, and the renter kept the same money in cash.
+    assert std.f64.abs(rows[20] - 60000.0) < 0.001
+    assert std.f64.abs(rows[21] - 60000.0) < 0.001
+}
+
+test "selling at once loses both costs" {
+    let h = flat()
+    h.buying_cost = 2.0
+    h.selling_cost = 3.0
+    let rows = Vec.filled<f64>(22, 0.0)
+    assert rent_or_buy(h, mut rows) == 11
+    assert std.f64.abs(rows[0] - 97000.0) < 0.001 && std.f64.abs(rows[1] - 102000.0) < 0.001
+}
+
+test "refuses a down payment above the price" {
+    let h = flat()
+    h.down = 100001.0
+    let rows = Vec.filled<f64>(22, 0.0)
+    assert rent_or_buy(h, mut rows) == -1
+}

@@ -1,0 +1,10 @@
+/// Document tools that run in the browser. Files never leave the device: no host imports.
+Package {
+    name: "documents"
+    version: "0.1.0"
+    src: "."
+    entry: "documents.root"
+    caps: []
+    ffi: Ffi { symbols: ["documents_*"] }
+    deps: [Dep { name: "pdf", source: .Blood }]
+}

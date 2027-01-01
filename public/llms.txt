@@ -1,0 +1,80 @@
+# Algimantas Krasauskas
+
+> Open-source developer tools, browser experiments, historical fiction, and free loan, retirement and PDF tools that keep your numbers and files on your device.
+
+The calculators run in the browser with WebAssembly, need no account, and send no numbers anywhere. They give estimates, not financial, tax or legal advice.
+
+To give someone a calculator that is already filled in, put the fields after the `#`:
+
+- `https://algiras.github.io/loans.html#price=150000&down=30000&years=25`
+- `https://algiras.github.io/lithuania.html#rent?rent=600&homes=1&licence=400` (this page has several calculators, so the name comes first)
+
+Fields you leave out keep their starting value. The page says that the numbers came from a link, and does not replace the ones a visitor saved.
+
+## Calculators
+
+- [Tax and benefit calculators for Lithuania, 2027](https://algiras.github.io/lithuania.html): Calculators for taxes and benefits in Lithuania: homes, rent, shares, pay, self-employment, childcare leave, unemployment, pensions and cars, with official sources.
+- [Home loan planner with current Euribor](https://algiras.github.io/loans.html): Compare Euribor and fixed rates, extra payments and switching banks, using the latest Euribor and average home loan rates in 20 countries.
+- [Rent or buy a home: which leaves you richer?](https://algiras.github.io/rent-or-buy.html): Compare buying a home with renting and investing the difference, year by year, with current loan rates in 20 countries.
+- [Investment calculator with fees, tax and inflation](https://algiras.github.io/invest.html): See what regular investing could grow to after fees, tax and inflation, and how much a cheaper fund would save you.
+- [Retirement planner for 29 European countries](https://algiras.github.io/retire.html): See how likely your savings are to last, using 4,000 simulated futures and the average pension and inflation in your country.
+- [Debt payoff planner: which debt to pay first](https://algiras.github.io/debts.html): Compare paying the highest rate first, the smallest debt first, or only the minimums, and see when each debt ends.
+
+## Calculators for Lithuania
+
+- [Yearly tax on homes](https://algiras.github.io/lithuania.html#homes): Since 2026, homes other than your main one are taxed once their total value passes €50,000. The main home is free up to at least €450,000.
+- [Costs of buying a home](https://algiras.github.io/lithuania.html#buy): What the notary and the register charge, so you know how much cash to have ready.
+- [Tax when you sell property](https://algiras.github.io/lithuania.html#sell): Your own home can be free of tax. Otherwise the gain is taxed.
+- [Renting out a home](https://algiras.github.io/lithuania.html#rent): Pay income tax on the rent, or a fixed price for a business licence. See which costs less.
+- [Selling shares and funds](https://algiras.github.io/lithuania.html#shares): The same gain can be taxed in two ways: sold from an ordinary account, or taken out of an investment account.
+- [Pay after tax](https://algiras.github.io/lithuania.html#pay): What reaches your account each month, and what your job costs the employer.
+- [Self-employed](https://algiras.github.io/lithuania.html#self): Individual activity under a certificate, over a whole year.
+- [If you lose your job](https://algiras.github.io/lithuania.html#jobless): The benefit has a fixed part and a part based on your pay. It gets smaller every three months and lasts up to nine.
+- [Childcare leave: 18 or 24 months?](https://algiras.github.io/lithuania.html#childcare): What each choice pays after tax, from the end of maternity leave until your child is 18 or 24 months old.
+- [Stay in the pension fund, or leave?](https://algiras.github.io/lithuania.html#pension): Until 31 December 2027, anyone who joined the second pension pillar before 2026 can leave it, at any age.
+- [Registering a car](https://algiras.github.io/lithuania.html#car): A one-time tax when a car is first registered or changes hands, based on its CO₂.
+
+## Documents
+
+- [Join PDFs and photos without uploading them](https://algiras.github.io/documents.html): Join PDFs, pick or reorder pages and turn photos into a PDF. Everything happens on your device.
+
+## Data
+
+- [Lithuanian rates and limits](https://algiras.github.io/site/data/lithuania.json): JSON, with the year and the day it was checked
+- [Euribor and home loan rates](https://algiras.github.io/site/data/rates.json): JSON, from the European Central Bank
+- [Prices, pensions and life expectancy by country](https://algiras.github.io/site/data/countries.json): JSON, from Eurostat
+
+## Projects and books
+
+- [skillz](https://algiras.github.io/skillz/): An MCP server that lets an AI write, keep and run its own tools while it works.
+- [RustyPageIndex](https://github.com/Algiras/rusty-pageindex): Searches long documents by their table of contents instead of a vector database.
+- [Debugium](https://algiras.github.io/debugium/): A debugger in the browser for eight languages that Claude can drive too.
+- [SCOUT](https://github.com/Algiras/scout-proofs): Renews an AI agent's access without giving any single part all the secrets. Paper, Rust code and machine-checked proofs.
+- [RKnowledge](https://algiras.github.io/RKnowledge/): Turns documents into a graph of ideas and how they connect.
+- [engram](https://algiras.github.io/engram/): Gives Claude Code a memory of past conversations.
+- [ak-coder](https://algiras.github.io/ak-coder/): A coding agent for the terminal that works with local or cloud models.
+- [EmbedEval](https://algiras.github.io/embedeval/): Checks the output of language models with pass or fail tests on real traces.
+- [netmon](https://algiras.github.io/netmon/): Spots odd network connections on a Mac with a local model. Nothing is sent to a cloud.
+- [Clean Docs](https://algiras.github.io/clean-docs/): Finds broken links and broken code samples in documentation.
+- [Enable Banking MCP](https://algiras.github.io/enable-banking-mcp/): Connects AI assistants to the Enable Banking service.
+- [Walker](https://algiras.github.io/walker/): A tower-defence game you command with your voice. Speech recognition runs in your browser.
+- [EconSim](https://algiras.github.io/ecomsim/): Learn economics by breaking a small economy.
+- [Akotchi](https://algiras.github.io/classic.html#/games/akotchi): A pixel-art pet to feed, play with and keep alive.
+- [KittenTTS JS](https://algiras.github.io/kitten-tts-js/): Turns text into speech on your own device.
+- [Economic Crises Explained](https://algiras.github.io/economic-crises/): Seventeen crises over three centuries: what happened and why.
+- [Drops](https://algiras.github.io/drops/index.html): The film at the top of this page, with a timeline. Every frame is calculated as you watch.
+- [Markdown to PDF](https://algiras.github.io/classic.html#/documents/markdown-to-pdf): Write in Markdown and save it as a PDF.
+- [Investment tracker](https://algiras.github.io/classic.html#/finance/investment-tracker): Keep a record of what you own and how it does.
+- [Earlier calculators](https://algiras.github.io/classic.html#/finance): The first versions, including return on investment.
+- [Miego Pasakos](https://miegopasakos.lt/): Calm Lithuanian bedtime stories for children aged 3 to 7.
+- [kirtis](https://github.com/Algiras/kirtis): Places stress marks on Lithuanian words and checks them in recorded speech.
+- [lietuva-lex](https://algiras.github.io/lietuva-lex/): An explorer for the many forms a Lithuanian word can take.
+- [The Iron Wolf Saga](https://algiras.github.io/wolf-saga/): Six books of historical dark fantasy.
+- [So You Think You Can Build a Country?](https://www.amazon.com/dp/B0HQWQ85GW): A book on governance and statecraft.
+- [Complex Parenting](https://algiras.github.io/complex-parenting/): A guide to raising teenagers who have both bipolar disorder and autism or ADHD.
+
+## Optional
+
+- [Every calculator in full](https://algiras.github.io/llms-full.txt): all fields, assumptions and official sources
+- [Privacy and terms](https://algiras.github.io/privacy.html)
+- [Source code](https://github.com/Algiras/Algiras.github.io)

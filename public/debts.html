@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://*.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>Debt payoff planner: which debt to pay first</title>
+  <meta name="description" content="Compare paying the highest rate first, the smallest debt first, or only the minimums, and see when each debt ends.">
+  <link rel="canonical" href="https://algiras.github.io/debts.html">
+  <meta property="og:title" content="Debt payoff planner: which debt to pay first">
+  <meta property="og:description" content="Compare paying the highest rate first, the smallest debt first, or only the minimums, and see when each debt ends.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://algiras.github.io/debts.html">
+  <meta property="og:image" content="https://algiras.github.io/share/debts.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#1e1f20" media="(prefers-color-scheme: dark)">
+  <meta name="robots" content="max-image-preview:large">
+  <meta property="og:site_name" content="Algimantas Krasauskas">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Debt payoff planner: which debt to pay first", "description": "Compare paying the highest rate first, the smallest debt first, or only the minimums, and see when each debt ends.", "url": "https://algiras.github.io/debts.html", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "browserRequirements": "Needs WebAssembly", "isAccessibleForFree": true, "inLanguage": "en", "offers": {"@type": "Offer", "price": 0, "priceCurrency": "EUR"}, "author": {"@type": "Person", "@id": "https://algiras.github.io/#me", "name": "Algimantas Krasauskas", "url": "https://algiras.github.io/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://algiras.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Debt payoff planner: which debt to pay first", "item": "https://algiras.github.io/debts.html"}]}]}</script>
+  <link rel="stylesheet" href="site/style.css">
+</head>
+<body>
+  <nav class="bar" aria-label="Main">
+    <a class="name" href="index.html">Algimantas Krasauskas</a>
+    <a href="loans.html">Loans</a>
+    <a href="rent-or-buy.html">Rent or buy</a>
+    <a href="invest.html">Invest</a>
+    <a href="retire.html">Retirement</a>
+    <a href="debts.html" aria-current="page">Debts</a>
+    <a href="lithuania.html">Lithuania</a>
+    <a href="documents.html">Documents</a>
+  </nav>
+  <main>
+    <h1>Which debt first?</h1>
+    <p class="soft" id="source">Everything you pay each month stays the same. When one debt is gone, its money goes to the next.</p>
+    <p class="notice" id="notice" role="status"></p>
+
+    <div class="tool">
+      <form id="form">
+        <fieldset>
+          <legend>Debt 1</legend>
+          <div class="pair">
+            <label>Name <input name="name1" type="text" maxlength="40" autocomplete="off"></label>
+            <label>Still owed, € <input name="owed1" type="number" min="0" max="100000000" step="any" required inputmode="decimal"></label>
+          </div>
+          <div class="pair">
+            <label>Rate a year, % <input name="rate1" type="number" min="0" max="500" step="any" required inputmode="decimal"></label>
+            <label>Least you must pay a month, € <input name="minimum1" type="number" min="0" max="1000000" step="any" required inputmode="decimal"></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Debt 2</legend>
+          <div class="pair">
+            <label>Name <input name="name2" type="text" maxlength="40" autocomplete="off"></label>
+            <label>Still owed, € <input name="owed2" type="number" min="0" max="100000000" step="any" required inputmode="decimal"></label>
+          </div>
+          <div class="pair">
+            <label>Rate a year, % <input name="rate2" type="number" min="0" max="500" step="any" required inputmode="decimal"></label>
+            <label>Least you must pay a month, € <input name="minimum2" type="number" min="0" max="1000000" step="any" required inputmode="decimal"></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Debt 3</legend>
+          <div class="pair">
+            <label>Name <input name="name3" type="text" maxlength="40" autocomplete="off"></label>
+            <label>Still owed, € <input name="owed3" type="number" min="0" max="100000000" step="any" required inputmode="decimal"></label>
+          </div>
+          <div class="pair">
+            <label>Rate a year, % <input name="rate3" type="number" min="0" max="500" step="any" required inputmode="decimal"></label>
+            <label>Least you must pay a month, € <input name="minimum3" type="number" min="0" max="1000000" step="any" required inputmode="decimal"></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Debt 4</legend>
+          <div class="pair">
+            <label>Name <input name="name4" type="text" maxlength="40" autocomplete="off"></label>
+            <label>Still owed, € <input name="owed4" type="number" min="0" max="100000000" step="any" required inputmode="decimal"></label>
+          </div>
+          <div class="pair">
+            <label>Rate a year, % <input name="rate4" type="number" min="0" max="500" step="any" required inputmode="decimal"></label>
+            <label>Least you must pay a month, € <input name="minimum4" type="number" min="0" max="1000000" step="any" required inputmode="decimal"></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Debt 5</legend>
+          <div class="pair">
+            <label>Name <input name="name5" type="text" maxlength="40" autocomplete="off"></label>
+            <label>Still owed, € <input name="owed5" type="number" min="0" max="100000000" step="any" required inputmode="decimal"></label>
+          </div>
+          <div class="pair">
+            <label>Rate a year, % <input name="rate5" type="number" min="0" max="500" step="any" required inputmode="decimal"></label>
+            <label>Least you must pay a month, € <input name="minimum5" type="number" min="0" max="1000000" step="any" required inputmode="decimal"></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>On top of that</legend>
+          <label>Extra every month, € <input name="extra" type="number" min="0" max="1000000" step="any" required inputmode="decimal"></label>
+          <p class="small soft">Leave the amount at 0 for rows you do not need.</p>
+        </fieldset>
+      </form>
+
+      <div class="results" id="results" hidden>
+        <section aria-live="polite">
+          <div class="figure words" id="answer"></div>
+          <p id="explain"></p>
+          <dl class="facts" id="facts"></dl>
+        </section>
+        <section>
+          <h2>When each debt ends</h2>
+          <p class="soft" id="timeline-note"></p>
+          <ul id="timeline"></ul>
+        </section>
+        <section>
+          <h2>The three ways compared</h2>
+          <div class="scroll"><table><thead><tr><th>Way to pay</th><th>Free of debt in</th><th>Interest in all</th></tr></thead><tbody id="ways"></tbody></table></div>
+          <div class="chart" id="owed"></div>
+        </section>
+        <section>
+          <h2>What a little extra does</h2>
+          <p class="soft">How long until you owe nothing, paying the highest rate first.</p>
+          <ul id="extras"></ul>
+        </section>
+      </div>
+    </div>
+    <section class="rules">
+      <h2>Where the numbers come from</h2>
+      <p class="small soft">Only from you. The result is arithmetic on the debts you enter, with no outside figures.</p>
+    </section>
+    <p class="small soft" style="margin-top: 3rem">Assumes the rates and minimum payments stay as entered and that you borrow nothing new. If you cannot cover the minimums, talk to your lender early. This is not financial advice.</p>
+  </main>
+  <footer>
+    <nav class="links" aria-label="Profiles and privacy"><a rel="me" href="https://github.com/Algiras">GitHub</a><a rel="me" href="https://www.linkedin.com/in/asimplek">LinkedIn</a><a rel="me" href="https://www.goodreads.com/author/show/73059719.Algimantas_Krasauskas">Goodreads</a><a rel="me" href="https://www.amazon.com/author/algimantas-krasauskas">Amazon</a><a href="privacy.html">Privacy and terms</a></nav>
+    <div id="data"></div>
+  </footer>
+  <script type="module" src="site/debts.js"></script>
+</body>
+</html>

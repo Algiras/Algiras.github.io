@@ -12,6 +12,7 @@ Personal portfolio/CV website with financial calculators, document tools, and ga
 yarn dev              # Start dev server
 yarn build            # Type-check (tsc) then build (vite build)
 yarn test             # Run Jest tests (uses --experimental-vm-modules)
+node --test scripts/*.test.mjs scripts/data/*.test.mjs  # Test the WASM tools, storage and data
 yarn lint             # ESLint with zero warnings allowed
 yarn lint:fix         # ESLint with auto-fix
 yarn format           # Prettier format src files
@@ -33,10 +34,19 @@ yarn clean:all        # Organize imports + lint fix + format
 **Styling:** Mantine component library with theme configuration in `src/theme.ts`. Custom CSS in `src/styles/` (animations, theme overrides, mobile). Uses Mantine CSS variables (e.g., `var(--mantine-color-blue-6)`), not raw colors.
 
 **Key directories:**
+- `public/*.html` — Front page, calculators and PDF tool: plain HTML with no build step. Their scripts, styles and data are in `public/site/`
+- `public/share/` — Link previews for social networks, written by `node scripts/share-pages.mjs`
+- `public/sitemap.xml`, `public/llms.txt`, `public/llms-full.txt` — Written from the pages by `node scripts/seo.mjs`; a test fails when they are out of date
+- `public/site/analytics.js` — Google Analytics and its consent banner. Never send it anything a visitor typed
+- `agents/lithuania.mjs` — A [skillz](https://github.com/Algiras/skillz) tool that gives an AI the Lithuanian formulas; register it with `SKILLZ_SITE` set to the path of `public/site`
+- `blood/` — Blood source of the WASM modules; `sh blood/build.sh` checks, tests and builds them
+- `scripts/data/` — Fetches ECB and Eurostat figures
+- `public/site/data/lithuania.json` — Lithuanian tax rates and fees, updated by hand each January from the official pages linked in `lithuania.html`
+- `classic.html` — Entry of the React app. `public/site/old-links.js` sends old `/#/…` links to it
 - `src/components/projects/` — Financial calculators (mortgage, investment, ROI, debt, etc.)
 - `src/games/akotchi/` — Tamagotchi-like pet game with XState machine
 - `src/components/documents/` — Document tools (Markdown to PDF)
-- `src/pages/` — Hub pages (Home, Finance, Games, Documents)
+- `src/pages/` — Hub pages (Finance, Games, Documents)
 - `src/hooks/` — Custom hooks including `useLocalStorage`, `useCalculatorPersistence`
 - `src/lib/` — Utility libraries
 

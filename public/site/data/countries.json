@@ -1,0 +1,292 @@
+[
+ {
+  "code": "LT",
+  "name": "Lithuania",
+  "inflation": 4,
+  "inflationYears": "2006–2025",
+  "lifeAt65": 18.3,
+  "lifeYear": "2024",
+  "pension": 557,
+  "pensionYear": "2024"
+ },
+ {
+  "code": "LV",
+  "name": "Latvia",
+  "inflation": 4.1,
+  "inflationYears": "2006–2025",
+  "lifeAt65": 17.8,
+  "lifeYear": "2024",
+  "pension": 583,
+  "pensionYear": "2024"
+ },
+ {
+  "code": "EE",
+  "name": "Estonia",
+  "inflation": 4.4,
+  "inflationYears": "2006–2025",
+  "lifeAt65": 19.2,
+  "lifeYear": "2024",
+  "pension": 775,
+  "pensionYear": "2024"
+ },
+ {
+  "code": "PL",
+  "name": "Poland",
+  "inflation": 3.3,
+  "inflationYears": "2006–2025",
+  "lifeAt65": 18.5,
+  "lifeYear": "2024",
+  "pension": 840,
+  "pensionYear": "2024"
+ },
+ {
+  "code": "DE",
+  "name": "Germany",
+  "inflation": 2.2,
+  "inflationYears": "2006–2025",
+  "lifeAt65": 19.7,
+  "lifeYear": "2024",
+  "pension": 1680,
+  "pensionYear": "2024"
+ },
+ {
+  "code": "AT",
+  "name": "Austria",
+  "inflation": 2.7,
+  "inflationYears": "2006–2025",
+  "lifeAt65": 20.3,
+  "lifeYear": "2024",
+  "pension": 2404,
+  "pensionYear": "2024"
+ },
+ {
+  "code": "BE",
+  "name": "Belgium",
+  "inflation": 2.5,
+  "inflationYears": "2006–2025",
+  "lifeAt65": 20.6,
+  "lifeYear": "2024",
+  "pension": 2152,
+  "pensionYear": "2024"
+ },
+ {
+  "code": "BG",
+  "name": "Bulgaria",
+  "inflation": 3.6,
+  "inflationYears": "2006–2025",
+  "lifeAt65": 16.9,
+  "lifeYear": "2024",
+  "pension": 419,
+  "pensionYear": "2024"
+ },
+ {
+  "code": "HR",
+  "name": "Croatia",
+  "inflation": 2.8,
+  "inflationYears": "2006–2025",
+  "lifeAt65": 18,
+  "lifeYear": "2024",
+  "pension": 532,
+  "pensionYear": "2024"
+ },
+ {
+  "code": "CY",
+  "name": "Cyprus",
+  "inflation": 1.7,
+  "inflationYears": "2006–2025",
+  "lifeAt65": 21.2,
+  "lifeYear": "2024",
+  "pension": 1106,
+  "pensionYear": "2024"
+ },
+ {
+  "code": "CZ",
+  "name": "Czechia",
+  "inflation": 3.3,
+  "inflationYears": "2006–2025",
+  "lifeAt65": 18.9,
+  "lifeYear": "2024",
+  "pension": 830,
+  "pensionYear": "2024"
+ },
+ {
+  "code": "DK",
+  "name": "Denmark",
+  "inflation": 1.8,
+  "inflationYears": "2006–2025",
+  "lifeAt65": 20.1,
+  "lifeYear": "2024",
+  "pension": 2581,
+  "pensionYear": "2024"
+ },
+ {
+  "code": "FI",
+  "name": "Finland",
+  "inflation": 2,
+  "inflationYears": "2006–2025",
+  "lifeAt65": 20.6,
+  "lifeYear": "2024",
+  "pension": 2026,
+  "pensionYear": "2024"
+ },
+ {
+  "code": "FR",
+  "name": "France",
+  "inflation": 1.8,
+  "inflationYears": "2006–2025",
+  "lifeAt65": 21.9,
+  "lifeYear": "2024",
+  "pension": 1748,
+  "pensionYear": "2024"
+ },
+ {
+  "code": "EL",
+  "name": "Greece",
+  "inflation": 1.9,
+  "inflationYears": "2006–2025",
+  "lifeAt65": 20.3,
+  "lifeYear": "2024",
+  "pension": 1123,
+  "pensionYear": "2024"
+ },
+ {
+  "code": "HU",
+  "name": "Hungary",
+  "inflation": 4.7,
+  "inflationYears": "2006–2025",
+  "lifeAt65": 16.9,
+  "lifeYear": "2024",
+  "pension": 533,
+  "pensionYear": "2024"
+ },
+ {
+  "code": "IE",
+  "name": "Ireland",
+  "inflation": 1.5,
+  "inflationYears": "2006–2025",
+  "lifeAt65": 21,
+  "lifeYear": "2024",
+  "pension": 1936,
+  "pensionYear": "2024"
+ },
+ {
+  "code": "IT",
+  "name": "Italy",
+  "inflation": 2,
+  "inflationYears": "2006–2025",
+  "lifeAt65": 21.4,
+  "lifeYear": "2024",
+  "pension": 1855,
+  "pensionYear": "2024"
+ },
+ {
+  "code": "LU",
+  "name": "Luxembourg",
+  "inflation": 2.3,
+  "inflationYears": "2006–2025",
+  "lifeAt65": 21.1,
+  "lifeYear": "2024",
+  "pension": 2950,
+  "pensionYear": "2024"
+ },
+ {
+  "code": "MT",
+  "name": "Malta",
+  "inflation": 2.2,
+  "inflationYears": "2006–2025",
+  "lifeAt65": 20.8,
+  "lifeYear": "2024",
+  "pension": 972,
+  "pensionYear": "2024"
+ },
+ {
+  "code": "NL",
+  "name": "Netherlands",
+  "inflation": 2.3,
+  "inflationYears": "2006–2025",
+  "lifeAt65": 19.9,
+  "lifeYear": "2024",
+  "pension": 2248,
+  "pensionYear": "2024"
+ },
+ {
+  "code": "PT",
+  "name": "Portugal",
+  "inflation": 1.9,
+  "inflationYears": "2006–2025",
+  "lifeAt65": 21.2,
+  "lifeYear": "2024",
+  "pension": 1058,
+  "pensionYear": "2024"
+ },
+ {
+  "code": "RO",
+  "name": "Romania",
+  "inflation": 4.6,
+  "inflationYears": "2006–2025",
+  "lifeAt65": 17.3,
+  "lifeYear": "2024",
+  "pension": 588,
+  "pensionYear": "2024"
+ },
+ {
+  "code": "SK",
+  "name": "Slovakia",
+  "inflation": 3.1,
+  "inflationYears": "2006–2025",
+  "lifeAt65": 18.3,
+  "lifeYear": "2024",
+  "pension": 523,
+  "pensionYear": "2024"
+ },
+ {
+  "code": "SI",
+  "name": "Slovenia",
+  "inflation": 2.4,
+  "inflationYears": "2006–2025",
+  "lifeAt65": 20.2,
+  "lifeYear": "2024",
+  "pension": 864,
+  "pensionYear": "2024"
+ },
+ {
+  "code": "ES",
+  "name": "Spain",
+  "inflation": 2.1,
+  "inflationYears": "2006–2025",
+  "lifeAt65": 21.9,
+  "lifeYear": "2024",
+  "pension": 1751,
+  "pensionYear": "2024"
+ },
+ {
+  "code": "SE",
+  "name": "Sweden",
+  "inflation": 2.1,
+  "inflationYears": "2006–2025",
+  "lifeAt65": 21.3,
+  "lifeYear": "2024",
+  "pension": 1978,
+  "pensionYear": "2024"
+ },
+ {
+  "code": "NO",
+  "name": "Norway",
+  "inflation": 2.6,
+  "inflationYears": "2006–2025",
+  "lifeAt65": 20.9,
+  "lifeYear": "2024",
+  "pension": 2479,
+  "pensionYear": "2024"
+ },
+ {
+  "code": "CH",
+  "name": "Switzerland",
+  "inflation": 0.5,
+  "inflationYears": "2006–2025",
+  "lifeAt65": 21.8,
+  "lifeYear": "2024",
+  "pension": 2450,
+  "pensionYear": "2024"
+ }
+]

@@ -1,0 +1,57 @@
+namespace finance
+
+fn someone() -> Retirement {
+    Retirement {
+        age: 35, retire_at: 65, plan_to: 90, savings: 10000.0, monthly: 300.0, spending: 1500.0
+        pension: 600.0, annual_return: 6.0, swing: 15.0, inflation: 2.5
+    }
+}
+
+fn close(a: f64, b: f64, within: f64) -> bool { std.f64.abs(a - b) <= within }
+
+test "a pension that covers spending always lasts" {
+    let r = someone()
+    r.pension = 1500.0
+    let s: [f64; 3] = [0.0; 3]
+    let b: [f64; 168] = [0.0; 168]
+    assert plan_retirement(r, 200, 1, mut s, mut b) == 56
+    assert s[0] == 1.0
+}
+
+test "without growth the money lasts exactly as long as it should" {
+    let r = someone()
+    r.age = 65
+    r.savings = 900.0 * 12.0 * 25.0
+    r.annual_return = 0.0
+    r.swing = 0.0
+    r.inflation = 0.0
+    let growth = simulate_markets(r, 1, 1)
+    assert chance(r, 1499.99, growth, 1) == 1.0
+    assert chance(r, 1501.0, growth, 1) == 0.0
+    assert close(safe_spending(r, 0.9, growth, 1), 1500.0, 0.1)
+}
+
+test "average growth matches the expected return" {
+    let r = someone()
+    r.inflation = 0.0
+    let growth = simulate_markets(r, 2000, 7)
+    let sum: f64 = 0.0
+    for g in growth { sum = sum + g }
+    assert close(sum / growth.len().to_f64(), 1.06, 0.003)
+}
+
+test "spending more never improves the chance" (seed: u64, mut random: std.Tape) {
+    let r = someone()
+    let growth = simulate_markets(r, 200, seed)
+    let less = 600.0 + random.pick(3000).to_f64()
+    let more = less + random.pick(1000).to_f64()
+    assert chance(r, more, growth, 200) <= chance(r, less, growth, 200)
+}
+
+test "rejects plans that end before they start" {
+    let r = someone()
+    r.plan_to = 30
+    let s: [f64; 3] = [0.0; 3]
+    let b: [f64; 168] = [0.0; 168]
+    assert plan_retirement(r, 100, 1, mut s, mut b) == -1
+}

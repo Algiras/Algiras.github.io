@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://*.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>Home loan planner with current Euribor</title>
+  <meta name="description" content="Compare Euribor and fixed rates, extra payments and switching banks, using the latest Euribor and average home loan rates in 20 countries.">
+  <link rel="canonical" href="https://algiras.github.io/loans.html">
+  <meta property="og:title" content="Home loan planner with current Euribor">
+  <meta property="og:description" content="Compare Euribor and fixed rates, extra payments and switching banks, using the latest Euribor and average home loan rates in 20 countries.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://algiras.github.io/loans.html">
+  <meta property="og:image" content="https://algiras.github.io/share/loans.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#1e1f20" media="(prefers-color-scheme: dark)">
+  <meta name="robots" content="max-image-preview:large">
+  <meta property="og:site_name" content="Algimantas Krasauskas">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Home loan planner with current Euribor", "description": "Compare Euribor and fixed rates, extra payments and switching banks, using the latest Euribor and average home loan rates in 20 countries.", "url": "https://algiras.github.io/loans.html", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "browserRequirements": "Needs WebAssembly", "isAccessibleForFree": true, "inLanguage": "en", "offers": {"@type": "Offer", "price": 0, "priceCurrency": "EUR"}, "author": {"@type": "Person", "@id": "https://algiras.github.io/#me", "name": "Algimantas Krasauskas", "url": "https://algiras.github.io/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://algiras.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Home loan planner with current Euribor", "item": "https://algiras.github.io/loans.html"}]}]}</script>
+  <link rel="stylesheet" href="site/style.css">
+</head>
+<body>
+  <nav class="bar" aria-label="Main">
+    <a class="name" href="index.html">Algimantas Krasauskas</a>
+    <a href="loans.html" aria-current="page">Loans</a>
+    <a href="rent-or-buy.html">Rent or buy</a>
+    <a href="invest.html">Invest</a>
+    <a href="retire.html">Retirement</a>
+    <a href="debts.html">Debts</a>
+    <a href="lithuania.html">Lithuania</a>
+    <a href="documents.html">Documents</a>
+  </nav>
+  <main>
+    <h1>Plan a home loan</h1>
+    <p id="source" class="soft">Loading the latest rates.</p>
+    <p class="notice" id="notice" role="status"></p>
+
+    <div class="tool">
+      <form id="form">
+        <fieldset>
+          <legend>The home</legend>
+          <label>Country <select name="country"></select></label>
+          <div class="pair">
+            <label>Price, € <input name="price" type="number" min="1000" max="10000000" step="any" required inputmode="decimal"></label>
+            <label>Own money, € <input name="down" type="number" min="0" max="10000000" step="any" required inputmode="decimal"></label>
+          </div>
+          <label>Years to repay <input name="years" type="number" min="1" max="40" step="1" required inputmode="numeric"></label>
+        </fieldset>
+        <fieldset>
+          <legend>The offer</legend>
+          <div class="pair">
+            <label>Euribor <select name="term"></select></label>
+            <label>Bank margin, % <input name="margin" type="number" min="0" max="15" step="any" required inputmode="decimal"></label>
+          </div>
+          <div class="pair">
+            <label>Or a fixed rate, % <input name="fixedRate" type="number" min="0" max="25" step="any" required inputmode="decimal"></label>
+            <label>Fixed for, years <input name="fixedYears" type="number" min="1" max="40" step="1" required inputmode="numeric"></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Paying extra</legend>
+          <div class="pair">
+            <label>Every month, € <input name="extra" type="number" min="0" max="1000000" step="any" required inputmode="decimal"></label>
+            <label>Once, € <input name="lump" type="number" min="0" max="10000000" step="any" required inputmode="decimal"></label>
+          </div>
+          <label>The one-off comes after, years <input name="lumpYear" type="number" min="1" max="40" step="1" required inputmode="numeric"></label>
+        </fieldset>
+        <fieldset id="borrower">
+          <legend>Your household</legend>
+          <div class="pair">
+            <label>Take-home pay a month, € <input name="income" type="number" min="0" max="1000000" step="any" required inputmode="decimal"></label>
+            <label>Other loan payments, € <input name="debts" type="number" min="0" max="1000000" step="any" required inputmode="decimal"></label>
+          </div>
+          <label class="check"><input name="first" type="checkbox"> This is our first home</label>
+        </fieldset>
+      </form>
+
+      <div class="results" id="results" hidden>
+        <section aria-live="polite">
+          <div class="figure" id="payment"></div>
+          <p id="explain"></p>
+          <dl class="facts" id="facts"></dl>
+        </section>
+
+        <section id="limits">
+          <h2>Would a bank in Lithuania lend this?</h2>
+          <div class="verdict" id="verdict"></div>
+          <p class="small soft">Limits since 1 August 2026: all your loan payments may take up to 50% of take-home pay, with the new loan tested at 6% or your own rate if it is higher. A first home needs 10% of the price, and a further home loan normally 30%. Banks can be stricter. Sources: Bank of Lithuania on <a href="https://www.lb.lt/lt/duk/kas-yra-dsti-santykis">income</a> and <a href="https://www.lb.lt/lt/naujienos/nuo-rugpjucio-1-d-daugiau-galimybiu-pirma-busta-perkantiesiems-grieztesni-reikalavimai-imantiems-antra-ar-paskesne-busto-paskola">own money</a>.</p>
+        </section>
+
+        <section>
+          <h2>Your options</h2>
+          <p class="soft">Every option assumes Euribor stays at today's level. It will not, so look at the rate rises below too.</p>
+          <div class="scroll"><table><thead><tr><th>Option</th><th>First payment</th><th>Highest</th><th>Interest in all</th><th>Paid off in</th></tr></thead><tbody id="options"></tbody></table></div>
+          <h3 style="margin-top: 1.8rem">Where your payments go each year</h3>
+          <div class="chart" id="split"></div>
+          <h3 style="margin-top: 1.8rem">What you would still owe</h3>
+          <div class="chart" id="owed"></div>
+        </section>
+
+        <section>
+          <h2>If Euribor changes</h2>
+          <p class="soft" id="peak"></p>
+          <div class="scroll"><table><thead><tr><th>Euribor</th><th>Your rate</th><th>Payment</th><th>Change a month</th></tr></thead><tbody id="shocks"></tbody></table></div>
+          <h3 style="margin-top: 1.8rem">Monthly payment by rate and length</h3>
+          <div id="grid"></div>
+          <h3 style="margin-top: 1.8rem" id="history-title"></h3>
+          <div class="chart" id="history"></div>
+        </section>
+
+        <section>
+          <h2>Is switching banks worth it?</h2>
+          <form id="switch" style="margin-top: 1rem">
+            <div class="pair">
+              <label>Still owed, € <input form="form" name="owed" type="number" min="1000" max="10000000" step="any" required inputmode="decimal"></label>
+              <label>Years left <input form="form" name="yearsLeft" type="number" min="1" max="40" step="1" required inputmode="numeric"></label>
+              <label>Margin now, % <input form="form" name="marginNow" type="number" min="0" max="15" step="any" required inputmode="decimal"></label>
+              <label>New margin, % <input form="form" name="marginNew" type="number" min="0" max="15" step="any" required inputmode="decimal"></label>
+              <label>Cost of switching, € <input form="form" name="cost" type="number" min="0" max="1000000" step="any" required inputmode="decimal"></label>
+            </div>
+          </form>
+          <p id="switching" aria-live="polite" style="font-weight: 600"></p>
+        </section>
+      </div>
+    </div>
+    <section class="rules">
+      <h2>Where the numbers come from</h2>
+      <ul class="sources">
+        <li><a href="https://data.ecb.europa.eu/data/datasets/FM/FM.M.U2.EUR.RT.MM.EURIBOR3MD_.HSTA">European Central Bank: 3-month Euribor</a></li>
+        <li><a href="https://data.ecb.europa.eu/data/datasets/FM/FM.M.U2.EUR.RT.MM.EURIBOR6MD_.HSTA">European Central Bank: 6-month Euribor</a></li>
+        <li><a href="https://data.ecb.europa.eu/data/datasets/FM/FM.M.U2.EUR.RT.MM.EURIBOR1YD_.HSTA">European Central Bank: 12-month Euribor</a></li>
+        <li><a href="https://data.ecb.europa.eu/data/datasets/FM/FM.D.U2.EUR.4F.KR.DFR.LEV">European Central Bank: its key rate</a></li>
+        <li><a href="https://data.ecb.europa.eu/data/datasets/MIR/MIR.M.LT.B.A2C.A.R.A.2250.EUR.N">European Central Bank: average rate on new home loans, here for Lithuania</a></li>
+      </ul>
+      <p class="small soft">The month of each rate is shown at the top of the page. Your bank uses the Euribor of a set day, which can differ from the monthly average.</p>
+    </section>
+    <p class="small soft" style="margin-top: 3rem">These are estimates to help you ask better questions, not an offer or financial advice. Insurance, fees and taxes are not included.</p>
+  </main>
+  <footer>
+    <nav class="links" aria-label="Profiles and privacy"><a rel="me" href="https://github.com/Algiras">GitHub</a><a rel="me" href="https://www.linkedin.com/in/asimplek">LinkedIn</a><a rel="me" href="https://www.goodreads.com/author/show/73059719.Algimantas_Krasauskas">Goodreads</a><a rel="me" href="https://www.amazon.com/author/algimantas-krasauskas">Amazon</a><a href="privacy.html">Privacy and terms</a></nav>
+    <div id="data"></div>
+  </footer>
+  <script type="module" src="site/loans.js"></script>
+</body>
+</html>

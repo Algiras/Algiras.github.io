@@ -1,0 +1,85 @@
+/// The functions JavaScript calls. A `[f64]` crosses as a pointer and an element count.
+namespace finance
+
+@export("finance_invest")
+pub fn finance_invest(
+    initial: f64, monthly: f64, raise: f64, annual_return: f64, fee: f64, tax: f64, inflation: f64, years: u32,
+    mut summary: [f64], mut rows: [f64],
+) -> i32 {
+    grow(Investing { initial, monthly, raise, annual_return, fee, tax, inflation, years: years.to_u64() }, mut summary, mut rows)
+}
+
+@export("finance_debts")
+pub fn finance_debts(
+    mut balances: [f64], rates: [f64], minimums: [f64], extra: f64, order: u32,
+    mut summary: [f64], mut cleared: [f64], mut totals: [f64],
+) -> i32 {
+    pay_debts(mut balances, rates, minimums, extra, order, mut summary, mut cleared, mut totals)
+}
+
+@export("finance_home")
+pub fn finance_home(
+    price: f64, down: f64, buying_cost: f64, selling_cost: f64, rate: f64, loan_years: u32, upkeep: f64,
+    growth: f64, rent: f64, rent_growth: f64, invest_return: f64, years: u32, mut rows: [f64],
+) -> i32 {
+    let h = Home {
+        price, down, buying_cost, selling_cost, rate, loan_years: loan_years.to_u64(), upkeep
+        growth, rent, rent_growth, invest_return, years: years.to_u64()
+    }
+    rent_or_buy(h, mut rows)
+}
+
+@export("finance_retire")
+pub fn finance_retire(
+    age: u32, retire_at: u32, plan_to: u32, savings: f64, monthly: f64, spending: f64, pension: f64,
+    annual_return: f64, swing: f64, inflation: f64, paths: u32, seed: u32,
+    mut summary: [f64], mut bands: [f64],
+) -> i32 {
+    let r = Retirement {
+        age: age.to_u64(), retire_at: retire_at.to_u64(), plan_to: plan_to.to_u64()
+        savings, monthly, spending, pension, annual_return, swing, inflation
+    }
+    plan_retirement(r, paths.to_u64(), seed.to_u64(), mut summary, mut bands)
+}
+
+@export("finance_loan")
+pub fn finance_loan(
+    principal: f64, months: u32, linear: u32, extra: f64, lump: f64, lump_month: u32, shorten: u32,
+    rates: [f64], mut summary: [f64], mut balances: [f64], mut payments: [f64],
+) -> i32 {
+    let l = Loan {
+        principal, months: months.to_u64(), linear: linear == 1, extra, lump
+        lump_month: lump_month.to_u64(), shorten: shorten == 1
+    }
+    repay(l, rates, mut summary, mut balances, mut payments)
+}
+
+@export("finance_largest_loan")
+pub fn finance_largest_loan(payment: f64, yearly_rate: f64, months: u32) -> f64 {
+    largest_loan(payment, yearly_rate, months.to_u64())
+}
+
+@export("finance_banded")
+pub fn finance_banded(amount: f64, starts: [f64], rates: [f64]) -> f64 {
+    banded_tax(amount, starts, rates)
+}
+
+/// Keeps the exports in the module: a cdylib only includes what its entry function reaches.
+@export("finance_root")
+pub fn root(run: u32) -> u32 {
+    if run == 1 {
+        let summary: [f64; 6] = [0.0; 6]
+        let yearly: [f64; 4] = [0.0; 4]
+        let _ = finance_retire(1, 1, 2, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1, 1, mut summary, mut yearly)
+        let rates: [f64; 1] = [1.0]
+        let payments: [f64; 1] = [0.0]
+        let _ = finance_loan(1.0, 1, 0, 0.0, 0.0, 0, 0, rates, mut summary, mut yearly, mut payments)
+        let _ = finance_largest_loan(1.0, 1.0, 1)
+        let _ = finance_invest(1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1, mut summary, mut yearly)
+        let cleared: [f64; 1] = [0.0]
+        let _ = finance_debts(mut payments, rates, rates, 1.0, 0, mut summary, mut cleared, mut yearly)
+        let _ = finance_home(1.0, 1.0, 1.0, 1.0, 1.0, 1, 1.0, 1.0, 1.0, 1.0, 1.0, 1, mut yearly)
+        let _ = finance_banded(1.0, rates, rates)
+    }
+    1
+}

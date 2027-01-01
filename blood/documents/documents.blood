@@ -1,0 +1,27 @@
+/// PDF work on bytes the page hands over. Nothing here can open a file or reach the network.
+namespace documents
+
+/// Joins chosen pages of several PDFs. `data` holds the files one after another, `lengths` their
+/// sizes, and `picks` one line of pages for each file, such as `1-3,7`. An empty line takes all.
+pub fn join(data: [u8], lengths: [u32], picks: str) -> Vec<u8> fails { pdf.Error } {
+    let writer = pdf.Writer.new(data.len())
+    let lines = std.text.split(picks, "\n")
+    let from: u64 = 0
+    for i in 0..lengths.len() {
+        let file = data[from..from + lengths[i].to_u64()]
+        from += lengths[i].to_u64()
+        let doc = pdf.parse_doc(file)?
+        let pages = pdf.collect_pages(file, mut doc)?
+        let line = if i < lines.len() { lines[i].trim() } else { "" }
+        let spec = if line.len() == 0 { "1-" } else { line }
+        let chosen = pdf.parse_page_spec(spec, pages.len())?
+        pdf.append_doc_pages(mut writer, file, mut doc, pages.view_of(), chosen.view_of())?
+    }
+    pdf.finish_pdf(mut writer)?
+    writer.out.into_vec()
+}
+
+pub fn count_pages(data: [u8]) -> u64 fails { pdf.Error } {
+    let doc = pdf.parse_doc(data)?
+    pdf.collect_pages(data, mut doc)?.len()
+}

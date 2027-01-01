@@ -1,0 +1,63 @@
+/// Renting against buying: both households spend the same every month, and whoever has money left
+/// over invests it. What counts is what each would own after selling.
+namespace finance
+
+@derive(Copy)
+pub struct Home {
+    pub price: f64
+    pub down: f64
+    /// Paid once when buying, in percent of the price.
+    pub buying_cost: f64
+    pub selling_cost: f64
+    pub rate: f64
+    pub loan_years: u64
+    /// Repairs, insurance and tax a year, in percent of the home's value.
+    pub upkeep: f64
+    /// How much home prices rise every year, in percent.
+    pub growth: f64
+    pub rent: f64
+    pub rent_growth: f64
+    pub invest_return: f64
+    pub years: u64
+}
+
+/// What the buyer owns and what the renter owns, for each year.
+pub const HOME_ROW: u64 = 2
+
+pub fn is_valid_home(h: Home) -> bool {
+    h.price > 0.0 && h.down >= 0.0 && h.down <= h.price && h.buying_cost >= 0.0 && h.selling_cost >= 0.0
+        && h.rate >= 0.0 && h.rate <= 100.0 && h.loan_years >= 1 && h.loan_years <= 50 && h.upkeep >= 0.0
+        && h.growth > -100.0 && h.rent >= 0.0 && h.rent_growth > -100.0 && h.invest_return > -100.0
+        && h.years >= 1 && h.years <= 50
+}
+
+/// Writes a row for today and the end of each year. Returns the number of rows, or -1.
+pub fn rent_or_buy(h: Home, mut rows: [f64]) -> i32 {
+    if !is_valid_home(h) || rows.len() < (h.years + 1) * HOME_ROW { return -1 }
+    let months = h.loan_years * 12
+    let owed: f64 = h.price - h.down
+    let payment = annuity(owed, h.rate, months)
+    let invest = monthly_factor(h.invest_return)
+    let rise = monthly_factor(h.growth)
+    let value: f64 = h.price
+    let rent: f64 = h.rent
+    let buyer: f64 = 0.0
+    let renter: f64 = h.down + h.price * h.buying_cost / 100.0
+    for year in 0..=h.years {
+        if year > 0 {
+            for month in (year - 1) * 12..year * 12 {
+                let interest = owed * h.rate / 1200.0
+                let paid = if month < months { std.f64.min(payment, owed + interest) } else { 0.0 }
+                owed = std.f64.max(owed + interest - paid, 0.0)
+                let owning = paid + value * h.upkeep / 1200.0
+                buyer = buyer * invest + std.f64.max(rent - owning, 0.0)
+                renter = renter * invest + std.f64.max(owning - rent, 0.0)
+                value = value * rise
+            }
+            rent = rent * (1.0 + h.rent_growth / 100.0)
+        }
+        rows[year * HOME_ROW] = value * (1.0 - h.selling_cost / 100.0) - owed + buyer
+        rows[year * HOME_ROW + 1] = renter
+    }
+    (h.years + 1).to_i32()
+}

@@ -18,10 +18,9 @@ const CookieConsent: React.FC = () => {
     }
   }, []);
 
-  const handleAccept = () => {
+  const handleAnswer = (allowed: boolean) => {
     localStorage.setItem(COOKIE_CONSENT_SHOWN_KEY, 'true');
-    // Always enable analytics when user accepts
-    setAnalyticsConsent(true);
+    setAnalyticsConsent(allowed);
     setShowConsent(false);
   };
 
@@ -44,18 +43,26 @@ const CookieConsent: React.FC = () => {
     >
       <Group justify="space-between" align="flex-start" gap="md">
         <Text size="sm" style={{ flex: 1 }}>
-          This website uses cookies to enhance your experience across all tools
-          and projects. By continuing to use this site, you agree to our use of
-          cookies.
+          Results here are estimates, not financial, tax or legal advice. May
+          Google Analytics use cookies to count visits?{' '}
+          <a href="privacy.html">Privacy and terms</a>
         </Text>
-        <Button
-          variant="filled"
-          size="sm"
-          onClick={handleAccept}
-          style={{ flexShrink: 0 }}
-        >
-          Accept
-        </Button>
+        <Group gap="xs">
+          <Button
+            variant="default"
+            size="sm"
+            onClick={() => handleAnswer(true)}
+          >
+            Allow
+          </Button>
+          <Button
+            variant="default"
+            size="sm"
+            onClick={() => handleAnswer(false)}
+          >
+            Don&apos;t allow
+          </Button>
+        </Group>
       </Group>
     </Paper>
   );

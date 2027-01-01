@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://*.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>Rent or buy a home: which leaves you richer?</title>
+  <meta name="description" content="Compare buying a home with renting and investing the difference, year by year, with current loan rates in 20 countries.">
+  <link rel="canonical" href="https://algiras.github.io/rent-or-buy.html">
+  <meta property="og:title" content="Rent or buy a home: which leaves you richer?">
+  <meta property="og:description" content="Compare buying a home with renting and investing the difference, year by year, with current loan rates in 20 countries.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://algiras.github.io/rent-or-buy.html">
+  <meta property="og:image" content="https://algiras.github.io/share/rent-or-buy.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#1e1f20" media="(prefers-color-scheme: dark)">
+  <meta name="robots" content="max-image-preview:large">
+  <meta property="og:site_name" content="Algimantas Krasauskas">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Rent or buy a home: which leaves you richer?", "description": "Compare buying a home with renting and investing the difference, year by year, with current loan rates in 20 countries.", "url": "https://algiras.github.io/rent-or-buy.html", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "browserRequirements": "Needs WebAssembly", "isAccessibleForFree": true, "inLanguage": "en", "offers": {"@type": "Offer", "price": 0, "priceCurrency": "EUR"}, "author": {"@type": "Person", "@id": "https://algiras.github.io/#me", "name": "Algimantas Krasauskas", "url": "https://algiras.github.io/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://algiras.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Rent or buy a home: which leaves you richer?", "item": "https://algiras.github.io/rent-or-buy.html"}]}]}</script>
+  <link rel="stylesheet" href="site/style.css">
+</head>
+<body>
+  <nav class="bar" aria-label="Main">
+    <a class="name" href="index.html">Algimantas Krasauskas</a>
+    <a href="loans.html">Loans</a>
+    <a href="rent-or-buy.html" aria-current="page">Rent or buy</a>
+    <a href="invest.html">Invest</a>
+    <a href="retire.html">Retirement</a>
+    <a href="debts.html">Debts</a>
+    <a href="lithuania.html">Lithuania</a>
+    <a href="documents.html">Documents</a>
+  </nav>
+  <main>
+    <h1>Rent or buy?</h1>
+    <p class="soft" id="source">Loading the latest rates.</p>
+    <p class="notice" id="notice" role="status"></p>
+
+    <div class="tool">
+      <form id="form">
+        <fieldset>
+          <legend>Buying</legend>
+          <label>Country <select name="country"></select></label>
+          <div class="pair">
+            <label>Price, € <input name="price" type="number" min="1000" max="100000000" step="any" required inputmode="decimal"></label>
+            <label>Own money, € <input name="down" type="number" min="0" max="100000000" step="any" required inputmode="decimal"></label>
+          </div>
+          <div class="pair">
+            <label>Loan rate, % <input name="rate" type="number" min="0" max="25" step="any" required inputmode="decimal"></label>
+            <label>Years to repay <input name="loanYears" type="number" min="1" max="40" step="1" required inputmode="numeric"></label>
+          </div>
+          <div class="pair">
+            <label>Cost of buying, % <input name="buyingCost" type="number" min="0" max="30" step="any" required inputmode="decimal"></label>
+            <label>Cost of selling, % <input name="sellingCost" type="number" min="0" max="30" step="any" required inputmode="decimal"></label>
+          </div>
+          <label>Repairs, insurance and tax a year, % of value <input name="upkeep" type="number" min="0" max="20" step="any" required inputmode="decimal"></label>
+        </fieldset>
+        <fieldset>
+          <legend>Renting</legend>
+          <div class="pair">
+            <label>Rent a month, € <input name="rent" type="number" min="0" max="1000000" step="any" required inputmode="decimal"></label>
+            <label>Rent rises a year, % <input name="rentGrowth" type="number" min="-10" max="30" step="any" required inputmode="decimal"></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>The future</legend>
+          <div class="pair">
+            <label>Home prices rise a year, % <input name="growth" type="number" min="-20" max="30" step="any" required inputmode="decimal"></label>
+            <label>Investments return a year, % <input name="investReturn" type="number" min="-20" max="30" step="any" required inputmode="decimal"></label>
+          </div>
+          <label>You would stay, years <input name="years" type="number" min="1" max="40" step="1" required inputmode="numeric"></label>
+        </fieldset>
+      </form>
+
+      <div class="results" id="results" hidden>
+        <section aria-live="polite">
+          <div class="figure words" id="answer"></div>
+          <p id="explain"></p>
+          <dl class="facts" id="facts"></dl>
+        </section>
+        <section>
+          <h2>What you would own</h2>
+          <p class="soft">Buying counts the home after selling costs, minus the loan. Renting counts your own money and the monthly difference, invested.</p>
+          <div class="chart" id="wealth"></div>
+        </section>
+        <section>
+          <h2>It depends on prices and time</h2>
+          <p class="soft">How far ahead buying puts you, by yearly rise in home prices and years you stay. A minus means renting wins.</p>
+          <div id="grid"></div>
+          <div class="legend" style="margin-top: 0.8rem"><span><i class="key s1"></i>Buying leaves you richer</span><span><i class="key s2"></i>Renting leaves you richer</span></div>
+        </section>
+      </div>
+    </div>
+    <section class="rules">
+      <h2>Where the numbers come from</h2>
+      <ul class="sources">
+        <li><a href="https://data.ecb.europa.eu/data/datasets/MIR/MIR.M.LT.B.A2C.A.R.A.2250.EUR.N">European Central Bank: average rate on new home loans, here for Lithuania</a></li>
+      </ul>
+      <p class="small soft">All other figures are starting points to replace with your own.</p>
+    </section>
+    <p class="small soft" style="margin-top: 3rem">The same home is compared both ways. Investment returns here are after tax and fees. Costs differ by country and home, so replace the starting figures with your own. This is not financial advice.</p>
+  </main>
+  <footer>
+    <nav class="links" aria-label="Profiles and privacy"><a rel="me" href="https://github.com/Algiras">GitHub</a><a rel="me" href="https://www.linkedin.com/in/asimplek">LinkedIn</a><a rel="me" href="https://www.goodreads.com/author/show/73059719.Algimantas_Krasauskas">Goodreads</a><a rel="me" href="https://www.amazon.com/author/algimantas-krasauskas">Amazon</a><a href="privacy.html">Privacy and terms</a></nav>
+    <div id="data"></div>
+  </footer>
+  <script type="module" src="site/rent-or-buy.js"></script>
+</body>
+</html>

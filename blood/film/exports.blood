@@ -1,0 +1,25 @@
+/// The functions JavaScript calls. A `[u32]` crosses as a pointer and an element count.
+namespace film
+
+@export("film_render")
+pub fn film_render(seconds: f32, width: u32, height: u32, mut pixels: [u32]) -> u32 {
+    if render(seconds, width, height, mut pixels) { 1 } else { 0 }
+}
+
+/// `x`, `y` and `radius` place one more drop, in units of half the frame's height from its centre.
+@export("film_render_with")
+pub fn film_render_with(
+    seconds: f32, width: u32, height: u32, x: f32, y: f32, radius: f32, mut pixels: [u32],
+) -> u32 {
+    if render_with(seconds, width, height, Drop { x, y, r2: radius * radius }, mut pixels) { 1 } else { 0 }
+}
+
+/// Keeps the exports in the module: a cdylib only includes what its entry function reaches.
+@export("film_root")
+pub fn root(run: u32) -> u32 {
+    if run == 1 {
+        let pixels: [u32; 4] = [0; 4]
+        return film_render(0.0, 4, 1, mut pixels) + film_render_with(0.0, 4, 1, 0.0, 0.0, 0.1, mut pixels)
+    }
+    1
+}

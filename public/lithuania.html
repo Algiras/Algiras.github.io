@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://*.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>Tax and benefit calculators for Lithuania, 2027</title>
+  <meta name="description" content="Calculators for taxes and benefits in Lithuania: homes, rent, shares, pay, self-employment, childcare leave, unemployment, pensions and cars, with official sources.">
+  <link rel="canonical" href="https://algiras.github.io/lithuania.html">
+  <meta property="og:title" content="Tax and benefit calculators for Lithuania, 2027">
+  <meta property="og:description" content="Calculators for taxes and benefits in Lithuania: homes, rent, shares, pay, self-employment, childcare leave, unemployment, pensions and cars, with official sources.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://algiras.github.io/lithuania.html">
+  <meta property="og:image" content="https://algiras.github.io/share/lithuania.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#1e1f20" media="(prefers-color-scheme: dark)">
+  <meta name="robots" content="max-image-preview:large">
+  <meta property="og:site_name" content="Algimantas Krasauskas">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Tax and benefit calculators for Lithuania, 2027", "description": "Calculators for taxes and benefits in Lithuania: homes, rent, shares, pay, self-employment, childcare leave, unemployment, pensions and cars, with official sources.", "url": "https://algiras.github.io/lithuania.html", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "browserRequirements": "Needs WebAssembly", "isAccessibleForFree": true, "inLanguage": "en", "offers": {"@type": "Offer", "price": 0, "priceCurrency": "EUR"}, "author": {"@type": "Person", "@id": "https://algiras.github.io/#me", "name": "Algimantas Krasauskas", "url": "https://algiras.github.io/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://algiras.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Tax and benefit calculators for Lithuania, 2027", "item": "https://algiras.github.io/lithuania.html"}]}]}</script>
+  <link rel="stylesheet" href="site/style.css">
+</head>
+<body>
+  <nav class="bar" aria-label="Main">
+    <a class="name" href="index.html">Algimantas Krasauskas</a>
+    <a href="loans.html">Loans</a>
+    <a href="rent-or-buy.html">Rent or buy</a>
+    <a href="invest.html">Invest</a>
+    <a href="retire.html">Retirement</a>
+    <a href="debts.html">Debts</a>
+    <a href="lithuania.html" aria-current="page">Lithuania</a>
+    <a href="documents.html">Documents</a>
+  </nav>
+  <main>
+    <h1>Taxes and fees in Lithuania</h1>
+    <p class="soft" id="source"></p>
+    <p class="notice" id="notice" role="status"></p>
+    <nav class="jump" aria-label="On this page">
+      <a href="#homes">Second home</a>
+      <a href="#buy">Buying</a>
+      <a href="#sell">Selling</a>
+      <a href="#rent">Renting out</a>
+      <a href="#shares">Shares</a>
+      <a href="#pay">Pay</a>
+      <a href="#self">Self-employed</a>
+      <a href="#jobless">Losing a job</a>
+      <a href="#childcare">Childcare leave</a>
+      <a href="#pension">Pension fund</a>
+      <a href="#car">Car</a>
+    </nav>
+
+    <section class="topic" id="homes" aria-labelledby="homes-title">
+      <h2 id="homes-title">Yearly tax on homes</h2>
+      <p class="soft">Since 2026, homes other than your main one are taxed once their total value passes €50,000. The main home is free up to at least €450,000.</p>
+      <div class="tool">
+        <form id="homes-form">
+          <label>Your main home, € <input name="main" type="number" min="0" max="100000000" step="any" required inputmode="decimal"></label>
+          <label>All other homes, garages and garden houses, € <input name="others" type="number" min="0" max="100000000" step="any" required inputmode="decimal"></label>
+          <div class="pair">
+            <label>Owners, in equal shares <select name="owners"><option value="1">One</option><option value="2">Two</option></select></label>
+            <label>Main home rate, % <input name="mainRate" type="number" min="0.1" max="1" step="any" required inputmode="decimal"></label>
+          </div>
+          <p class="small soft">Use the taxable value from the <a href="https://www.registrucentras.lt/paslauga/Nekilnojamojo-turto-mokestine-verte" hreflang="lt">Centre of Registers</a>, not the market price. Your council sets the main home rate, from 0.1% to 1%.</p>
+        </form>
+        <div class="results">
+          <p class="notice" id="homes-notice" role="status"></p>
+          <div id="homes-results">
+            <div aria-live="polite">
+              <div class="figure" id="homes-answer"></div>
+              <p id="homes-explain"></p>
+              <dl class="facts" id="homes-facts"></dl>
+            </div>
+            <h3>How the other homes are taxed</h3>
+            <div class="scroll"><table><thead><tr><th scope="col">Part of each owner's share</th><th scope="col">Rate</th><th scope="col" class="wide-only">Taxed</th><th scope="col">Tax</th></tr></thead><tbody id="homes-bands"></tbody></table></div>
+            <h3>Tax a year by total value of other homes</h3>
+            <div class="chart" id="homes-chart"></div>
+          </div>
+        </div>
+      </div>
+      <div class="rules">
+        <h3>Official rules</h3>
+        <ul class="sources">
+          <li><a href="https://www.vmi.lt/evmi/kokie-gyventoju-nekilnojamojo-turto-mokescio-tarifai-taikomi-apskaiciuojant-nekilnojamojo-turto-mokesti-uz-2026-m.-ir-velesnius-mokestinius-laikotarpius-" hreflang="lt">Tax authority: rates for homes from 2026</a></li>
+          <li><a href="https://www.vmi.lt/evmi/5722" hreflang="lt">Tax authority: worked examples</a></li>
+          <li><a href="https://www.vmi.lt/evmi/documents/20142/391071/Mokes%C4%8Di%C5%B3+%C4%AFstatymo+pakeitimai+nuo+2026-01-01.pdf/1307ac05-9e3f-279f-c364-95f4a2f49298" hreflang="lt">Tax authority: all tax changes from 2026 (PDF)</a></li>
+        </ul>
+        <p class="small soft">The tax authority fills in the declaration by 1 March, and you pay by 15 March for the year before. Nothing is due when the tax is €5 or less. A home counts as your main one when you are registered as living there. Business premises, abandoned buildings and land have other rates.</p>
+      </div>
+    </section>
+
+    <section class="topic" id="buy" aria-labelledby="buy-title">
+      <h2 id="buy-title">Costs of buying a home</h2>
+      <p class="soft">What the notary and the register charge, so you know how much cash to have ready.</p>
+      <div class="tool">
+        <form id="buy-form">
+          <div class="pair">
+            <label>Price, € <input name="price" type="number" min="1000" max="100000000" step="any" required inputmode="decimal"></label>
+            <label>Loan, € <input name="loan" type="number" min="0" max="100000000" step="any" required inputmode="decimal"></label>
+          </div>
+          <label>What you are buying <select name="objects"><option value="1">A flat</option><option value="2">A house with land</option></select></label>
+          <label>Other costs, € <input name="other" type="number" min="0" max="10000000" step="any" required inputmode="decimal"></label>
+          <p class="small soft">Other costs could be the valuation your bank asks for, an agent, or moving.</p>
+        </form>
+        <div class="results">
+          <p class="notice" id="buy-notice" role="status"></p>
+          <div id="buy-results">
+            <div aria-live="polite">
+              <div class="figure" id="buy-answer"></div>
+              <p id="buy-explain"></p>
+              <dl class="facts" id="buy-facts"></dl>
+            </div>
+            <h3>Where the fees go</h3>
+            <ul id="buy-costs"></ul>
+          </div>
+        </div>
+      </div>
+      <div class="rules">
+        <h3>Official rules</h3>
+        <ul class="sources">
+          <li><a href="https://www.e-tar.lt/portal/lt/legalAct/36a387f0170b11ee9f7ec2ffce8b47bc/asr" hreflang="lt">Government resolution 498: notary fees, in force from May 2026</a></li>
+          <li><a href="https://www.registrucentras.lt/p/nt-registravimo-ikainiai" hreflang="lt">Centre of Registers: registration prices</a></li>
+        </ul>
+        <p class="small soft">Notary fees include 21% VAT. Small extras, such as register extracts, are not included. Buyer and seller agree who pays the notary; this assumes you do.</p>
+      </div>
+    </section>
+
+    <section class="topic" id="sell" aria-labelledby="sell-title">
+      <h2 id="sell-title">Tax when you sell property</h2>
+      <p class="soft">Your own home can be free of tax. Otherwise the gain is taxed.</p>
+      <div class="tool">
+        <form id="sell-form">
+          <label>Which fits you? <select name="case"><option value="long">I owned it for more than 5 years</option><option value="lived">I was registered as living there for the last 2 years</option><option value="next">Registered there for less than 2 years, and the money buys my next home within a year</option><option value="short">None of these</option></select></label>
+          <div class="pair">
+            <label>You paid, € <input name="bought" type="number" min="0" max="100000000" step="any" required inputmode="decimal"></label>
+            <label>You sell for, € <input name="sold" type="number" min="0" max="100000000" step="any" required inputmode="decimal"></label>
+          </div>
+          <div class="pair">
+            <label>Notary and register costs, € <input name="costs" type="number" min="0" max="10000000" step="any" required inputmode="decimal"></label>
+            <label>Your other income that year, € <input name="other" type="number" min="0" max="100000000" step="any" required inputmode="decimal"></label>
+          </div>
+          <p class="small soft">Other income means taxed income such as a salary, before tax. It can push part of the gain into a higher rate.</p>
+        </form>
+        <div class="results">
+          <p class="notice" id="sell-notice" role="status"></p>
+          <div id="sell-results">
+            <div aria-live="polite">
+              <div class="figure" id="sell-answer"></div>
+              <p id="sell-explain"></p>
+              <dl class="facts" id="sell-facts"></dl>
+            </div>
+            <h3>Tax on different gains</h3>
+            <ul id="sell-levels"></ul>
+          </div>
+        </div>
+      </div>
+      <div class="rules">
+        <h3>Official rules</h3>
+        <ul class="sources">
+          <li><a href="https://www.vmi.lt/evmi/kaip-apmokestinamos-nekilnojamojo-turto-pardavimo-pajamos-" hreflang="lt">Tax authority: how sales are taxed, with 2027 limits</a></li>
+          <li><a href="https://www.vmi.lt/evmi/5726" hreflang="lt">Tax authority: the 5-year rule</a></li>
+          <li><a href="https://www.vmi.lt/evmi/documents/20142/391071/Mokes%C4%8Di%C5%B3+%C4%AFstatymo+pakeitimai+nuo+2026-01-01.pdf/1307ac05-9e3f-279f-c364-95f4a2f49298" hreflang="lt">Tax authority: worked examples of mixed income, pages 7 to 17 (PDF)</a></li>
+          <li><a href="https://www.vmi.lt/evmi/documents/20142/391224/GPM+aktualus+komentaras+(aktuali+redakcija+2026-10-13)+.pdf/541c2138-7e9c-3e99-33bf-fc547c5cdc28" hreflang="lt">Tax authority: income tax law with comments, article 17, points 53 and 54 (PDF)</a></li>
+        </ul>
+        <p class="small soft">Property you inherited or were given has its own rules for the purchase price. If only part of the money goes into your next home, only that part is free of tax.</p>
+      </div>
+    </section>
+
+    <section class="topic" id="rent" aria-labelledby="rent-title">
+      <h2 id="rent-title">Renting out a home</h2>
+      <p class="soft">Pay income tax on the rent, or a fixed price for a business licence. See which costs less.</p>
+      <div class="tool">
+        <form id="rent-form">
+          <label>Rent from all your homes, € a month <input name="rent" type="number" min="0" max="1000000" step="any" required inputmode="decimal"></label>
+          <div class="pair">
+            <label>Homes you rent out <input name="homes" type="number" min="1" max="100" step="1" required inputmode="numeric"></label>
+            <label>Licence for one home, € a year <input name="licence" type="number" min="0" max="100000" step="any" required inputmode="decimal"></label>
+          </div>
+          <label>Your other income that year, € <input name="other" type="number" min="0" max="100000000" step="any" required inputmode="decimal"></label>
+          <p class="small soft">Each council sets its own licence price. Kaunas asks €400 a year for a home in Kaunas, so start there and enter your own.</p>
+        </form>
+        <div class="results">
+          <p class="notice" id="rent-notice" role="status"></p>
+          <div id="rent-results">
+            <div aria-live="polite">
+              <div class="figure" id="rent-answer"></div>
+              <p id="rent-explain"></p>
+              <dl class="facts" id="rent-facts"></dl>
+            </div>
+            <h3>Tax for a year</h3>
+            <ul id="rent-ways"></ul>
+            <h3>Tax at different rents</h3>
+            <div class="chart" id="rent-chart"></div>
+          </div>
+        </div>
+      </div>
+      <div class="rules">
+        <h3>Official rules</h3>
+        <ul class="sources">
+          <li><a href="https://www.vmi.lt/evmi/kaip-apmokestinamos-gyvenamosios-paskirties-nekilnojamojo-turto-nuomos-pajamos-" hreflang="lt">Tax authority: how rent from homes is taxed, with 2027 limits</a></li>
+          <li><a href="https://www.e-tar.lt/portal/lt/legalAct/TAR.C677663D2202/asr" hreflang="lt">Income tax law: article 6, parts 2, 3 and 5</a></li>
+          <li><a href="https://www.kaunas.lt/wp-content/uploads/sites/13/2015/07/T-238-priedas-1-kainos.docx" hreflang="lt">Kaunas council: licence prices, activity 051 (Word file)</a></li>
+          <li><a href="https://sodra.lt/imokos/turiu-verslo-liudijima" hreflang="lt">Sodra: contributions with a business licence</a></li>
+        </ul>
+        <p class="small soft">The licence is only for renting to people, not to companies, and covers up to €50,000 of rent a year. Anything above that is taxed as income. Assumes you rent all year. Without a licence, tax is on the whole rent: repairs and loan interest are not taken off.</p>
+      </div>
+    </section>
+
+    <section class="topic" id="shares" aria-labelledby="shares-title">
+      <h2 id="shares-title">Selling shares and funds</h2>
+      <p class="soft">The same gain can be taxed in two ways: sold from an ordinary account, or taken out of an investment account.</p>
+      <div class="tool">
+        <form id="shares-form">
+          <label>Your gain this year, € <input name="gain" type="number" min="0" max="100000000" step="any" required inputmode="decimal"></label>
+          <label>You held them for <select name="held"><option value="short">Less than 5 years</option><option value="long">5 years or more (shares only)</option></select></label>
+          <label>Your other income that year, € <input name="other" type="number" min="0" max="100000000" step="any" required inputmode="decimal"></label>
+          <p class="small soft">The gain is what you sold for, minus what you paid and the fees.</p>
+        </form>
+        <div class="results">
+          <p class="notice" id="shares-notice" role="status"></p>
+          <div id="shares-results">
+            <div aria-live="polite">
+              <div class="figure" id="shares-answer"></div>
+              <p id="shares-explain"></p>
+              <dl class="facts" id="shares-facts"></dl>
+            </div>
+            <h3>Tax on this gain</h3>
+            <ul id="shares-ways"></ul>
+            <h3>Tax on different gains</h3>
+            <div class="chart" id="shares-chart"></div>
+          </div>
+        </div>
+      </div>
+      <div class="rules">
+        <h3>Official rules</h3>
+        <ul class="sources">
+          <li><a href="https://www.vmi.lt/evmi/kaip-apmokestinamos-finansini%C5%B3-priemoni%C5%B3-pardavimo-pajamos-" hreflang="lt">Tax authority: how sales of shares and funds are taxed, with 2027 limits</a></li>
+          <li><a href="https://www.vmi.lt/evmi/5737" hreflang="lt">Tax authority: the 5-year rule for shares</a></li>
+          <li><a href="https://www.vmi.lt/evmi/5552" hreflang="lt">Tax authority: questions about the investment account</a></li>
+          <li><a href="https://www.e-tar.lt/portal/lt/legalAct/TAR.C677663D2202/asr" hreflang="lt">Income tax law: articles 6, 12-1 and 17 (point 30)</a></li>
+        </ul>
+        <p class="small soft">In an investment account you can buy and sell freely: tax comes only when you take out more than you put in. The result shows taking out the whole gain. The first €500 of gain is free only outside that account. Dividends are taxed separately, at 15%.</p>
+      </div>
+    </section>
+
+    <section class="topic" id="pay" aria-labelledby="pay-title">
+      <h2 id="pay-title">Pay after tax</h2>
+      <p class="soft">What reaches your account each month, and what your job costs the employer.</p>
+      <div class="tool">
+        <form id="pay-form">
+          <label>Pay before tax, € a month <input name="gross" type="number" min="1" max="12610" step="any" required inputmode="decimal"></label>
+          <label>Children you claim for <input name="children" type="number" min="0" max="15" step="1" required inputmode="numeric"></label>
+          <label class="check"><input name="saving" type="checkbox"> I save 3% in a pension fund</label>
+        </form>
+        <div class="results">
+          <p class="notice" id="pay-notice" role="status"></p>
+          <div id="pay-results">
+            <div aria-live="polite">
+              <div class="figure" id="pay-answer"></div>
+              <p id="pay-explain"></p>
+              <dl class="facts" id="pay-facts"></dl>
+            </div>
+            <h3>Where each salary goes</h3>
+            <div class="chart" id="pay-chart"></div>
+          </div>
+        </div>
+      </div>
+      <div class="rules">
+        <h3>Official rules</h3>
+        <ul class="sources">
+          <li><a href="https://sodra.lt/imoku-tarifai/imoku-tarifai-taikomi-uz-samdomus-darbuotojus" hreflang="lt">Sodra: contributions for employees in 2027</a></li>
+          <li><a href="https://www.vmi.lt/evmi/documents/20142/737112/final_informacinis_GPMmet%C5%B3.pdf" hreflang="lt">Tax authority: rates, tax-free amount and child relief (PDF)</a></li>
+          <li><a href="https://www.vmi.lt/evmi/nuo-2027-m.-lengvatos-vaikus-auginantiems-tevams" hreflang="lt">Tax authority: relief for parents from 2027</a></li>
+          <li><a href="https://e-seimas.lrs.lt/rs/legalact/TAD/be209fe1753d11f1a305c23ba1643967/" hreflang="lt">Government resolution: minimum wage in 2027</a></li>
+          <li><a href="https://socmin.lrv.lt/lt/naujienos/kaip-gyvensime-2027-metais-dides-dirbanciuju-pajamos-pensijos-ir-socialines-ismokos-stipres-parama-seimoms-YAY/" hreflang="lt">Ministry of Social Security: what changes in 2027</a></li>
+        </ul>
+        <p class="small soft">Assumes one job, the same pay all year and a permanent contract. The tax relief for children is new in 2027: one parent claims it in the yearly declaration. The employer can owe more when pay is below the minimum wage.</p>
+      </div>
+    </section>
+
+    <section class="topic" id="self" aria-labelledby="self-title">
+      <h2 id="self-title">Self-employed</h2>
+      <p class="soft">Individual activity under a certificate, over a whole year.</p>
+      <div class="tool">
+        <form id="self-form">
+          <label>Income, € a year <input name="income" type="number" min="0" max="129000" step="any" required inputmode="decimal"></label>
+          <label>Costs <select name="method"><option value="flat">Flat 30%, no receipts</option><option value="real">My real costs</option></select></label>
+          <label id="self-costs">Real costs, € a year <input name="costs" type="number" min="0" max="129000" step="any" required inputmode="decimal"></label>
+          <label>Children you claim for <input name="children" type="number" min="0" max="15" step="1" required inputmode="numeric"></label>
+          <label class="check"><input name="saving" type="checkbox"> I save 3% in a pension fund</label>
+        </form>
+        <div class="results">
+          <p class="notice" id="self-notice" role="status"></p>
+          <div id="self-results">
+            <div aria-live="polite">
+              <div class="figure" id="self-answer"></div>
+              <p id="self-explain"></p>
+              <dl class="facts" id="self-facts"></dl>
+            </div>
+            <h3>Where each income goes, with the flat 30%</h3>
+            <div class="chart" id="self-chart"></div>
+          </div>
+        </div>
+      </div>
+      <div class="rules">
+        <h3>Official rules</h3>
+        <ul class="sources">
+          <li><a href="https://sodra.lt/imoku-tarifai/imoku-tarifai-taikomi-savarankiskai-dirbantiems-asmenims" hreflang="lt">Sodra: contributions for the self-employed in 2027</a></li>
+          <li><a href="https://www.vmi.lt/evmi/5725" hreflang="lt">Tax authority: worked examples for individual activity</a></li>
+          <li><a href="https://www.vmi.lt/evmi/nuo-2027-m.-lengvatos-vaikus-auginantiems-tevams" hreflang="lt">Tax authority: relief for parents from 2027</a></li>
+          <li><a href="https://www.e-tar.lt/portal/lt/legalAct/TAR.C677663D2202/asr" hreflang="lt">Income tax law in force from 2027, article 18-2</a></li>
+          <li><a href="https://www.vmi.lt/evmi/documents/20142/737112/final_informacinis_GPMmet%C5%B3.pdf" hreflang="lt">Tax authority: the flat 30% and income tax rates (PDF)</a></li>
+        </ul>
+        <p class="small soft">Assumes this is your only income and you are insured all year. Health cover is never less than the amount on the minimum wage. The relief for children is new in 2027: one parent claims it, either here or against a salary, and it is smaller when your profit is under 12 minimum wages. VAT and business licences are not covered.</p>
+      </div>
+    </section>
+
+    <section class="topic" id="jobless" aria-labelledby="jobless-title">
+      <h2 id="jobless-title">If you lose your job</h2>
+      <p class="soft">The benefit has a fixed part and a part based on your pay. It gets smaller every three months and lasts up to nine.</p>
+      <div class="tool">
+        <form id="jobless-form">
+          <label>Your average pay before tax, € a month <input name="pay" type="number" min="0" max="1000000" step="any" required inputmode="decimal"></label>
+          <p class="small soft">Sodra takes the average of 30 months. A month without insured pay lowers it.</p>
+        </form>
+        <div class="results">
+          <p class="notice" id="jobless-notice" role="status"></p>
+          <div id="jobless-results">
+            <div aria-live="polite">
+              <div class="figure" id="jobless-answer"></div>
+              <p id="jobless-explain"></p>
+              <dl class="facts" id="jobless-facts"></dl>
+            </div>
+            <h3>Month by month</h3>
+            <ul id="jobless-months"></ul>
+          </div>
+        </div>
+      </div>
+      <div class="rules">
+        <h3>Official rules</h3>
+        <ul class="sources">
+          <li><a href="https://sodra.lt/naujienos/sodros-ismokos-2027-metais-keiciasi-maziausi-ir-didziausi-dydziai" hreflang="lt">Sodra: benefits in 2027, with a worked example</a></li>
+          <li><a href="https://sodra.lt/ismokos/darbo-ismokos/gauti-nedarbo-ismoka" hreflang="lt">Sodra: who can get it and how to apply</a></li>
+          <li><a href="https://sodra.lt/skaiciuokles/nedarbo-ismokos-skaiciuokle" hreflang="lt">Sodra: its own calculator</a></li>
+          <li><a href="https://www.e-tar.lt/portal/lt/legalAct/TAR.C677663D2202/asr" hreflang="lt">Income tax law: article 17, point 2, on why it is not taxed</a></li>
+        </ul>
+        <p class="small soft">You need 12 months of unemployment insurance in the last 30, and to register with the Employment Service. These amounts are for people who register in 2027.</p>
+      </div>
+    </section>
+
+    <section class="topic" id="childcare" aria-labelledby="childcare-title">
+      <h2 id="childcare-title">Childcare leave: 18 or 24 months?</h2>
+      <p class="soft">What each choice pays after tax, from the end of maternity leave until your child is 18 or 24 months old.</p>
+      <div class="tool">
+        <form id="childcare-form">
+          <label>Pay of the parent who stays home longer, € a month before tax <input name="pay" type="number" min="0" max="1000000" step="any" required inputmode="decimal"></label>
+          <label>Pay of the other parent, € a month before tax <input name="otherPay" type="number" min="0" max="1000000" step="any" required inputmode="decimal"></label>
+          <label>Paid until the child is <select name="until"><option value="18">18 months old</option><option value="24">24 months old</option></select></label>
+          <label class="check"><input name="both" type="checkbox"> The other parent takes their own 2 months</label>
+          <p class="small soft">Each parent has 2 months that only they can use, paid at 78% of pay. If they do not take them, that money is lost.</p>
+        </form>
+        <div class="results">
+          <p class="notice" id="childcare-notice" role="status"></p>
+          <div id="childcare-results">
+            <div aria-live="polite">
+              <div class="figure" id="childcare-answer"></div>
+              <p id="childcare-explain"></p>
+              <dl class="facts" id="childcare-facts"></dl>
+            </div>
+            <h3>All of it together</h3>
+            <ul id="childcare-ways"></ul>
+            <h3>After tax, month by month</h3>
+            <div class="chart" id="childcare-chart"></div>
+          </div>
+        </div>
+      </div>
+      <div class="rules">
+        <h3>Official rules</h3>
+        <ul class="sources">
+          <li><a href="https://sodra.lt/ismokos/seimos-ismokos/vaiko-prieziuros-ismoka-nuo-2023-m" hreflang="lt">Sodra: childcare benefit, its rates and examples</a></li>
+          <li><a href="https://sodra.lt/naujienos/sodros-ismokos-2027-metais-keiciasi-maziausi-ir-didziausi-dydziai" hreflang="lt">Sodra: lowest and highest benefits from January 2027</a></li>
+          <li><a href="https://sodra.lt/skaiciuokles/vaiko-prieziuros-ismokos-skaiciuokle" hreflang="lt">Sodra: its own calculator</a></li>
+          <li><a href="https://www.e-tar.lt/portal/lt/legalAct/TAR.C677663D2202/asr" hreflang="lt">Income tax law: article 6, part 6, point 2, on the 15% rate</a></li>
+        </ul>
+        <p class="small soft">Starts when the child is 2 months old and puts the other parent’s months last. Limits are for rights gained in February or March 2027; in January the lowest benefit is €592. They change every quarter. You need 12 months of maternity insurance in the last 24. Pay earned during the leave can lower the benefit, and a parent raising a child alone can use all the months.</p>
+      </div>
+    </section>
+
+    <section class="topic" id="pension" aria-labelledby="pension-title">
+      <h2 id="pension-title">Stay in the pension fund, or leave?</h2>
+      <p class="soft">Until 31 December 2027, anyone who joined the second pension pillar before 2026 can leave it, at any age.</p>
+      <div class="tool">
+        <form id="pension-form">
+          <label>In your fund now, € <input name="value" type="number" min="0" max="10000000" step="any" required inputmode="decimal"></label>
+          <div class="pair">
+            <label>You paid in, € <input name="own" type="number" min="0" max="10000000" step="any" required inputmode="decimal"></label>
+            <label>State and Sodra paid in, € <input name="state" type="number" min="0" max="10000000" step="any" required inputmode="decimal"></label>
+          </div>
+          <label class="check"><input name="oldAge" type="checkbox"> I have reached pension age</label>
+          <label>Pay before tax, € a month <input name="gross" type="number" min="0" max="12610" step="any" required inputmode="decimal"></label>
+          <div class="pair">
+            <label>Years to go <input name="years" type="number" min="1" max="50" step="1" required inputmode="numeric"></label>
+            <label>Return a year, % <input name="annualReturn" type="number" min="-20" max="20" step="any" required inputmode="decimal"></label>
+          </div>
+          <p class="small soft">Your Sodra account shows what was paid in, in report REP.11. Count only the 3% from your pay, not anything extra you or your employer added.</p>
+        </form>
+        <div class="results">
+          <p class="notice" id="pension-notice" role="status"></p>
+          <div id="pension-results">
+            <div aria-live="polite">
+              <div class="figure" id="pension-answer"></div>
+              <p id="pension-explain"></p>
+              <dl class="facts" id="pension-facts"></dl>
+            </div>
+            <h3>Money you could take now</h3>
+            <ul id="pension-now"></ul>
+            <h3>What it could grow to</h3>
+            <div class="chart" id="pension-chart"></div>
+          </div>
+        </div>
+      </div>
+      <div class="rules">
+        <h3>Official rules</h3>
+        <ul class="sources">
+          <li><a href="https://sodra.lt/pensijos/papildomai-kaupiama-pensija/jau-kaupiu" hreflang="lt">Sodra: for people already saving, with 2027 figures and examples</a></li>
+          <li><a href="https://sodra.lt/informacija-apie-pensiju-kaupimo-pokycius-nuo-2026-m-sausio-1-d" hreflang="lt">Sodra: what changed in 2026</a></li>
+          <li><a href="https://www.lb.lt/lt/aktuali-informacija-apie-pensiju-sistemos-pertvarka-nuo-2026-m" hreflang="lt">Bank of Lithuania: the pension reform explained</a></li>
+          <li><a href="https://socmin.lrv.lt/lt/veiklos-sritys/socialinis-draudimas/ii-pensiju-kaupimo-pakopos-pokyciai/" hreflang="lt">Ministry of Social Security: changes to the second pillar</a></li>
+        </ul>
+        <p class="small soft">You can take a quarter only once, never more than you paid in yourself, and 3% of it is kept back before pension age. At pension age, a fund of €18,757 or more (2027) has to go at least partly into a pension for life. The chart uses the same return for both, today's pay and state payment, and no fees or tax on your own investing. The extra state pension uses the 2027 value and is not in the chart.</p>
+      </div>
+    </section>
+
+    <section class="topic" id="car" aria-labelledby="car-title">
+      <h2 id="car-title">Registering a car</h2>
+      <p class="soft">A one-time tax when a car is first registered or changes hands, based on its CO₂.</p>
+      <div class="tool">
+        <form id="car-form">
+          <label>CO₂, grams per km <input name="co2" type="number" min="0" max="1000" step="1" required inputmode="numeric"></label>
+          <label>Fuel <select name="fuel"><option value="petrol">Petrol or petrol hybrid</option><option value="diesel">Diesel, alone or with gas or electricity</option><option value="gas">Petrol with gas, or ethanol</option></select></label>
+        </form>
+        <div class="results">
+          <p class="notice" id="car-notice" role="status"></p>
+          <div id="car-results">
+            <div aria-live="polite">
+              <div class="figure" id="car-answer"></div>
+              <p id="car-explain"></p>
+              <dl class="facts" id="car-facts"></dl>
+            </div>
+            <h3>Tax by CO₂ and fuel</h3>
+            <div id="car-grid"></div>
+          </div>
+        </div>
+      </div>
+      <div class="rules">
+        <h3>Official rules</h3>
+        <ul class="sources">
+          <li><a href="https://www.regitra.lt/naujienos/del-kasmetinio-valstybinio-mokesciu-indeksavimo-keiciasi-automobiliu-registracijos-mokescio-dydziai-2/" hreflang="lt">Regitra: amounts for 2026</a></li>
+          <li><a href="https://www.regitra.lt/paslaugos/transporto-priemones/automobiliu-registracijos-mokestis/" hreflang="lt">Regitra: when the tax applies</a></li>
+        </ul>
+        <p class="small soft">These are the amounts of 2026. They rise with prices each January, and Regitra had not published those for 2027 when this was checked. Plates and the registration itself cost extra.</p>
+      </div>
+    </section>
+
+    <p class="small soft">A guide, not tax advice. For your own case, ask the <a href="https://www.vmi.lt/" hreflang="lt">tax authority</a> or <a href="https://sodra.lt/" hreflang="lt">Sodra</a>.</p>
+  </main>
+  <footer>
+    <nav class="links" aria-label="Profiles and privacy"><a rel="me" href="https://github.com/Algiras">GitHub</a><a rel="me" href="https://www.linkedin.com/in/asimplek">LinkedIn</a><a rel="me" href="https://www.goodreads.com/author/show/73059719.Algimantas_Krasauskas">Goodreads</a><a rel="me" href="https://www.amazon.com/author/algimantas-krasauskas">Amazon</a><a href="privacy.html">Privacy and terms</a></nav>
+    <div id="data"></div>
+  </footer>
+  <script type="module" src="site/lithuania.js"></script>
+</body>
+</html>

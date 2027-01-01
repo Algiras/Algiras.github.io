@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://*.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>Retirement planner for 29 European countries</title>
+  <meta name="description" content="See how likely your savings are to last, using 4,000 simulated futures and the average pension and inflation in your country.">
+  <link rel="canonical" href="https://algiras.github.io/retire.html">
+  <meta property="og:title" content="Retirement planner for 29 European countries">
+  <meta property="og:description" content="See how likely your savings are to last, using 4,000 simulated futures and the average pension and inflation in your country.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://algiras.github.io/retire.html">
+  <meta property="og:image" content="https://algiras.github.io/share/retire.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#1e1f20" media="(prefers-color-scheme: dark)">
+  <meta name="robots" content="max-image-preview:large">
+  <meta property="og:site_name" content="Algimantas Krasauskas">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Retirement planner for 29 European countries", "description": "See how likely your savings are to last, using 4,000 simulated futures and the average pension and inflation in your country.", "url": "https://algiras.github.io/retire.html", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "browserRequirements": "Needs WebAssembly", "isAccessibleForFree": true, "inLanguage": "en", "offers": {"@type": "Offer", "price": 0, "priceCurrency": "EUR"}, "author": {"@type": "Person", "@id": "https://algiras.github.io/#me", "name": "Algimantas Krasauskas", "url": "https://algiras.github.io/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://algiras.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Retirement planner for 29 European countries", "item": "https://algiras.github.io/retire.html"}]}]}</script>
+  <link rel="stylesheet" href="site/style.css">
+</head>
+<body>
+  <nav class="bar" aria-label="Main">
+    <a class="name" href="index.html">Algimantas Krasauskas</a>
+    <a href="loans.html">Loans</a>
+    <a href="rent-or-buy.html">Rent or buy</a>
+    <a href="invest.html">Invest</a>
+    <a href="retire.html" aria-current="page">Retirement</a>
+    <a href="debts.html">Debts</a>
+    <a href="lithuania.html">Lithuania</a>
+    <a href="documents.html">Documents</a>
+  </nav>
+  <main>
+    <h1>Will the money last?</h1>
+    <p class="soft" id="source">Loading country figures.</p>
+    <p class="notice" id="notice" role="status"></p>
+
+    <div class="tool">
+      <form id="form">
+        <fieldset>
+          <legend>You</legend>
+          <label>Country <select name="country"></select></label>
+          <div class="pair">
+            <label>Age now <input name="age" type="number" min="16" max="100" step="1" required inputmode="numeric"></label>
+            <label>Retire at <input name="retireAt" type="number" min="16" max="100" step="1" required inputmode="numeric"></label>
+          </div>
+          <label>Plan until age <input name="planTo" type="number" min="17" max="110" step="1" required inputmode="numeric"></label>
+        </fieldset>
+        <fieldset>
+          <legend>Money, in today's prices</legend>
+          <div class="pair">
+            <label>Saved so far, € <input name="savings" type="number" min="0" max="100000000" step="any" required inputmode="decimal"></label>
+            <label>Saving a month, € <input name="monthly" type="number" min="0" max="1000000" step="any" required inputmode="decimal"></label>
+          </div>
+          <div class="pair">
+            <label>Spending a month in retirement, € <input name="spending" type="number" min="0" max="1000000" step="any" required inputmode="decimal"></label>
+            <label>Pension a month, € <input name="pension" type="number" min="0" max="1000000" step="any" required inputmode="decimal"></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Assumptions</legend>
+          <div class="pair">
+            <label>Average return a year, % <input name="annualReturn" type="number" min="-20" max="30" step="any" required inputmode="decimal"></label>
+            <label>Typical swing, % <input name="swing" type="number" min="0" max="60" step="any" required inputmode="decimal"></label>
+          </div>
+          <label>Inflation a year, % <input name="inflation" type="number" min="-5" max="30" step="any" required inputmode="decimal"></label>
+          <p class="small soft">A swing of 11% means most years land within 11 points of the average. Shares swing more, savings accounts hardly at all.</p>
+        </fieldset>
+      </form>
+
+      <div class="results" id="results" hidden>
+        <section aria-live="polite">
+          <div class="figure" id="chance"></div>
+          <div class="futures" id="futures" aria-hidden="true"></div>
+          <p id="explain"></p>
+          <dl class="facts" id="facts"></dl>
+        </section>
+        <section>
+          <h2>Your savings at each age</h2>
+          <p class="soft">The line is the middle outcome. In 8 of 10 futures you would be inside the shaded area.</p>
+          <div class="chart" id="savings-chart"></div>
+        </section>
+        <section>
+          <h2>What would help most</h2>
+          <div class="scroll"><table><thead><tr><th>Change</th><th>Money lasts</th></tr></thead><tbody id="changes"></tbody></table></div>
+          <div id="grid-part">
+            <h3 style="margin-top: 1.8rem">How many of 100 futures work out</h3>
+            <div id="grid"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <section class="rules">
+      <h2>Where the numbers come from</h2>
+      <ul class="sources">
+        <li><a href="https://ec.europa.eu/eurostat/databrowser/view/spr_exp_pens/default/table?lang=en">Eurostat: spending on pensions</a></li>
+        <li><a href="https://ec.europa.eu/eurostat/databrowser/view/spr_pns_ben/default/table?lang=en">Eurostat: number of people with a pension</a></li>
+        <li><a href="https://ec.europa.eu/eurostat/databrowser/view/prc_hicp_aind/default/table?lang=en">Eurostat: yearly rise in prices</a></li>
+        <li><a href="https://ec.europa.eu/eurostat/databrowser/view/demo_mlexpec/default/table?lang=en">Eurostat: life expectancy at 65</a></li>
+      </ul>
+      <p class="small soft">The average pension is the yearly spending on old-age pensions divided by the people who get one, over 12 months.</p>
+    </section>
+    <p class="small soft" style="margin-top: 3rem">Returns are random draws around the average you enter, not a forecast. The pension is assumed to rise with prices. Taxes and fund fees are not included, so lower the return to allow for them. This is not financial advice.</p>
+  </main>
+  <footer>
+    <nav class="links" aria-label="Profiles and privacy"><a rel="me" href="https://github.com/Algiras">GitHub</a><a rel="me" href="https://www.linkedin.com/in/asimplek">LinkedIn</a><a rel="me" href="https://www.goodreads.com/author/show/73059719.Algimantas_Krasauskas">Goodreads</a><a rel="me" href="https://www.amazon.com/author/algimantas-krasauskas">Amazon</a><a href="privacy.html">Privacy and terms</a></nav>
+    <div id="data"></div>
+  </footer>
+  <script type="module" src="site/retire.js"></script>
+</body>
+</html>
