@@ -18,4 +18,3 @@ export type { ExportOptions, ExportPanelProps } from './ExportPanel';
 export { ComparisonMode, ComparisonToggle } from './ComparisonMode';
 export type { ComparisonScenario, ComparisonModeProps, ComparisonToggleProps } from './ComparisonMode';
 
-export { CalculatorDemo } from './CalculatorDemo';

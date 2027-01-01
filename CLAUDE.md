@@ -43,10 +43,10 @@ yarn clean:all        # Organize imports + lint fix + format
 - `scripts/data/` — Fetches ECB and Eurostat figures
 - `public/site/data/lithuania.json` — Lithuanian tax rates and fees, updated by hand each January from the official pages linked in `lithuania.html`
 - `classic.html` — Entry of the React app. `public/site/old-links.js` sends old `/#/…` links to it
-- `src/components/projects/` — Financial calculators (mortgage, investment, ROI, debt, etc.)
+- `src/components/Moved.tsx` — Old addresses that now open a page in `public/`
+- `src/components/projects/` — Investment tracker and return on investment
 - `src/games/akotchi/` — Tamagotchi-like pet game with XState machine
 - `src/components/documents/` — Document tools (Markdown to PDF)
-- `src/pages/` — Hub pages (Finance, Games, Documents)
 - `src/hooks/` — Custom hooks including `useLocalStorage`, `useCalculatorPersistence`
 - `src/lib/` — Utility libraries
 

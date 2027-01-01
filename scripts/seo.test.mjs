@@ -30,3 +30,13 @@ test('every page tells search engines what it is', () => {
     for (const [, json] of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) assert.equal(JSON.parse(json)['@context'], 'https://schema.org', page);
   }
 });
+
+test('every old address opens a page that exists', () => {
+  const moved = [...readFileSync(new URL('../src/components/Moved.tsx', import.meta.url), 'utf8').matchAll(/^ {2}'[^']+': '([^']+)'/gm)];
+  assert.ok(moved.length > 10);
+  for (const [, to] of moved) {
+    const [page, id] = to.split('#');
+    assert.ok(existsSync(at(page)), to);
+    if (id) assert.ok(read(page).includes(`id="${id}"`), to);
+  }
+});
