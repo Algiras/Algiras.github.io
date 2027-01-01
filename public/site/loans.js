@@ -1,7 +1,8 @@
 import { lineChart, onResize } from './chart.js';
 import { openFinance } from './finance.js';
-import { highest, latest, lithuanianLimit, TERM_NAMES, TERMS, typicalMargin } from './rates.js';
+import { highest, latest, TERM_NAMES, TERMS, typicalMargin } from './rates.js';
 import { roll } from './motion.js';
+import { openSums } from './sums.js';
 import { $, bindForm, dataControls, duration, el, facts, getJson, money, monthName, percent, row } from './ui.js';
 import { heatGrid } from './visuals.js';
 
@@ -11,24 +12,23 @@ const signed = value => (Math.round(value) === 0 ? 'the same' : `${value > 0 ? '
 dataControls();
 try {
   const [rates, countries, finance] = await Promise.all([getJson('data/rates.json'), getJson('data/countries.json'), openFinance()]);
-  const form = $('form');
+  const sums = openSums(finance), form = $('form');
   const names = Object.fromEntries(countries.map(c => [c.code, c.name]));
   form.elements.country.append(...countries.filter(c => rates.mortgages[c.code]).map(c => el('option', { value: c.code }, c.name)));
   form.elements.term.append(...Object.entries(TERMS).map(([value, label]) => el('option', { value }, label)));
-  const offers = country => ({ margin: typicalMargin(rates, country), fixedRate: Number(rates.mortgages[country].value.toFixed(2)) });
+  const offers = country => ({ margin: typicalMargin(finance, rates, country), fixedRate: Number(rates.mortgages[country].value.toFixed(2)) });
   const offer = offers('LT');
   let redraw = () => {};
 
   const show = (values, changed) => {
     if (changed === 'country' && values) { bound.set(offers(values.country)); return; }
-    const principal = values ? values.price - values.down : 0;
+    const [period, euribor] = values ? latest(rates, values.term) : [];
+    const { principal, rate, share } = values ? sums.borrowing({ ...values, euribor }) : { principal: 0 };
     $('results').hidden = !(principal > 0);
     $('notice').textContent = !values ? 'Check the fields marked in red.' : principal <= 0 ? 'Your own money covers the whole price, so there is no loan to plan.' : '';
     if (!(principal > 0)) return;
 
     const months = values.years * 12;
-    const [period, euribor] = latest(rates, values.term);
-    const rate = euribor + values.margin;
     const average = rates.mortgages[values.country];
     $('source').textContent = `${TERM_NAMES[values.term]} averaged ${percent(euribor)} in ${monthName(period)}. New home loans in ${names[values.country]} averaged ${percent(average.value)} in ${monthName(average.period)}. Source: European Central Bank.`;
 
@@ -36,11 +36,11 @@ try {
     roll($('payment'), plan.first, v => `${money(v)} a month`);
     $('explain').textContent = `You would borrow ${money(principal)} at ${percent(rate)}: Euribor ${percent(euribor)} plus the bank's ${percent(values.margin)}.`;
     facts($('facts'), [
-      ['Interest in all', money(plan.interest)], ['Paid to the bank in all', money(plan.total)], ['Share of the price borrowed', percent(principal / values.price * 100, 0)],
+      ['Interest in all', money(plan.interest)], ['Paid to the bank in all', money(plan.total)], ['Share of the price borrowed', percent(share, 0)],
     ]);
 
     $('borrower').hidden = $('limits').hidden = values.country !== 'LT';
-    if (values.country === 'LT') showLimits(values, principal, months, rate);
+    if (values.country === 'LT') showLimits(values, months, rate);
 
     const fixedMonths = Math.min(values.fixedYears * 12, months);
     const fixed = finance.loan({ principal, months, rates: [...flat(values.fixedRate, fixedMonths), ...flat(rate, months - fixedMonths)] });
@@ -62,9 +62,10 @@ try {
     $('peak').textContent = `In the last ten years, ${TERM_NAMES[values.term]} was highest in ${monthName(peak[0])}, at ${percent(peak[1])}.`;
     const levels = [...new Set([Math.max(0, euribor - 1), euribor, euribor + 1, euribor + 2, euribor + 3, peak[1]].map(v => Number(v.toFixed(3))))].sort((a, b) => a - b);
     $('shocks').replaceChildren(...levels.map(level => {
-      const changedLoan = finance.loan({ principal, months, rates: flat(level + values.margin, months) });
+      const at = sums.borrowing({ ...values, euribor: level }).rate;
+      const changedLoan = finance.loan({ principal, months, rates: flat(at, months) });
       const note = level === euribor ? ' (now)' : level === peak[1] ? ' (ten-year high)' : '';
-      return row(`${percent(level)}${note}`, percent(level + values.margin), money(changedLoan.first), signed(changedLoan.first - plan.first));
+      return row(`${percent(level)}${note}`, percent(at), money(changedLoan.first), signed(changedLoan.first - plan.first));
     }));
     showSwitch(values, euribor);
     heatGrid($('grid'), {
@@ -86,12 +87,11 @@ try {
           ...(sooner ? [{ name: 'Paying extra', slot: 3, values: yearly(sooner) }] : []),
         ],
       });
-      const paidIn = year => plan.payments.slice((year - 1) * 12, year * 12).reduce((a, b) => a + b, 0);
-      const repaid = years.slice(1).map(year => plan.balances[(year - 1) * 12] - plan.balances[year * 12]);
+      const { repaid, interest } = sums.loanYears(plan);
       lineChart($('split'), {
         title: 'Loan and interest paid each year', labels: years.slice(1), xTitle: 'Year', formatX: String, formatY: money, stacked: true,
         xTicks: years.slice(1).flatMap((year, i) => (year % step === 0 || year === 1 ? [i] : [])),
-        series: [{ name: 'Repays the loan', slot: 1, values: repaid }, { name: 'Interest', slot: 2, values: years.slice(1).map((year, i) => Math.max(0, paidIn(year) - repaid[i])) }],
+        series: [{ name: 'Repays the loan', slot: 1, values: repaid }, { name: 'Interest', slot: 2, values: interest }],
       });
       const history = rates.euribor[values.term];
       $('history-title').textContent = `${TERM_NAMES[values.term]} since ${monthName(history[0][0])}`;
@@ -103,16 +103,16 @@ try {
     redraw();
   };
 
-  const showLimits = (values, principal, months, rate) => {
-    const limit = lithuanianLimit(finance.largestLoan, { ...values, months, rate });
+  const showLimits = (values, months, rate) => {
+    const limit = sums.lendingLimit({ ...values, months, rate });
     const ok = limit.enoughIncome && limit.enoughDown;
     const reasons = [
       limit.enoughIncome
         ? `Income: yes. Tested at ${percent(limit.testRate)}, your pay supports a loan of up to ${money(limit.byIncome)}.`
-        : `Income: no. Tested at ${percent(limit.testRate)}, your pay supports ${money(limit.byIncome)}, which is ${money(principal - limit.byIncome)} less than you need.`,
+        : `Income: no. Tested at ${percent(limit.testRate)}, your pay supports ${money(limit.byIncome)}, which is ${money(limit.overIncome)} less than you need.`,
       limit.enoughDown
         ? `Own money: yes. You need at least ${money(limit.needed)}.`
-        : `Own money: no. You need at least ${money(limit.needed)}, so ${money(limit.needed - values.down)} more.`,
+        : `Own money: no. You need at least ${money(limit.needed)}, so ${money(limit.missingDown)} more.`,
     ];
     $('verdict').className = `verdict ${ok ? 'good' : 'bad'}`;
     $('verdict').replaceChildren(el('p', {}, el('strong', {}, ok ? 'It fits the legal limits.' : 'Not as entered.')), ...reasons.map(text => el('p', {}, text)));
@@ -120,14 +120,13 @@ try {
 
   const showSwitch = (values, euribor) => {
     const months = values.yearsLeft * 12;
-    const now = finance.loan({ principal: values.owed, months, rates: flat(euribor + values.marginNow, months) });
-    const next = finance.loan({ principal: values.owed, months, rates: flat(euribor + values.marginNew, months) });
-    const monthly = now.first - next.first, gain = now.interest - next.interest - values.cost;
+    const [now, next] = [values.marginNow, values.marginNew].map(margin => finance.loan({ principal: values.owed, months, rates: flat(sums.borrowing({ ...values, euribor, margin }).rate, months) }));
+    const { monthly, gain, months: back } = sums.switching({ now, next, cost: values.cost });
     $('switching').textContent = monthly <= 0
       ? 'No. The new margin does not lower your payment.'
       : gain <= 0
         ? `No. You would save ${money(monthly)} a month, but never earn back the cost.`
-        : `Yes. You would pay ${money(monthly)} less a month, earn back the cost in ${duration(Math.max(1, Math.ceil(values.cost / monthly)))}, and be ${money(gain)} better off in the end.`;
+        : `Yes. You would pay ${money(monthly)} less a month, earn back the cost in ${duration(back)}, and be ${money(gain)} better off in the end.`;
   };
 
   const bound = bindForm(form, 'loans', {

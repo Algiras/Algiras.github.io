@@ -1,5 +1,6 @@
 import { lineChart, onResize } from './chart.js';
 import { openFinance } from './finance.js';
+import { openSums } from './sums.js';
 import { $, bindForm, bindRows, dataControls, duration, facts, money, percent, row } from './ui.js';
 import { barList } from './visuals.js';
 
@@ -8,7 +9,7 @@ const ends = plan => (plan.months ? duration(plan.months) : 'Never');
 
 dataControls();
 try {
-  const finance = await openFinance();
+  const finance = await openFinance(), sums = openSums(finance);
   let redraw = () => {};
 
   const show = values => {
@@ -20,14 +21,14 @@ try {
       : !best.months ? 'These payments never clear the debts, because the interest grows as fast as you pay. Try more extra money each month.' : '';
     if (!best?.months) return;
 
-    const sameCost = plans.size.interest - best.interest < 1;
+    const { monthly, sizeMore, saved } = sums.debtFacts(plans, list, values.extra), sameCost = sizeMore < 1;
     const first = list.reduce((a, b) => (b.rate > a.rate ? b : a));
     $('answer').textContent = list.length === 1 ? `Free in ${duration(best.months)}` : `${first.name} first`;
-    $('explain').textContent = `${list.length === 1 ? '' : `It has the highest rate, ${percent(first.rate)}. `}Paying ${money(list.reduce((sum, d) => sum + d.minimum, values.extra))} a month, you owe nothing in ${duration(best.months)}.${list.length === 1 ? '' : sameCost ? ' Paying the smallest debt first costs about the same here, so choose whichever keeps you going.' : ` Paying the smallest debt first costs ${money(plans.size.interest - best.interest)} more, but the first debt is gone sooner.`}`;
+    $('explain').textContent = `${list.length === 1 ? '' : `It has the highest rate, ${percent(first.rate)}. `}Paying ${money(monthly)} a month, you owe nothing in ${duration(best.months)}.${list.length === 1 ? '' : sameCost ? ' Paying the smallest debt first costs about the same here, so choose whichever keeps you going.' : ` Paying the smallest debt first costs ${money(sizeMore)} more, but the first debt is gone sooner.`}`;
     const least = plans.minimums;
     facts($('facts'), [
       ['You owe today', money(best.totals[0])], ['Interest still to pay', money(best.interest)],
-      ['Saved against minimums', least.months ? money(least.interest - best.interest) : 'Everything: they never end'],
+      ['Saved against minimums', least.months ? money(saved) : 'Everything: they never end'],
     ]);
 
     $('timeline-note').textContent = `Paying the highest rate first. The longest bar is ${duration(best.months)}.`;

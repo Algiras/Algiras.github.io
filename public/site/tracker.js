@@ -47,12 +47,12 @@ try {
     $('empty').hidden = list.length > 0;
     $('results').hidden = !list.length;
     if (!list.length) return;
-    const t = addUp(list, rates, today, finance.yearlyReturn), gain = t.worth - t.cost;
+    const t = addUp(list, rates, today, finance), { gain } = t;
     roll($('answer'), t.value, v => `${money(v)} now`);
-    $('explain').textContent = [t.cost > 0 ? `You ${gain >= 0 ? 'gained' : 'lost'} ${money(Math.abs(gain))}, which is ${percent(Math.abs(gain) / t.cost * 100, 1)} of what you put in.` : '',
+    $('explain').textContent = [t.cost > 0 ? `You ${gain >= 0 ? 'gained' : 'lost'} ${money(Math.abs(gain))}, which is ${percent(Math.abs(t.part), 1)} of what you put in.` : '',
       t.missing.length ? `Add the price of ${t.missing.join(' and ')} in euros to count the rest.` : ''].filter(Boolean).join(' ');
     facts($('facts'), [['Put in, with fees', money(t.cost)], ['Dividends and interest', money(t.income)], ['Fees', money(t.fees)], ['Return a year', t.yearly === null ? 'After a year' : percent(t.yearly, 1)]]);
-    const bars = (rows, name) => rows.map(([key, value]) => ({ name: name(key), value, text: `${money(value)}, ${percent(value / (t.value || 1) * 100, 0)}` }));
+    const bars = (rows, name) => rows.map(r => ({ name: name(r.name), value: r.value, text: `${money(r.value)}, ${percent(r.percent, 0)}` }));
     barList($('by-type'), bars(t.byType, key => TYPES[key]));
     barList($('by-platform'), bars(t.byPlatform, key => key || 'No platform given'));
     $('list').replaceChildren(...list.map(h => {

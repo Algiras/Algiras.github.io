@@ -5,7 +5,7 @@ import { openFinance } from '../public/site/finance.js';
 import { CHOICES, openOptions } from '../public/site/options-rules.js';
 
 const finance = await openFinance(new Uint8Array(readFileSync(new URL('../public/site/wasm/finance.wasm', import.meta.url))));
-const { profit, outcome } = openOptions(finance.option);
+const { profits, outcome } = openOptions(finance), profit = (v, at, years = 0) => profits(v, [at], years * 365)[0];
 const near = (a, b, by = 0.01) => assert.ok(Math.abs(a - b) <= by, `${a} is not ${b}`);
 const plan = values => ({ choice: 'call', spot: 100, strike: 105, premium: 3, days: 90, contracts: 1, size: 100, swing: 30, rate: 2, fees: 0, ...values });
 

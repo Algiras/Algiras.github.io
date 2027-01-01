@@ -3,6 +3,7 @@ import { lineChart, onResize } from './chart.js';
 import { roll, wantsMotion } from './motion.js';
 import { openRules } from './lithuania-rules.js';
 import { latest, typicalMargin } from './rates.js';
+import { openSums } from './sums.js';
 import { $, bindForm, dataControls, el, getJson, money, monthName, percent, svg } from './ui.js';
 import { barList, spark } from './visuals.js';
 import { openModule } from './wasm.js';
@@ -13,7 +14,8 @@ async function startQuickLoan() {
   form.elements.country.append(...countries.filter(c => rates.mortgages[c.code]).map(c => el('option', { value: c.code }, c.name)));
   const [period, euribor] = latest(rates, '6m');
   $('source').textContent = `6-month Euribor averaged ${percent(euribor)} in ${monthName(period)}. Source: European Central Bank.`;
-  drawCards(finance, euribor + typicalMargin(rates, 'LT'));
+  const sums = openSums(finance), rateWith = margin => sums.borrowing({ price: 0, down: 0, euribor, margin }).rate;
+  drawCards(finance, rateWith(typicalMargin(finance, rates, 'LT')));
   const { homes } = openRules(lithuania, finance);
   const values = Array.from({ length: 51 }, (_, i) => i * 10000);
   spark($('art-lithuania'), { lines: [1, 2].map(owners => values.map(others => homes({ main: 0, others, owners, mainRate: 0.1 }).total)) });
@@ -29,7 +31,7 @@ async function startQuickLoan() {
   bindForm(form, 'home', { country: 'LT', amount: 120000, years: 25 }, values => {
     barList($('rates'), loans.map(c => ({ name: c.name, value: c.value, text: percent(c.value), on: c.code === values?.country })));
     if (!values) { $('payment').textContent = '…'; $('explain').textContent = 'Enter a loan of at least 1,000 € and 1 to 40 years.'; return; }
-    const margin = typicalMargin(rates, values.country), rate = euribor + margin, months = values.years * 12;
+    const margin = typicalMargin(finance, rates, values.country), rate = rateWith(margin), months = values.years * 12;
     const loan = finance.loan({ principal: values.amount, months, rates: new Array(months).fill(rate) });
     roll($('payment'), loan.first, v => `${money(v)} a month`);
     $('explain').textContent = `At ${percent(rate)}: Euribor plus ${percent(margin)}, about what banks there add on average. Interest would come to ${money(loan.interest)} if Euribor stayed the same.`;

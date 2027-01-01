@@ -7,36 +7,20 @@ export const CHOICES = {
   cashPut: { shares: 0, side: -1, put: true },
 };
 
-/** Profit and loss of an option position. `price` gives an option's fair price from the finance module. */
-export function openOptions(price) {
-  const worth = (v, at, years) => {
-    const { put } = CHOICES[v.choice];
-    if (years <= 0 || at <= 0) return Math.max(0, put ? v.strike - at : at - v.strike);
-    return price({ spot: at, strike: v.strike, years, swing: v.swing, rate: v.rate, put }).price;
+/** Profit and loss of an option position, worked out in blood/finance/sums.blood. */
+export function openOptions(finance) {
+  const position = v => {
+    const { shares, side, put } = CHOICES[v.choice];
+    return [shares, side, put, v.strike, v.spot, v.premium, v.contracts, v.size, v.fees, v.swing, v.rate, v.days];
   };
-  const units = v => v.contracts * v.size;
-
-  /** Profit if the share costs `at` with `years` left. On the last day `years` is 0. */
-  const profit = (v, at, years = 0) => {
-    const { shares, side } = CHOICES[v.choice];
-    return (shares * (at - v.spot) + side * (worth(v, at, years) - v.premium)) * units(v) - v.fees;
-  };
-
   return {
-    profit,
-    /** On the last day profit is a straight line on each side of the strike, so its ends and its zero can be read off. */
+    /** Profit at each share price with `days` left. On the last day `days` is 0. */
+    profits: (v, prices, days = 0) => [...finance.sums('positionProfits', [...position(v), ...prices.flatMap(at => [at, days])], prices.length)],
+
+    /** `needed` is the money that leaves your account, or has to stay in it. `over` is how far the price is above the fair one. */
     outcome(v) {
-      const { shares, side, put } = CHOICES[v.choice], slope = shares + (put ? 0 : side);
-      const atZero = profit(v, 0), atStrike = profit(v, v.strike), low = Math.min(atZero, atStrike), high = Math.max(atZero, atStrike);
-      const even = atZero * atStrike < 0 ? v.strike * atZero / (atZero - atStrike) : slope !== 0 && atStrike * slope < 0 ? v.strike - atStrike / (slope * units(v)) : null;
-      const rises = atZero < atStrike || slope > 0;
-      const above = even && price({ spot: v.spot, strike: even, years: v.days / 365, swing: v.swing, rate: v.rate, put: false })?.chance;
-      return {
-        most: slope > 0 ? Infinity : high, worst: slope < 0 ? -Infinity : low, even, rises,
-        chance: even ? (rises ? above : 1 - above) : atStrike > 0 ? 1 : 0,
-        // The money that leaves your account, or has to stay in it.
-        needed: (shares * v.spot + (side > 0 ? v.premium : put ? v.strike - v.premium : -v.premium)) * units(v) + v.fees,
-      };
+      const [high, low, noTop, noBottom, even, rises, chance, needed, fair, over] = finance.sums('positionOutcome', position(v), 10);
+      return { most: noTop ? Infinity : high, worst: noBottom ? -Infinity : low, even: even || null, rises: rises === 1, chance, needed, fair, over };
     },
   };
 }

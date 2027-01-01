@@ -1,3 +1,5 @@
+import { openSums } from './sums.js';
+
 /** What someone owns: reading it safely, including from the site's older tracker, and adding it up. */
 export const TYPES = { Stock: 'Shares', Fund: 'Funds', Bond: 'Bonds', P2P: 'Lending platforms', Lending: 'Direct loans', RealEstate: 'Property', Crypto: 'Crypto', CFD: 'CFDs', Alternative: 'Other' };
 export const CURRENCIES = ['EUR', 'USD', 'GBP', 'PLN', 'SEK', 'NOK', 'CHF', 'BTC', 'ETH'];
@@ -34,28 +36,27 @@ export function fromOld(data) {
   })).filter(Boolean);
 }
 
-const YEAR = 365.25 * 86400000;
-const years = (from, to) => (Date.parse(to) - Date.parse(from)) / YEAR;
+const dayNumber = date => Date.parse(date) / 86400000;
 
 /**
  * Adds up holdings in euros. `rates` holds the price of one unit of each other currency; holdings without one are left out.
  * Yearly returns need at least a year of history, because a few good weeks say little about a year.
  */
-export function addUp(list, rates, today, yearlyReturn) {
+export function addUp(list, rates, today, finance) {
   const rate = h => (h.currency === 'EUR' ? 1 : amount(rates[h.currency]));
-  const counted = list.filter(h => rate(h) > 0).map(h => {
-    const cost = (h.paid + h.fees) * rate(h), worth = (h.value + h.income) * rate(h), until = h.sold ? h.end : today;
-    const time = h.date && until ? years(h.date, until) : NaN;
-    return { ...h, cost, worth, gain: worth - cost, until, time, yearly: time >= 0.999 && cost > 0 ? yearlyReturn([[-cost, 0], [worth, time]]) : null };
-  });
-  const dated = counted.filter(h => h.time > 0), sum = (rows, pick) => rows.reduce((all, h) => all + pick(h), 0);
-  const first = dated.reduce((min, h) => (h.date < min ? h.date : min), today), last = dated.reduce((max, h) => (h.until > max ? h.until : max), first);
-  const flows = dated.flatMap(h => [[-h.cost, years(first, h.date)], [h.worth, years(first, h.until)]]);
-  const group = key => Object.entries(counted.filter(h => !h.sold).reduce((all, h) => ({ ...all, [h[key]]: (all[h[key]] ?? 0) + h.value * rate(h) }), {})).sort((a, b) => b[1] - a[1]);
+  const out = finance.sums('addHoldings', [...list.flatMap(h => {
+    const until = h.sold ? h.end : today, dated = Boolean(h.date && until);
+    return [h.paid, h.fees, h.value, h.income, rate(h), h.sold, dated, dated ? dayNumber(h.date) : 0, dated ? dayNumber(until) : 0];
+  }), dayNumber(today)], 9 + list.length * 6);
+  const [value, cost, worth, income, fees, gain, part, found, yearly] = out;
+  const rows = list.map((h, i) => {
+    const [paid, now, more, known, year, held] = out.slice(9 + i * 6);
+    return { ...h, cost: paid, worth: now, gain: more, yearly: known ? year : null, held };
+  }).filter(h => rate(h) > 0);
+  const { groups } = openSums(finance), by = key => groups(rows.filter(h => !h.sold).map(h => [h[key], h.held]));
   return {
-    rows: counted, missing: [...new Set(list.filter(h => !rate(h)).map(h => h.currency))],
-    value: sum(counted.filter(h => !h.sold), h => h.value * rate(h)), cost: sum(counted, h => h.cost), worth: sum(counted, h => h.worth), income: sum(counted, h => h.income * rate(h)), fees: sum(counted, h => h.fees * rate(h)),
-    yearly: flows.length && years(first, last) >= 0.999 ? yearlyReturn(flows) : null, byType: group('type'), byPlatform: group('platform'),
+    rows, missing: [...new Set(list.filter(h => !rate(h)).map(h => h.currency))],
+    value, cost, worth, income, fees, gain, part, yearly: found ? yearly : null, byType: by('type'), byPlatform: by('platform'),
   };
 }
 
@@ -64,10 +65,4 @@ export function toCsv(list) {
   const fields = ['name', 'type', 'platform', 'currency', 'date', 'paid', 'fees', 'income', 'value', 'sold', 'end', 'notes'];
   const cell = value => (typeof value === 'string' ? `"${(/^[=+\-@\t\r]/.test(value) ? `'${value}` : value).replaceAll('"', '""')}"` : String(value));
   return [fields.join(','), ...list.map(h => fields.map(name => cell(h[name])).join(','))].join('\r\n');
-}
-
-/** What was put in over `time` years: the first amount at once, the rest evenly month by month. */
-export function paymentsIn({ initial, added, time }) {
-  const months = Math.min(600, Math.max(1, Math.round(time * 12)));
-  return [[-initial, 0], ...(added > 0 ? Array.from({ length: months }, (_, i) => [-added / months, (i + 0.5) / months * time]) : [])];
 }

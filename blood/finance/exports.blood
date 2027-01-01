@@ -54,16 +54,6 @@ pub fn finance_loan(
     repay(l, rates, mut summary, mut balances, mut payments)
 }
 
-@export("finance_largest_loan")
-pub fn finance_largest_loan(payment: f64, yearly_rate: f64, months: u32) -> f64 {
-    largest_loan(payment, yearly_rate, months.to_u64())
-}
-
-@export("finance_banded")
-pub fn finance_banded(amount: f64, starts: [f64], rates: [f64]) -> f64 {
-    banded_tax(amount, starts, rates)
-}
-
 @export("finance_option")
 pub fn finance_option(spot: f64, strike: f64, years: f64, swing: f64, rate: f64, dividend: f64, put: u32, mut out: [f64]) -> i32 {
     option_price(Quote { spot, strike, years, swing, rate, dividend, put: put == 1 }, mut out)
@@ -74,12 +64,14 @@ pub fn finance_implied_swing(spot: f64, strike: f64, years: f64, rate: f64, divi
     implied_swing(Quote { spot, strike, years, swing: 1.0, rate, dividend, put: put == 1 }, price)
 }
 
-@export("finance_yearly_return")
-pub fn finance_yearly_return(amounts: [f64], years: [f64]) -> f64 { yearly_return(amounts, years) }
-
 @export("finance_lithuania")
 pub fn finance_lithuania(which: u32, amounts: [f64], entered: [f64], mut out: [f64]) -> i32 {
     if lithuania(which, amounts, entered, mut out) { 1 } else { -1 }
+}
+
+@export("finance_sums")
+pub fn finance_sums(which: u32, entered: [f64], mut out: [f64]) -> i32 {
+    if page_sums(which, entered, mut out) { 1 } else { -1 }
 }
 
 /// Keeps the exports in the module: a cdylib only includes what its entry function reaches.
@@ -92,16 +84,14 @@ pub fn root(run: u32) -> u32 {
         let rates: [f64; 1] = [1.0]
         let payments: [f64; 1] = [0.0]
         let _ = finance_loan(1.0, 1, 0, 0.0, 0.0, 0, 0, rates, mut summary, mut yearly, mut payments)
-        let _ = finance_largest_loan(1.0, 1.0, 1)
         let _ = finance_invest(1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1, mut summary, mut yearly)
         let cleared: [f64; 1] = [0.0]
         let _ = finance_debts(mut payments, rates, rates, 1.0, 0, mut summary, mut cleared, mut yearly)
         let _ = finance_home(1.0, 1.0, 1.0, 1.0, 1.0, 1, 1.0, 1.0, 1.0, 1.0, 1.0, 1, mut yearly)
-        let _ = finance_banded(1.0, rates, rates)
         let _ = finance_option(1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0, mut summary)
         let _ = finance_implied_swing(1.0, 1.0, 1.0, 1.0, 1.0, 0, 1.0)
-        let _ = finance_yearly_return(rates, rates)
         let _ = finance_lithuania(99, rates, rates, mut summary)
+        let _ = finance_sums(99, rates, mut summary)
     }
     1
 }
