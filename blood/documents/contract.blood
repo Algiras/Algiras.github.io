@@ -1,0 +1,663 @@
+/// Lays out a contract written in Markdown on A4 pages. The preview and the PDF both come from this layout.
+namespace documents
+
+const PAGE_WIDE: f64 = 595.0
+const PAGE_HIGH: f64 = 842.0
+const SIDE: f64 = 71.0
+const TOP: f64 = 771.0
+const BOTTOM: f64 = 74.0
+const REGULAR: u64 = 0
+const BOLD: u64 = 1
+const ITALIC: u64 = 2
+const MOST_LETTERS: u64 = 400000
+const BREAK: u32 = 10
+
+@derive(Copy)
+struct Letter { c: u32, face: u64 }
+@derive(Copy)
+struct Span { from: u64, to: u64 }
+
+/// A run of text, or a line `wide` across when it holds no text.
+@derive(Copy)
+struct Mark { page: u64, x: f64, y: f64, size: f64, face: u64, wide: f64, from: u64, to: u64 }
+
+pub struct Sheet {
+    marks: Vec<Mark>
+    text: Vec<u32>
+    /// Characters the fonts do not have.
+    missing: Vec<u32>
+    title: Vec<u32>
+    page: u64
+    y: f64
+    size: f64
+}
+
+fn read_letters(data: [u8]) -> Vec<u32> {
+    let to: Vec<u32> = Vec.new()
+    let i: u64 = 0
+    while i < data.len() {
+        let c = data[i].to_u32()
+        let more: u64 = if c < 128 { 0 } else if c < 224 { 1 } else if c < 240 { 2 } else { 3 }
+        let code = if more == 0 { c } else if more == 1 { c % 32 } else if more == 2 { c % 16 } else { c % 8 }
+        for k in 1..=more { if i + k < data.len() { code = code * 64 + data[i + k].to_u32() % 64 } }
+        if code == 9 { code = 32 }
+        if code != 13 { to.push(code) }
+        i += more + 1
+    }
+    to
+}
+
+fn is_digit(c: u32) -> bool { c >= 48 && c <= 57 }
+fn is_word(c: u32) -> bool { is_digit(c) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c >= 192 }
+fn is_mark(c: u32) -> bool { c >= 33 && c < 127 && !is_word(c) }
+
+fn starts(line: [u32], text: str) -> bool {
+    let want = std.bytes.of_str(text)
+    if line.len() < want.len() { return false }
+    for i in 0..want.len() { if line[i] != want[i].to_u32() { return false } }
+    true
+}
+
+fn trimmed(all: [u32], s: Span) -> Span {
+    let from = s.from
+    let to = s.to
+    while from < to && all[from] == 32 { from += 1 }
+    while to > from && all[to - 1] == 32 { to = to - 1 }
+    Span { from: from, to: to }
+}
+
+/// Where a marker such as `**` closes, or 0 when it never does.
+fn closing(t: [u32], from: u64, mark: u32, size: u64) -> u64 {
+    let i = from
+    while i + size <= t.len() {
+        if t[i] == 92 {
+            i += 2
+            continue
+        }
+        let fits = t[i] == mark && (size == 1 || t[i + 1] == mark)
+        let single = size == 2 || !(i + 1 < t.len() && t[i + 1] == mark)
+        let ends = mark != 95 || i + size >= t.len() || !is_word(t[i + size])
+        if fits && !single {
+            i += 2
+            continue
+        }
+        if fits && ends && i > from && t[i - 1] != 32 { return i }
+        i += 1
+    }
+    0
+}
+
+fn find(t: [u32], from: u64, c: u32) -> u64 {
+    for i in from..t.len() { if t[i] == c { return i } }
+    0
+}
+
+/// Turns bold, italic, links and escapes into letters with a face.
+fn read_words(t: [u32], face: u64, mut to: Vec<Letter>, depth: u64) {
+    let i: u64 = 0
+    while i < t.len() {
+        let c = t[i]
+        let next = if i + 1 < t.len() { t[i + 1] } else { 32 }
+        if c == 92 && (is_mark(next) || next == BREAK) {
+            to.push(Letter { c: next, face: face })
+            i += 2
+            continue
+        }
+        if depth < 4 && starts(t[i..t.len()], "***") {
+            let end = closing(t, i + 3, 42, 2)
+            if end > 0 && end + 2 < t.len() && t[end + 2] == 42 {
+                read_words(t[i + 3..end], BOLD, mut to, depth + 1)
+                i = end + 3
+                continue
+            }
+        }
+        if (c == 42 || c == 95) && depth < 4 {
+            let size: u64 = if next == c { 2 } else { 1 }
+            let begins = i + size < t.len() && t[i + size] != 32 && (c == 42 || t[i + size] != c) && (c == 42 || i == 0 || !is_word(t[i - 1]))
+            let end = if begins { closing(t, i + size, c, size) } else { 0 }
+            if end > 0 {
+                let inner = if size == 2 || face == BOLD { BOLD } else { ITALIC }
+                read_words(t[i + size..end], inner, mut to, depth + 1)
+                i = end + size
+                continue
+            }
+            for _ in 0..size { to.push(Letter { c: c, face: face }) }
+            i += size
+            continue
+        }
+        if c == 91 {
+            let end = find(t, i, 93)
+            let last = if end > 0 && end + 1 < t.len() && t[end + 1] == 40 { find(t, end, 41) } else { 0 }
+            if last > 0 && depth < 4 {
+                read_words(t[i + 1..end], face, mut to, depth + 1)
+                to.push(Letter { c: 32, face: face })
+                for at in end + 1..=last { to.push(Letter { c: t[at], face: face }) }
+                i = last + 1
+                continue
+            }
+        }
+        if c == 96 {
+            i += 1
+            continue
+        }
+        if c == 60 && starts(t[i..t.len()], "<br>") {
+            to.push(Letter { c: BREAK, face: face })
+            i += 4
+            continue
+        }
+        to.push(Letter { c: c, face: face })
+        i += 1
+    }
+}
+
+fn words(t: [u32], face: u64) -> Vec<Letter> {
+    let to: Vec<Letter> = Vec.new()
+    read_words(t, face, mut to, 0)
+    to
+}
+
+fn measure(text: [Letter], fonts: [Font], size: f64) -> f64 {
+    let sum: f64 = 0.0
+    for l in text { sum = sum + letter_width(fonts[l.face], l.c, size) }
+    sum
+}
+
+/// Splits text into lines of at most `wide`. A word longer than a line is cut.
+fn wrap(text: [Letter], fonts: [Font], size: f64, wide: f64) -> Vec<Span> {
+    let lines: Vec<Span> = Vec.new()
+    let from: u64 = 0
+    let space: u64 = 0
+    let has_space = false
+    let used: f64 = 0.0
+    let i: u64 = 0
+    while i < text.len() {
+        let l = text[i]
+        if l.c == BREAK {
+            lines.push(Span { from: from, to: i })
+            i += 1
+            from = i
+            used = 0.0
+            has_space = false
+            continue
+        }
+        if l.c == 32 {
+            if i == from {
+                i += 1
+                from = i
+                continue
+            }
+            space = i
+            has_space = true
+        }
+        used = used + letter_width(fonts[l.face], l.c, size)
+        if used > wide && l.c != 32 && i > from {
+            let end = if has_space { space } else { i }
+            lines.push(Span { from: from, to: end })
+            from = if has_space { space + 1 } else { i }
+            i = from
+            used = 0.0
+            has_space = false
+            continue
+        }
+        i += 1
+    }
+    if from < text.len() { lines.push(Span { from: from, to: text.len() }) }
+    lines
+}
+
+fn turn(mut s: Sheet) {
+    s.page += 1
+    s.y = TOP
+}
+
+/// Starts a new page when less than `high` is left on this one.
+fn need(mut s: Sheet, high: f64) { if s.y - high < BOTTOM && s.y < TOP { turn(mut s) } }
+
+/// Puts one line of text at a place, a run for each face.
+fn place(mut s: Sheet, fonts: [Font], text: [Letter], x: f64, y: f64, size: f64) {
+    let at = x
+    let i: u64 = 0
+    while i < text.len() {
+        let face = text[i].face
+        let from = s.text.len()
+        let start = at
+        while i < text.len() && text[i].face == face {
+            let c = text[i].c
+            if c > 32 && glyph_of(fonts[face], c) == 0 {
+                let known = false
+                for m in s.missing.view_of() { if m == c { known = true } }
+                if !known { s.missing.push(c) }
+            }
+            s.text.push(c)
+            at = at + letter_width(fonts[face], c, size)
+            i += 1
+        }
+        s.marks.push(Mark { page: s.page, x: start, y: y, size: size, face: face, wide: 0.0, from: from, to: s.text.len() })
+    }
+}
+
+fn draw_line(mut s: Sheet, x: f64, y: f64, wide: f64) {
+    s.marks.push(Mark { page: s.page, x: x, y: y, size: 0.0, face: 0, wide: wide, from: 0, to: 0 })
+}
+
+/// Sets text in lines and moves down. `side` is 0 for left, 1 for the middle.
+fn paragraph(mut s: Sheet, fonts: [Font], text: [Letter], x: f64, wide: f64, size: f64, side: u32) {
+    let lines = wrap(text, fonts, size, wide)
+    let high = size * 1.42
+    // A paragraph does not leave its first or last line alone on a page.
+    for i in 0..lines.len() {
+        let rest = lines.len() - i
+        need(mut s, if (i == 0 && rest > 1) || rest == 2 { high * 2.0 } else { high })
+        let line = text[lines[i].from..lines[i].to]
+        let start = if side == 1 { x + (wide - measure(line, fonts, size)) / 2.0 } else { x }
+        s.y = s.y - high
+        let y = s.y + size * 0.36
+        place(mut s, fonts, line, start, y, size)
+    }
+}
+
+/// The length of a list marker such as `-`, `1.`, `2.1.`, `2.1` or `a)`, or 0. `fresh` is true after an empty line
+/// or another item, where a number without a closing dot still counts.
+fn marker(line: [u32], fresh: bool) -> u64 {
+    if line.len() < 3 { return 0 }
+    let c = line[0]
+    if (c == 45 || c == 42 || c == 43 || c == 8226) && line[1] == 32 { return 1 }
+    if is_word(c) && !is_digit(c) && line[1] == 41 && line[2] == 32 { return 2 }
+    let i: u64 = 0
+    let dots: u32 = 0
+    while i < line.len() && i < 12 && (is_digit(line[i]) || line[i] == 46 || line[i] == 41) {
+        if line[i] != 46 && line[i] != 41 {
+            i += 1
+            continue
+        }
+        if i == 0 || !is_digit(line[i - 1]) { return 0 }
+        dots += 1
+        i += 1
+    }
+    if i == 0 || dots == 0 || i >= line.len() || line[i] != 32 { return 0 }
+    if is_digit(line[i - 1]) && !fresh { 0 } else { i }
+}
+
+fn is_rule(line: [u32]) -> bool {
+    if line.len() < 3 { return false }
+    let c = line[0]
+    if c != 45 && c != 42 && c != 95 { return false }
+    for x in line { if x != c { return false } }
+    true
+}
+
+fn heading(line: [u32]) -> u64 {
+    let n: u64 = 0
+    while n < line.len() && n < 6 && line[n] == 35 { n += 1 }
+    if n > 0 && n < line.len() && line[n] == 32 { n } else { 0 }
+}
+
+/// Whether a line begins something other than more of the same paragraph.
+fn begins_block(line: [u32]) -> bool {
+    line.len() == 0 || heading(line) > 0 || is_rule(line) || line[0] == 124 || line[0] == 62 || marker(line, false) > 0 || starts(line, "[center:") || starts(line, "[signatures:") || starts(line, "[new page]")
+}
+
+/// Splits at every `|` that is not escaped.
+fn cells_of(line: [u32]) -> Vec<Span> {
+    let to: Vec<Span> = Vec.new()
+    let from: u64 = 0
+    let i: u64 = 0
+    while i < line.len() {
+        if line[i] == 92 {
+            i += 2
+            continue
+        }
+        if line[i] == 124 {
+            to.push(trimmed(line, Span { from: from, to: i }))
+            from = i + 1
+        }
+        i += 1
+    }
+    to.push(trimmed(line, Span { from: from, to: line.len() }))
+    to
+}
+
+fn is_divider(line: [u32]) -> bool {
+    let dashes: u32 = 0
+    for c in line {
+        if c == 45 { dashes += 1 } else if c != 124 && c != 58 && c != 32 { return false }
+    }
+    dashes >= 3
+}
+
+fn table(mut s: Sheet, fonts: [Font], all: [u32], rows: Vec<Span>) {
+    let headed = rows.len() > 1 && is_divider(all[rows[1].from..rows[1].to])
+    let count: u64 = 1
+    for r in rows.view_of() {
+        // Each row starts with a bar, and may end with one.
+        let cells = cells_of(all[r.from + 1..r.to])
+        let last = cells[cells.len() - 1]
+        count = std.num.max(count, if last.from == last.to && cells.len() > 1 { cells.len() - 1 } else { cells.len() })
+    }
+    let size = s.size * 0.94
+    let wide = PAGE_WIDE - SIDE * 2.0
+    let widths: Vec<f64> = Vec.filled(count, 30.0)
+    for r in rows.view_of() {
+        let line = all[r.from + 1..r.to]
+        if is_divider(line) { continue }
+        let cells = cells_of(line)
+        for i in 0..std.num.min(count, cells.len()) {
+            let text = words(line[cells[i].from..cells[i].to], BOLD)
+            widths[i] = std.f64.max(widths[i], std.f64.min(measure(text.view_of(), fonts, size) + 12.0, wide * 0.6))
+        }
+    }
+    let sum: f64 = 0.0
+    for w in widths.view_of() { sum = sum + w }
+    s.y = s.y - 4.0
+    for at in 0..rows.len() {
+        let line = all[rows[at].from + 1..rows[at].to]
+        if headed && at == 1 { continue }
+        let face = if headed && at == 0 { BOLD } else { REGULAR }
+        let cells = cells_of(line)
+        let most: u64 = 1
+        for i in 0..std.num.min(count, cells.len()) {
+            let text = words(line[cells[i].from..cells[i].to], face)
+            most = std.num.max(most, wrap(text.view_of(), fonts, size, widths[i] * wide / sum - 10.0).len())
+        }
+        let high = size * 1.35
+        need(mut s, high * most.to_f64() + 8.0)
+        // A row taller than a page carries on, on the next one.
+        let fit = ((TOP - BOTTOM - 8.0) / high).to_u64()
+        let page = s.page
+        if at == 0 || s.y == TOP {
+            let y = s.y
+            draw_line(mut s, SIDE, y, wide)
+        }
+        let x: f64 = SIDE
+        for i in 0..std.num.min(count, cells.len()) {
+            let room = widths[i] * wide / sum
+            let text = words(line[cells[i].from..cells[i].to], face)
+            let lines = wrap(text.view_of(), fonts, size, room - 10.0)
+            for k in 0..lines.len() {
+                s.page = page + k / fit
+                let y = (if k < fit { s.y } else { TOP }) - 4.0 - high * (k % fit + 1).to_f64() + size * 0.36
+                place(mut s, fonts, text.view_of()[lines[k].from..lines[k].to], x + 4.0, y, size)
+            }
+            x = x + room
+        }
+        s.page = page + (most - 1) / fit
+        s.y = (if most <= fit { s.y } else { TOP }) - high * ((most - 1) % fit + 1).to_f64() - 8.0
+        let y = s.y
+        draw_line(mut s, SIDE, y, wide)
+    }
+    s.y = s.y - s.size * 0.7
+}
+
+/// Up to three people sign next to each other, over a line with `caption` under it.
+fn signatures(mut s: Sheet, fonts: [Font], line: [u32], caption: [Letter]) {
+    let cells = cells_of(line)
+    let at: u64 = 0
+    while at < cells.len() {
+        let count = std.num.min(cells.len() - at, if cells.len() == 4 { 2 } else { 3 })
+        let room = (PAGE_WIDE - SIDE * 2.0 + 24.0) / std.num.max(count, 2).to_f64()
+        let most: u64 = 1
+        for i in 0..count {
+            let name = words(line[cells[at + i].from..cells[at + i].to], BOLD)
+            most = std.num.max(most, wrap(name.view_of(), fonts, s.size, room - 24.0).len())
+        }
+        let high = 91.0 + s.size * 1.3 * (most - 1).to_f64()
+        need(mut s, high)
+        for i in 0..count {
+            let x = SIDE + room * i.to_f64()
+            let name = words(line[cells[at + i].from..cells[at + i].to], BOLD)
+            let lines = wrap(name.view_of(), fonts, s.size, room - 24.0)
+            let y = s.y - 24.0
+            for k in 0..lines.len() {
+                let size = s.size
+                place(mut s, fonts, name.view_of()[lines[k].from..lines[k].to], x, y - size * 1.3 * k.to_f64(), size)
+            }
+            draw_line(mut s, x, s.y - high + 15.0, room - 24.0)
+            place(mut s, fonts, caption, x, s.y - high + 4.0, 8.0)
+        }
+        s.y = s.y - high - 10.0
+        at += count
+    }
+}
+
+/// `caption` goes under each line to sign on. `size` is the text size in points.
+fn lay_out(data: [u8], caption: [u8], size: f64, numbered: bool, fonts: [Font]) -> Sheet {
+    let letters = read_letters(data)
+    let all = letters.view_of()
+    let s = Sheet { marks: Vec.new(), text: Vec.new(), missing: Vec.new(), title: Vec.new(), page: 0, y: TOP, size: size }
+    let lines: Vec<Span> = Vec.new()
+    let indents: Vec<u64> = Vec.new()
+    let hard: Vec<bool> = Vec.new()
+    let from: u64 = 0
+    for i in 0..=all.len() {
+        if i < all.len() && all[i] != BREAK { continue }
+        let line = trimmed(all, Span { from: from, to: i })
+        lines.push(line)
+        indents.push(line.from - from)
+        hard.push(i >= line.to + 2)
+        from = i + 1
+    }
+    let wide = PAGE_WIDE - SIDE * 2.0
+    let small = words(read_letters(caption).view_of(), REGULAR)
+    let fresh = true
+    let i: u64 = 0
+    while i < lines.len() {
+        let line = all[lines[i].from..lines[i].to]
+        if line.len() == 0 {
+            fresh = true
+            i += 1
+            continue
+        }
+        let level = heading(line)
+        if level > 0 {
+            let big = if level == 1 { size * 1.45 } else if level == 2 { size * 1.14 } else { size }
+            let text = words(line[level + 1..line.len()], BOLD)
+            if s.title.len() == 0 { for l in text.view_of() { s.title.push(l.c) } }
+            if s.y < TOP { s.y = s.y - size * (if level == 1 { 0.6 } else { 0.9 }) }
+            need(mut s, big * 1.42 + size * 3.6)
+            paragraph(mut s, fonts, text.view_of(), SIDE, wide, big, if level == 1 { 1 } else { 0 })
+            s.y = s.y - size * (if level == 1 { 0.7 } else { 0.3 })
+            i += 1
+            continue
+        }
+        if is_rule(line) {
+            need(mut s, size * 1.6)
+            let y = s.y - size * 0.6
+            draw_line(mut s, SIDE, y, wide)
+            s.y = s.y - size * 1.6
+            i += 1
+            continue
+        }
+        if starts(line, "[new page]") {
+            if s.y < TOP { turn(mut s) }
+            i += 1
+            continue
+        }
+        if line[line.len() - 1] == 93 && starts(line, "[center:") {
+            paragraph(mut s, fonts, words(line[8..line.len() - 1], REGULAR).view_of(), SIDE, wide, size, 1)
+            s.y = s.y - size * 0.4
+            i += 1
+            continue
+        }
+        if line[line.len() - 1] == 93 && starts(line, "[signatures:") {
+            signatures(mut s, fonts, line[12..line.len() - 1], small.view_of())
+            i += 1
+            continue
+        }
+        if line[0] == 124 {
+            let rows: Vec<Span> = Vec.new()
+            while i < lines.len() && lines[i].to > lines[i].from && all[lines[i].from] == 124 {
+                rows.push(lines[i])
+                i += 1
+            }
+            table(mut s, fonts, all, rows)
+            continue
+        }
+
+        // A paragraph, a list item or a quote, with the lines that carry on from it.
+        let mark = marker(line, fresh)
+        let quote = line[0] == 62
+        let text: Vec<u32> = Vec.new()
+        let skip: u64 = if quote { 1 } else if mark > 0 { mark + 1 } else { 0 }
+        for c in line[skip..line.len()] { text.push(c) }
+        let depth = std.num.min(indents[i] / 2, 4)
+        i += 1
+        while i < lines.len() {
+            let more = all[lines[i].from..lines[i].to]
+            let same = quote && more.len() > 0 && more[0] == 62
+            if !same && begins_block(more) { break }
+            if mark > 0 && marker(more, true) > 0 { break }
+            text.push(if hard[i - 1] { BREAK } else { 32 })
+            for c in more[(if !same { 0 } else if more.len() > 1 && more[1] == 32 { 2 } else { 1 })..more.len()] { text.push(c) }
+            i += 1
+        }
+        let set = words(text.view_of(), if quote { ITALIC } else { REGULAR })
+        if mark > 0 {
+            let x = SIDE + (if indents[i - 1] > 0 || depth > 0 { depth.to_f64() * 16.0 } else { 0.0 })
+            let sign: Vec<Letter> = Vec.new()
+            if mark == 1 { sign.push(Letter { c: 8226, face: REGULAR }) } else { for c in line[0..mark] { sign.push(Letter { c: c, face: REGULAR }) } }
+            let hang = std.f64.max(if mark == 1 { 14.0 } else { 20.0 }, measure(sign.view_of(), fonts, size) + 7.0)
+            let count = wrap(set.view_of(), fonts, size, wide - (x - SIDE) - hang).len()
+            need(mut s, size * 1.42 * (if count > 1 { 2.0 } else { 1.0 }))
+            let y = s.y - size * 1.42 + size * 0.36
+            place(mut s, fonts, sign.view_of(), x, y, size)
+            paragraph(mut s, fonts, set.view_of(), x + hang, wide - (x - SIDE) - hang, size, 0)
+            s.y = s.y - size * 0.28
+            fresh = true
+        } else {
+            let x = if quote { SIDE + 18.0 } else { SIDE }
+            paragraph(mut s, fonts, set.view_of(), x, wide - (x - SIDE) * 2.0, size, 0)
+            s.y = s.y - size * 0.55
+            fresh = false
+        }
+    }
+    if numbered {
+        let pages = s.page + 1
+        for page in 0..pages {
+            let words_here: Vec<u8> = Vec.new()
+            words_here.push_u64(page + 1)
+            words_here.push_str(" / ")
+            words_here.push_u64(pages)
+            let text: Vec<Letter> = Vec.new()
+            for c in words_here.view_of() { text.push(Letter { c: c.to_u32(), face: REGULAR }) }
+            s.page = page
+            let x = (PAGE_WIDE - measure(text.view_of(), fonts, 9.0)) / 2.0
+            place(mut s, fonts, text.view_of(), x, 42.0, 9.0)
+        }
+    }
+    s
+}
+
+/// The first line is the number of pages and the characters the fonts lack. Then a line for each piece:
+/// page, x, y, size, face, width and text, with tabs between.
+fn write_preview(s: Sheet) -> Vec<u8> {
+    let to: Vec<u8> = Vec.new()
+    to.push_u64(s.page + 1)
+    to.push_byte(9)
+    for c in s.missing.view_of() { let _ = to.push_scalar(c) }
+    for m in s.marks.view_of() {
+        to.push_byte(10)
+        to.push_u64(m.page)
+        to.push_byte(9)
+        for x in [m.x, m.y, m.size] {
+            push_place(mut to, x)
+            to.push_byte(9)
+        }
+        to.push_u64(m.face)
+        to.push_byte(9)
+        push_place(mut to, m.wide)
+        to.push_byte(9)
+        for i in m.from..m.to { let _ = to.push_scalar(s.text[i]) }
+    }
+    to
+}
+
+fn write_contract(s: Sheet, fonts: [Font], files: [u8], lengths: [u32]) -> Vec<u8> {
+    let to: Vec<u8> = Vec.new()
+    let starts: Vec<u64> = Vec.new()
+    let names: [str; 3] = ["AAAAAA+ContractSerif-Regular", "AAAAAA+ContractSerif-Bold", "AAAAAA+ContractSerif-Italic"]
+    let pages = s.page + 1
+    let first: u64 = 4 + fonts.len() * 5
+    to.push_str("%PDF-1.5\n")
+    begin(mut to, mut starts)
+    to.push_str("<< /Type /Catalog /Pages 2 0 R /ViewerPreferences << /DisplayDocTitle true >> >>\nendobj\n")
+    begin(mut to, mut starts)
+    to.push_str("<< /Type /Pages /Count ")
+    to.push_u64(pages)
+    to.push_str(" /Kids [")
+    for i in 0..pages {
+        to.push_u64(first + i * 2)
+        to.push_str(" 0 R ")
+    }
+    to.push_str("] >>\nendobj\n")
+    begin(mut to, mut starts)
+    to.push_str("<< /Title <FEFF")
+    for c in s.title.view_of() { if c < 65536 { push_hex4(mut to, c.to_u64()) } }
+    to.push_str("> >>\nendobj\n")
+    let from: u64 = 0
+    for i in 0..fonts.len() {
+        let end = from + lengths[i].to_u64()
+        push_font(mut to, mut starts, fonts[i], files[from..end], names[i])
+        from = end
+    }
+    for page in 0..pages {
+        let content: Vec<u8> = Vec.new()
+        content.push_str("0.5 w\n")
+        for m in s.marks.view_of() {
+            if m.page != page { continue }
+            if m.from == m.to {
+                push_place(mut content, m.x)
+                push_place(mut content, m.y)
+                content.push_str("m ")
+                push_place(mut content, m.x + m.wide)
+                push_place(mut content, m.y)
+                content.push_str("l S\n")
+                continue
+            }
+            content.push_str("BT /F")
+            content.push_u64(m.face)
+            content.push_byte(32)
+            push_place(mut content, m.size)
+            content.push_str("Tf ")
+            push_place(mut content, m.x)
+            push_place(mut content, m.y)
+            content.push_str("Td <")
+            for i in m.from..m.to { push_hex4(mut content, glyph_of(fonts[m.face], s.text[i])) }
+            content.push_str("> Tj ET\n")
+        }
+        begin(mut to, mut starts)
+        to.push_str("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << ")
+        for i in 0..fonts.len() {
+            to.push_str("/F")
+            to.push_u64(i)
+            to.push_byte(32)
+            to.push_u64(4 + i * 5)
+            to.push_str(" 0 R ")
+        }
+        to.push_str(">> >> /Contents ")
+        to.push_u64(first + page * 2 + 1)
+        to.push_str(" 0 R >>\nendobj\n")
+        begin(mut to, mut starts)
+        push_stream(mut to, content.view_of(), "")
+    }
+    close_file(mut to, starts, 3)
+    to
+}
+
+/// `files` holds the regular, bold and italic fonts one after another and `lengths` their sizes. Empty when
+/// the input does not work.
+pub fn make_contract(data: [u8], caption: [u8], size: f64, numbered: bool, files: [u8], lengths: [u32], preview: bool) -> Vec<u8> {
+    let none: Vec<u8> = Vec.new()
+    if lengths.len() != 3 || data.len() > MOST_LETTERS || !(size >= 8.0 && size <= 16.0) { return none }
+    let fonts: Vec<Font> = Vec.new()
+    let from: u64 = 0
+    for length in lengths {
+        let end = from + length.to_u64()
+        if end > files.len() { return none }
+        let font = read_font(files[from..end])
+        if glyph_of(font, 65) == 0 { return none }
+        fonts.push(move font)
+        from = end
+    }
+    let s = lay_out(data, caption, size, numbered, fonts.view_of())
+    if preview { write_preview(s) } else { write_contract(s, fonts.view_of(), files, lengths) }
+}

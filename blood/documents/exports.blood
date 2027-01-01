@@ -42,6 +42,15 @@ pub fn documents_schedule(rows: [f64], words: [u8], mut out: [u8]) -> i32 {
     }
 }
 
+/// Writes a contract as a PDF, or when `preview` is 1 what is on each page. Returns its size, or -1.
+@export("documents_contract")
+pub fn documents_contract(text: [u8], caption: [u8], fonts: [u8], lengths: [u32], size: f64, numbered: i32, preview: i32, mut out: [u8]) -> i32 {
+    let made = make_contract(text, caption, size, numbered == 1, fonts, lengths, preview == 1)
+    if made.len() == 0 { return FAILED }
+    if made.len() <= out.len() { for i in 0..made.len() { out[i] = made[i] } }
+    made.len().to_i32()
+}
+
 /// Keeps the exports in the module: a cdylib only includes what its entry function reaches.
 @export("documents_root")
 pub fn root(run: u32) -> u32 {
@@ -53,6 +62,7 @@ pub fn root(run: u32) -> u32 {
         let _ = documents_join(data, lengths, data, mut out)
         let rows: [f64; 1] = [0.0]
         let _ = documents_schedule(rows, data, mut out)
+        let _ = documents_contract(data, data, data, lengths, 11.0, 1, 1, mut out)
     }
     1
 }

@@ -59,7 +59,7 @@ export function build() {
   ];
   const lithuania = topics(read('lithuania.html'));
   const llms = [...intro, ...how, '## Calculators', '', ...CALCULATORS.map(entry), '', '## Calculators for Lithuania', '', ...lithuania.map(t => `- [${t.title}](${SITE}/lithuania.html#${t.id}): ${t.intro}`), '',
-    '## Documents', '', entry('documents'), '', '## Data', '',
+    '## Documents', '', entry('contract'), entry('documents'), '', '## Data', '',
     `- [Lithuanian rates and limits](${SITE}/site/data/lithuania.json): JSON, with the year and the day it was checked`,
     `- [Euribor and home loan rates](${SITE}/site/data/rates.json): JSON, from the European Central Bank`,
     `- [Prices, pensions and life expectancy by country](${SITE}/site/data/countries.json): JSON, from Eurostat`, '',

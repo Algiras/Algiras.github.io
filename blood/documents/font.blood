@@ -1,0 +1,152 @@
+/// Reads the letters and widths of a TrueType font, and writes the font into a PDF.
+namespace documents
+
+pub struct Font {
+    /// The glyph of each character below `CHARS`, or 0 when the font lacks it.
+    glyphs: Vec<u32>
+    /// The width of each glyph, in thousandths of the text size.
+    widths: Vec<f64>
+}
+
+/// Covers Latin letters, punctuation and the signs of currencies.
+const CHARS: u64 = 8960
+
+fn table_at(data: [u8], name: str) -> u64 {
+    if data.len() < 12 { return 0 }
+    let want = std.bytes.of_str(name)
+    for i in 0..std.bytes.load_u16_be(data, 4).to_u64() {
+        let at = 12 + i * 16
+        if at + 16 > data.len() { return 0 }
+        if data[at] == want[0] && data[at + 1] == want[1] && data[at + 2] == want[2] && data[at + 3] == want[3] {
+            return std.bytes.load_u32_be(data, at + 8).to_u64()
+        }
+    }
+    0
+}
+
+fn short_at(data: [u8], at: u64) -> u64 { if at + 2 <= data.len() { std.bytes.load_u16_be(data, at).to_u64() } else { 0 } }
+
+/// Returns a font without letters when `data` is not a TrueType font with a format 4 character table.
+fn read_font(data: [u8]) -> Font {
+    let font = Font { glyphs: Vec.filled(CHARS, 0), widths: Vec.new() }
+    let head = table_at(data, "head")
+    let hhea = table_at(data, "hhea")
+    let hmtx = table_at(data, "hmtx")
+    let maxp = table_at(data, "maxp")
+    let cmap = table_at(data, "cmap")
+    if head == 0 || hhea == 0 || hmtx == 0 || maxp == 0 || cmap == 0 { return font }
+    let units = short_at(data, head + 18)
+    let measured = short_at(data, hhea + 34)
+    if units == 0 || measured == 0 { return font }
+    for glyph in 0..short_at(data, maxp + 4) {
+        let width = short_at(data, hmtx + std.num.min(glyph, measured - 1) * 4)
+        font.widths.push(width.to_f64() * 1000.0 / units.to_f64())
+    }
+    for i in 0..short_at(data, cmap + 2) {
+        if cmap + 12 + i * 8 > data.len() { break }
+        let at = cmap + std.bytes.load_u32_be(data, cmap + 8 + i * 8).to_u64()
+        if short_at(data, at) != 4 { continue }
+        let twice = short_at(data, at + 6)
+        for part in 0..twice / 2 {
+            let last = short_at(data, at + 14 + part * 2)
+            let first = short_at(data, at + 16 + twice + part * 2)
+            let shift = short_at(data, at + 16 + twice * 2 + part * 2)
+            let place = at + 16 + twice * 3 + part * 2
+            let offset = short_at(data, place)
+            let code = first
+            while code <= last && code < CHARS {
+                let glyph = if offset == 0 { (code + shift) % 65536 } else {
+                    let found = short_at(data, place + offset + (code - first) * 2)
+                    if found == 0 { 0 } else { (found + shift) % 65536 }
+                }
+                if glyph < font.widths.len() { font.glyphs[code] = glyph.to_u32() }
+                code += 1
+            }
+        }
+        break
+    }
+    font
+}
+
+fn glyph_of(font: Font, c: u32) -> u64 { if c.to_u64() < CHARS { font.glyphs[c.to_u64()].to_u64() } else { 0 } }
+fn letter_width(font: Font, c: u32, size: f64) -> f64 {
+    let glyph = glyph_of(font, c)
+    if glyph < font.widths.len() { font.widths[glyph] * size / 1000.0 } else { 0.0 }
+}
+
+fn push_hex4(mut to: Vec<u8>, x: u64) { to.push_hex(x, 4, std.enc.Case.Upper) }
+
+/// Writes `data` as a compressed stream. `extra` goes in its dictionary.
+fn push_stream(mut to: Vec<u8>, data: [u8], extra: str) {
+    let small = std.compress.deflate.deflate(data)
+    to.push_str("<< /Filter /FlateDecode /Length ")
+    to.push_u64(small.len() + 6)
+    to.push_str(extra)
+    to.push_str(" >>\nstream\n")
+    to.push_byte(120)
+    to.push_byte(156)
+    for c in small.view_of() { to.push_byte(c) }
+    to.push_u32_be(std.compress.deflate.adler32(data))
+    to.push_str("\nendstream\nendobj\n")
+}
+
+/// Writes the five objects of a font: the font, its glyphs' widths, its description, its file, and the
+/// table that turns glyphs back into letters so the text can be searched and copied.
+fn push_font(mut to: Vec<u8>, mut starts: Vec<u64>, font: Font, data: [u8], name: str) {
+    let first = starts.len() + 1
+    begin(mut to, mut starts)
+    to.push_str("<< /Type /Font /Subtype /Type0 /Encoding /Identity-H /BaseFont /")
+    to.push_str(name)
+    to.push_str(" /DescendantFonts [")
+    to.push_u64(first + 1)
+    to.push_str(" 0 R] /ToUnicode ")
+    to.push_u64(first + 4)
+    to.push_str(" 0 R >>\nendobj\n")
+    begin(mut to, mut starts)
+    to.push_str("<< /Type /Font /Subtype /CIDFontType2 /CIDToGIDMap /Identity /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /BaseFont /")
+    to.push_str(name)
+    to.push_str(" /FontDescriptor ")
+    to.push_u64(first + 2)
+    to.push_str(" 0 R /W [0 [")
+    for width in font.widths.view_of() { push_place(mut to, width) }
+    to.push_str("]] >>\nendobj\n")
+    begin(mut to, mut starts)
+    to.push_str("<< /Type /FontDescriptor /Flags 6 /FontBBox [-200 -280 1200 1020] /ItalicAngle 0 /Ascent 1018 /Descent -276 /CapHeight 700 /StemV 80 /FontName /")
+    to.push_str(name)
+    to.push_str(" /FontFile2 ")
+    to.push_u64(first + 3)
+    to.push_str(" 0 R >>\nendobj\n")
+    begin(mut to, mut starts)
+    let size: Vec<u8> = Vec.new()
+    size.push_str(" /Length1 ")
+    size.push_u64(data.len())
+    push_stream(mut to, data, size.into_str_lossy())
+    begin(mut to, mut starts)
+    let map: Vec<u8> = Vec.new()
+    map.push_str("/CIDInit /ProcSet findresource begin 12 dict begin begincmap /CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def /CMapName /Adobe-Identity-UCS def /CMapType 2 def 1 begincodespacerange <0000> <FFFF> endcodespacerange\n")
+    let seen: Vec<bool> = Vec.filled(font.widths.len(), false)
+    let pairs: Vec<u64> = Vec.new()
+    for code in 32..CHARS {
+        let glyph = font.glyphs[code].to_u64()
+        if glyph == 0 || seen[glyph] { continue }
+        seen[glyph] = true
+        pairs.push(glyph * 65536 + code)
+    }
+    let at: u64 = 0
+    while at < pairs.len() {
+        let end = std.num.min(at + 100, pairs.len())
+        map.push_u64(end - at)
+        map.push_str(" beginbfchar\n")
+        for i in at..end {
+            map.push_byte(60)
+            push_hex4(mut map, pairs[i] / 65536)
+            map.push_str("> <")
+            push_hex4(mut map, pairs[i] % 65536)
+            map.push_str(">\n")
+        }
+        map.push_str("endbfchar\n")
+        at = end
+    }
+    map.push_str("endcmap CMapName currentdict /CMap defineresource pop end end")
+    push_stream(mut to, map.view_of(), "")
+}

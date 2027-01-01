@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>Write a contract and save it as a PDF</title>
+  <meta name="description" content="Write in Markdown or start from a sample loan, rental or services contract in Lithuanian or English, fill in the details and save a PDF. Nothing leaves your device.">
+  <link rel="canonical" href="https://algiras.github.io/contract.html">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#1e1f20" media="(prefers-color-scheme: dark)">
+  <meta name="robots" content="max-image-preview:large">
+  <meta property="og:title" content="Write a contract and save it as a PDF">
+  <meta property="og:description" content="Write in Markdown or start from a sample loan, rental or services contract in Lithuanian or English, fill in the details and save a PDF. Nothing leaves your device.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://algiras.github.io/contract.html">
+  <meta property="og:image" content="https://algiras.github.io/share/home.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="og:site_name" content="Algimantas Krasauskas">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Write a contract and save it as a PDF", "description": "Write in Markdown or start from a sample loan, rental or services contract in Lithuanian or English, fill in the details and save a PDF. Nothing leaves your device.", "url": "https://algiras.github.io/contract.html", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "browserRequirements": "Needs WebAssembly", "isAccessibleForFree": true, "inLanguage": "en", "offers": {"@type": "Offer", "price": 0, "priceCurrency": "EUR"}, "author": {"@type": "Person", "@id": "https://algiras.github.io/#me", "name": "Algimantas Krasauskas", "url": "https://algiras.github.io/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://algiras.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Write a contract and save it as a PDF", "item": "https://algiras.github.io/contract.html"}]}]}</script>
+  <link rel="stylesheet" href="site/style.css">
+</head>
+<body>
+  <nav class="bar" aria-label="Main">
+    <a class="name" href="index.html">Algimantas Krasauskas</a>
+    <a href="loans.html">Loans</a>
+    <a href="rent-or-buy.html">Rent or buy</a>
+    <a href="invest.html">Invest</a>
+    <a href="options.html">Options</a>
+    <a href="tracker.html">Tracker</a>
+    <a href="retire.html">Retirement</a>
+    <a href="debts.html">Debts</a>
+    <a href="lithuania.html">Lithuania</a>
+    <a href="documents.html">Documents</a>
+  </nav>
+  <main>
+    <h1>Write a contract</h1>
+    <p>Start from a sample or paste your own Markdown, fill in the blanks, and save a PDF ready to sign. The text stays on your device.</p>
+
+    <div class="tool write">
+      <form id="form">
+        <fieldset>
+          <legend>Start from</legend>
+          <div class="pair">
+            <label>Language <select name="language"><option value="lt">Lithuanian</option><option value="en">English</option></select></label>
+            <label>Contract <select name="sample"><option value="loan">Loan between people</option><option value="rent">Renting out a home</option><option value="services">Services</option><option value="blank">Empty page</option></select></label>
+          </div>
+          <div class="row">
+            <label class="button" for="picker" style="display: inline-flex; align-items: center; font-size: 1rem">Open a Markdown file</label>
+            <input id="picker" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" style="position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; opacity: 0">
+          </div>
+        </fieldset>
+        <fieldset id="blanks">
+          <legend>Fill in the blanks</legend>
+          <p class="small soft">What you leave empty becomes a line to fill in by hand.</p>
+          <div id="fields" class="blanks"></div>
+        </fieldset>
+        <fieldset>
+          <legend>The text</legend>
+          <label>Markdown <textarea name="text" rows="22" maxlength="200000" spellcheck="false"></textarea></label>
+          <details>
+            <summary>How to write it</summary>
+            <dl class="help">
+              <div><dt><code># Title</code>, <code>## Heading</code></dt><dd>A centred title, and headings</dd></div>
+              <div><dt><code>**bold**</code>, <code>*italic*</code></dt><dd>Stress on words</dd></div>
+              <div><dt><code>1.1. Text</code></dt><dd>A numbered clause. Numbers stay as you write them.</dd></div>
+              <div><dt><code>- Text</code></dt><dd>A list</dd></div>
+              <div><dt><code>| One | Two |</code></dt><dd>A table. Put <code>|---|---|</code> under its heading row.</dd></div>
+              <div><dt><code>{{Name}}</code></dt><dd>A blank. It gets its own field above.</dd></div>
+              <div><dt><code>[center: Text]</code></dt><dd>A centred line</dd></div>
+              <div><dt><code>[signatures: Seller | Buyer]</code></dt><dd>Lines to sign on</dd></div>
+              <div><dt><code>[new page]</code></dt><dd>Carries on, on the next page</dd></div>
+            </dl>
+          </details>
+        </fieldset>
+        <fieldset>
+          <legend>The page</legend>
+          <label>Text size <select name="size"><option value="10">Small</option><option value="11">Normal</option><option value="12.5">Large</option></select></label>
+          <label class="check"><input name="numbered" type="checkbox"> Number the pages</label>
+        </fieldset>
+      </form>
+
+      <div class="results">
+        <section>
+          <div class="row">
+            <button class="main" id="make" type="button">Save as PDF</button>
+            <button id="keep" type="button">Save the Markdown</button>
+          </div>
+          <p id="status" role="status"></p>
+          <div id="pages" class="pages"></div>
+        </section>
+      </div>
+    </div>
+
+    <section class="rules">
+      <h2>Before you sign in Lithuania</h2>
+      <p>The samples are a starting point, not legal advice. Change them to fit what you agreed, and ask a lawyer when a lot depends on it.</p>
+      <ul>
+        <li><strong>A loan between people</strong> must be in writing when it is over €600. If it is over €3,000 and paid in cash, it must be made by a notary. Write 0% if there is no interest: when a loan of money says nothing about it, the law assumes interest is due (Civil Code, articles 6.871 and 6.872). To repay in parts, save a payment schedule in the <a href="loans.html">loan planner</a> and attach it.</li>
+        <li><strong>Renting out a home</strong> for a fixed time must be in writing. The contract counts against others, such as a new owner, only once it is in the public register. A tenant can leave with one month's written notice. For a contract without an end date, the landlord must give six months (articles 6.579, 6.609 and 6.614).</li>
+        <li><strong>Services:</strong> the client can stop at any time and pays for what was done. The provider needs an important reason, and covers the client's losses (article 6.721).</li>
+      </ul>
+      <p class="small soft">Read in the Civil Code in force on 1 January 2027: <a href="https://www.e-tar.lt/portal/lt/legalAct/TAR.8A39C83848CB/asr">Register of Legal Acts</a>, <a href="https://e-seimas.lrs.lt/portal/legalAct/lt/TAD/TAIS.107687/asr">Seimas</a>.</p>
+    </section>
+    <p class="small soft" style="margin-top: 3rem">Your text is kept in this browser. What you fill in the blanks is forgotten when you close the tab.</p>
+  </main>
+  <footer>
+    <p>Visits here are not counted. To join a contract with its attachments, use <a href="documents.html">Put documents together</a>.</p>
+    <nav class="links" aria-label="Profiles and privacy"><a rel="me" href="https://github.com/Algiras">GitHub</a><a rel="me" href="https://www.linkedin.com/in/asimplek">LinkedIn</a><a rel="me" href="https://www.goodreads.com/author/show/73059719.Algimantas_Krasauskas">Goodreads</a><a rel="me" href="https://www.amazon.com/author/algimantas-krasauskas">Amazon</a><a href="privacy.html">Privacy and terms</a></nav>
+  </footer>
+  <script type="module" src="site/contract.js"></script>
+</body>
+</html>

@@ -44,6 +44,8 @@ yarn clean:all        # Organize imports + lint fix + format
 - `public/site/data/lithuania.json` — Lithuanian tax rates and fees, updated by hand each January from the official pages linked in `lithuania.html`
 - `blood/finance/sums.blood` — The smaller sums behind every page, named by `public/site/sums.js`. Put new sums in Blood; JavaScript only reads forms, words results, rounds and draws
 - `blood/finance/lithuania.blood` — The Lithuanian rules. `public/site/lithuania-rules.js` only names what goes in and out. After adding an amount, list it in `public/site/amounts.js`, run `node scripts/amounts.mjs` and rebuild
+- `blood/documents/contract.blood` — Reads Markdown and lays out contracts for `contract.html`. The preview and the PDF come from the same layout. Samples are in `public/site/contracts/`, in Lithuanian and English with the same clauses; their legal notes cite the Civil Code
+- `blood/documents/schedule.blood` — Draws the payment schedule PDF of `loans.html`
 - `classic.html` — Entry of the React app. `public/site/old-links.js` sends old `/#/…` links to it
 - `src/components/Moved.tsx` — Old addresses that now open a page in `public/`
 - `src/games/akotchi/` — Tamagotchi-like pet game with XState machine

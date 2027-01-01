@@ -45,6 +45,7 @@ Fields you leave out keep their starting value. The page says that the numbers c
 
 ## Documents
 
+- [Write a contract and save it as a PDF](https://algiras.github.io/contract.html): Write in Markdown or start from a sample loan, rental or services contract in Lithuanian or English, fill in the details and save a PDF. Nothing leaves your device.
 - [Join PDFs and photos without uploading them](https://algiras.github.io/documents.html): Join PDFs, pick or reorder pages and turn photos into a PDF. Everything happens on your device.
 
 ## Data
