@@ -57,6 +57,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v3
+        with:
+          # The build also publishes the files of recent releases, which it takes from the history.
+          fetch-depth: 0
 
       - name: Set up Yarn
         run: corepack enable && corepack prepare yarn@3.6.4 --activate
