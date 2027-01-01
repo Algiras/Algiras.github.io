@@ -103,6 +103,30 @@
           <div class="chart" id="owed"></div>
         </section>
 
+        <section id="lengths">
+          <h2>Compare lengths and get your payment schedule</h2>
+          <p class="soft">See what a shorter or longer loan would change, then save every monthly payment as a PDF.</p>
+          <div class="pair" style="margin-top: 1rem">
+            <label>Compare with, years <input form="form" name="otherA" type="number" min="1" max="40" step="1" required inputmode="numeric"></label>
+            <label>And with, years <input form="form" name="otherB" type="number" min="1" max="40" step="1" required inputmode="numeric"></label>
+            <label>First payment, month <select form="form" name="startMonth"></select></label>
+            <label>First payment, year <input form="form" name="startYear" type="number" min="2000" max="2100" step="1" required inputmode="numeric"></label>
+          </div>
+          <label style="margin-top: 1rem">How you repay <select form="form" name="way">
+            <option value="equal">Equal payments with Euribor</option>
+            <option value="fixed">Fixed rate first, then Euribor</option>
+            <option value="linear">The same part of the loan each month</option>
+            <option value="extra">Equal payments, paying extra as entered above</option>
+          </select></label>
+          <div class="scroll" style="margin-top: 1.4rem"><table><thead><tr><th>Length</th><th>First payment</th><th>Interest in all</th><th>Paid in all</th><th>Last payment</th></tr></thead><tbody id="length-rows"></tbody></table></div>
+          <div id="length-notes" aria-live="polite" style="margin-top: 1rem"></div>
+          <h3 style="margin-top: 1.4rem">Save every payment as a PDF</h3>
+          <div class="row" id="schedules"></div>
+          <p class="small soft" id="saved" role="status"></p>
+          <h3 style="margin-top: 1.8rem">What you would still owe, by length</h3>
+          <div class="chart" id="length-owed"></div>
+        </section>
+
         <section>
           <h2>If Euribor changes</h2>
           <p class="soft" id="peak"></p>

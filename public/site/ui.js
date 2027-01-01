@@ -88,7 +88,8 @@ export function bindForm(form, section, defaults, onChange, upgrade = values => 
   // A saved value can be out of date, for example a country that is no longer listed.
   for (const field of fields) if (field.maxLength > 0) field.value = field.value.slice(0, field.maxLength);
   for (const field of fields) if (!field.checkValidity() || (field.tagName === 'SELECT' && !field.value)) write({ [field.name]: defaults[field.name] });
-  form.addEventListener('input', event => update(event.target.name));
+  // Fields can also sit elsewhere on the page and belong to the form by its id.
+  for (const part of [form, ...fields.filter(field => !form.contains(field))]) part.addEventListener('input', event => update(event.target.name));
   form.addEventListener('submit', event => event.preventDefault());
   update();
   addEventListener('hashchange', () => { if (inLink()) location.reload(); });

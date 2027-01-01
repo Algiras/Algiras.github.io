@@ -2,11 +2,14 @@ import { lineChart, onResize } from './chart.js';
 import { openFinance } from './finance.js';
 import { highest, latest, TERM_NAMES, TERMS, typicalMargin } from './rates.js';
 import { roll } from './motion.js';
+import { openDocuments } from './pdf.js';
 import { openSums } from './sums.js';
-import { $, bindForm, dataControls, duration, el, facts, getJson, money, monthName, percent, row } from './ui.js';
+import { $, bindForm, dataControls, download, duration, el, facts, getJson, money, monthName, percent, row } from './ui.js';
 import { heatGrid } from './visuals.js';
 
 const flat = (rate, months) => new Array(months).fill(rate);
+const monthOf = ([year, month]) => monthName(`${year}-${String(month).padStart(2, '0')}`);
+const WAYS = { equal: 'Equal payments with Euribor', fixed: 'Fixed rate first, then Euribor', linear: 'The same part of the loan each month', extra: 'Equal payments, paying extra' };
 const signed = value => (Math.round(value) === 0 ? 'the same' : `${value > 0 ? '+' : '−'}${money(Math.abs(value))}`);
 
 dataControls();
@@ -16,9 +19,10 @@ try {
   const names = Object.fromEntries(countries.map(c => [c.code, c.name]));
   form.elements.country.append(...countries.filter(c => rates.mortgages[c.code]).map(c => el('option', { value: c.code }, c.name)));
   form.elements.term.append(...Object.entries(TERMS).map(([value, label]) => el('option', { value }, label)));
+  form.elements.startMonth.append(...Array.from({ length: 12 }, (_, i) => el('option', { value: i + 1 }, new Date(Date.UTC(2000, i)).toLocaleDateString('en-IE', { month: 'long', timeZone: 'UTC' }))));
   const offers = country => ({ margin: typicalMargin(finance, rates, country), fixedRate: Number(rates.mortgages[country].value.toFixed(2)) });
   const offer = offers('LT');
-  let redraw = () => {};
+  let redraw = () => {}, redrawLengths = () => {};
 
   const show = (values, changed) => {
     if (changed === 'country' && values) { bound.set(offers(values.country)); return; }
@@ -68,6 +72,7 @@ try {
       return row(`${percent(level)}${note}`, percent(at), money(changedLoan.first), signed(changedLoan.first - plan.first));
     }));
     showSwitch(values, euribor);
+    showLengths(values, principal, rate, euribor);
     heatGrid($('grid'), {
       corner: 'Rate', rows: [-2, -1, 0, 1, 2].map(d => Number((rate + d).toFixed(2))).filter(r => r >= 0),
       columns: [...new Set([-10, -5, 0, 5, 10].map(d => values.years + d))].filter(y => y >= 5 && y <= 40),
@@ -118,6 +123,64 @@ try {
     $('verdict').replaceChildren(el('p', {}, el('strong', {}, ok ? 'It fits the legal limits.' : 'Not as entered.')), ...reasons.map(text => el('p', {}, text)));
   };
 
+  const showLengths = (values, principal, rate, euribor) => {
+    const plans = [...new Set([values.years, values.otherA, values.otherB])].sort((a, b) => a - b).map(years => {
+      const months = years * 12, fixed = values.way === 'fixed' ? Math.min(values.fixedYears * 12, months) : 0;
+      const rates = [...flat(values.fixedRate, fixed), ...flat(rate, months - fixed)];
+      const extra = values.way === 'extra' ? { extra: values.extra, lump: values.lump, lumpMonth: values.lumpYear * 12 } : {};
+      const loan = finance.loan({ principal, months, rates, linear: values.way === 'linear', ...extra });
+      return { years, loan, ...sums.schedule({ principal, loan, rates, year: values.startYear, month: Number(values.startMonth) }) };
+    });
+    const yours = plans.find(p => p.years === values.years);
+    $('length-rows').replaceChildren(...plans.map(p => row(`${duration(p.years * 12)}${p === yours ? ' (yours)' : ''}`, money(p.first), money(p.interest), money(p.total), monthOf(p.until))));
+    $('schedules').replaceChildren(...plans.map(p => el('button', { type: 'button', class: p === yours ? 'main' : null, onclick: () => saveSchedule(p, plans, { values, principal, rate, euribor }) }, `${duration(p.years * 12)} schedule`)));
+    $('length-notes').replaceChildren(...plans.filter(p => p !== yours).map(p => {
+      const { monthly, saved } = sums.otherLength(yours, p);
+      const change = Math.round(monthly) === 0 ? 'the first payment stays the same' : `the first payment is ${money(Math.abs(monthly))} ${monthly > 0 ? 'higher' : 'lower'}`;
+      return el('p', {}, `Over ${duration(p.years * 12)}, ${change} and you pay ${money(Math.abs(saved))} ${saved >= 0 ? 'less' : 'more'} interest.`);
+    }));
+    $('saved').textContent = '';
+    redrawLengths = () => {
+      const longest = plans.at(-1).years, years = Array.from({ length: longest + 1 }, (_, i) => i), step = Math.max(1, Math.ceil(longest / 10));
+      lineChart($('length-owed'), {
+        title: 'Loan still owed by year for each length', labels: years, xTitle: 'Year', formatX: String, formatY: money, xTicks: years.filter(y => y % step === 0),
+        series: plans.map((p, i) => ({ name: duration(p.years * 12), slot: i + 1, values: years.map(y => ((y - 1) * 12 < p.loan.months ? p.loan.balances[y * 12] : NaN)) })),
+      });
+    };
+    redrawLengths();
+  };
+
+  let documents = null;
+  const saveSchedule = async (plan, plans, { values, principal, rate, euribor }) => {
+    try {
+      documents ??= await openDocuments();
+      const length = p => duration(p.years * 12);
+      const made = documents.schedule(plan.flat, [
+        `Loan payment schedule, ${length(plan)}`,
+        `${values.way === 'fixed' ? `After the fixed years, Euribor` : 'Euribor'} is assumed to stay at ${percent(euribor)}. When it changes, so will the payments.`,
+        'Compared with other lengths', 'Paid each year, €',
+        'An estimate from algiras.github.io/loans.html, not an offer from a bank. Fees and insurance are not included.',
+        ['No.', 'Month', 'Payment, €', 'Repays the loan, €', 'Interest, €', 'Still owed, €'].join('\t'),
+        ...[
+          ['Borrowed', money(principal)],
+          ['Yearly rate', values.way === 'fixed' ? `${percent(values.fixedRate)} for ${duration(Math.min(values.fixedYears, plan.years) * 12)}, then ${percent(rate)}` : percent(rate)],
+          ['How it is repaid', WAYS[values.way]], ['First payment', `${money(plan.first)} in ${monthOf(plan.from)}`],
+          ['Interest in all', money(plan.interest)], ['Paid in all', money(plan.total)],
+          ['Payments', String(plan.loan.months)], ['Last payment', monthOf(plan.until)],
+          ['Length', 'First payment', 'Interest in all', 'Paid in all', 'Last payment'],
+          ...plans.map(p => [`${length(p)}${p === plan ? ' (this one)' : ''}`, money(p.first), money(p.interest), money(p.total), monthOf(p.until)]),
+        ].map(cells => cells.join('\t')),
+      ]);
+      if (!made) throw new Error('The schedule could not be drawn');
+      const name = `loan-schedule-${plan.years}-years.pdf`;
+      download(name, made, 'application/pdf');
+      $('saved').textContent = `Saved ${name}.`;
+    } catch (error) {
+      console.error(error);
+      $('saved').textContent = 'The PDF could not be made. Reload the page and try again.';
+    }
+  };
+
   const showSwitch = (values, euribor) => {
     const months = values.yearsLeft * 12;
     const [now, next] = [values.marginNow, values.marginNew].map(margin => finance.loan({ principal: values.owed, months, rates: flat(sums.borrowing({ ...values, euribor, margin }).rate, months) }));
@@ -129,11 +192,14 @@ try {
         : `Yes. You would pay ${money(monthly)} less a month, earn back the cost in ${duration(back)}, and be ${money(gain)} better off in the end.`;
   };
 
+  const now = new Date(), next = new Date(now.getFullYear(), now.getMonth() + 1);
   const bound = bindForm(form, 'loans', {
     country: 'LT', price: 150000, down: 22500, years: 25, term: '6m', ...offer, fixedYears: 5, extra: 100, lump: 0, lumpYear: 5,
     income: 2500, debts: 0, first: true, owed: 90000, yearsLeft: 20, marginNow: 1.9, marginNew: 1.4, cost: 800,
+    otherA: 20, otherB: 30, way: 'equal', startMonth: next.getMonth() + 1, startYear: next.getFullYear(),
   }, show);
   onResize($('owed'), () => redraw());
+  onResize($('length-owed'), () => redrawLengths());
 } catch (error) {
   console.error(error);
   $('source').textContent = 'The planner could not start. Reload the page, or try a newer browser.';

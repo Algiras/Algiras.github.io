@@ -28,6 +28,20 @@ pub fn documents_join(data: [u8], lengths: [u32], picks: [u8], mut out: [u8]) ->
     }
 }
 
+/// Draws a payment schedule. Returns its size, or -1, and like `documents_join` needs enough room.
+@export("documents_schedule")
+pub fn documents_schedule(rows: [f64], words: [u8], mut out: [u8]) -> i32 {
+    match (try std.bytes.to_str(words)) {
+        .Err(_) => FAILED,
+        .Ok(text) => {
+            let made = draw_schedule(rows, text)
+            if made.len() == 0 { return FAILED }
+            if made.len() <= out.len() { for i in 0..made.len() { out[i] = made[i] } }
+            made.len().to_i32()
+        }
+    }
+}
+
 /// Keeps the exports in the module: a cdylib only includes what its entry function reaches.
 @export("documents_root")
 pub fn root(run: u32) -> u32 {
@@ -37,6 +51,8 @@ pub fn root(run: u32) -> u32 {
         let out: [u8; 1] = [0]
         let _ = documents_pages(data)
         let _ = documents_join(data, lengths, data, mut out)
+        let rows: [f64; 1] = [0.0]
+        let _ = documents_schedule(rows, data, mut out)
     }
     1
 }

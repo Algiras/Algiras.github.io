@@ -252,6 +252,46 @@ fn add_groups(x: [f64], mut out: [f64]) {
     for i in 0..count { out[count + i] = percent_of(out[i], all) }
 }
 
+fn to_cents(x: f64) -> f64 { std.f64.round(x * 100.0) / 100.0 }
+
+/// In: year and month of the first payment, the loan, the number of months it takes, the yearly rate of each, and
+/// its payment. Out: paid in all, interest in all, then for every month its year, month, payment, the part that
+/// repays the loan, interest and what is still owed. All in whole cents, as a bank does; the last payment clears the rest.
+fn payment_schedule(x: [f64], mut out: [f64]) {
+    let months = x[3].to_u64()
+    let year = x[0]
+    let month = x[1]
+    let left = to_cents(x[2])
+    out[0] = 0.0
+    out[1] = 0.0
+    for i in 0..months {
+        let interest = to_cents(left * x[4 + i] / 1200.0)
+        let all = to_cents(left + interest)
+        let paid = if i + 1 == months { all } else { std.f64.min(to_cents(x[4 + months + i]), all) }
+        left = to_cents(all - paid)
+        let at = 2 + i * 6
+        out[at] = year
+        out[at + 1] = month
+        out[at + 2] = paid
+        out[at + 3] = to_cents(paid - interest)
+        out[at + 4] = interest
+        out[at + 5] = left
+        out[0] = to_cents(out[0] + paid)
+        out[1] = to_cents(out[1] + interest)
+        month = month + 1.0
+        if month > 12.0 {
+            month = 1.0
+            year = year + 1.0
+        }
+    }
+}
+
+/// In: first payment and interest of your loan, then of another length. Out: how much more the other costs a month, and the interest it saves.
+fn other_length(x: [f64], mut out: [f64]) {
+    out[0] = x[2] - x[0]
+    out[1] = x[1] - x[3]
+}
+
 /// Runs one of the sums. Returns false for an unknown one.
 pub fn page_sums(which: u32, x: [f64], mut out: [f64]) -> bool {
     if which == 0 { out[0] = above(x[0], x[1]) }
@@ -267,6 +307,8 @@ pub fn page_sums(which: u32, x: [f64], mut out: [f64]) -> bool {
     else if which == 10 { position_outcome(x, mut out) }
     else if which == 11 { add_holdings(x, mut out) }
     else if which == 12 { add_groups(x, mut out) }
+    else if which == 13 { payment_schedule(x, mut out) }
+    else if which == 14 { other_length(x, mut out) }
     else { return false }
     true
 }

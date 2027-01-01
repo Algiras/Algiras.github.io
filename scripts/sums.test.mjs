@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { openFinance } from '../public/site/finance.js';
+import { openDocuments } from '../public/site/pdf.js';
 import { openSums } from '../public/site/sums.js';
 
 const finance = await openFinance(new Uint8Array(readFileSync(new URL('../public/site/wasm/finance.wasm', import.meta.url))));
@@ -41,4 +42,32 @@ test('rent or buy, investing and debts: the figures beside the charts', () => {
   assert.deepEqual(sums.investingFacts(10, [{ paid: 5, value: 5 }, { paid: 8, value: 11 }]), { reached: 1, growth: [0, 3] });
   assert.equal(sums.investingFacts(99, [{ paid: 5, value: 5 }]).reached, null);
   assert.deepEqual(sums.debtFacts({ rate: { interest: 10 }, size: { interest: 12 }, minimums: { interest: 30 } }, [{ minimum: 50 }, { minimum: 20 }], 5), { monthly: 75, sizeMore: 2, saved: 20 });
+});
+
+test('a payment schedule adds up to the cent, and the last payment clears the loan', () => {
+  for (const [principal, months, rate, options] of [[127500, 300, 4.55], [127500, 300, 4.55, { linear: true }], [90000, 240, 3.9, { extra: 150, lump: 5000, lumpMonth: 24 }], [1200, 12, 0]]) {
+    const rates = new Array(months).fill(rate), plan = finance.loan({ principal, months, rates, ...options });
+    const s = sums.schedule({ principal, loan: plan, rates, year: 2027, month: 11 });
+    const rows = Array.from({ length: plan.months }, (_, i) => s.flat.slice(i * 6, i * 6 + 6)), total = at => rows.reduce((sum, r) => sum + Math.round(r[at] * 100), 0);
+    assert.equal(total(3), principal * 100);
+    assert.equal(total(2), Math.round(s.total * 100)); assert.equal(total(4), Math.round(s.interest * 100));
+    assert.equal(rows.at(-1)[5], 0);
+    near(s.total, plan.total, 2); near(rows.at(-1)[2], plan.payments[plan.months - 1], 3);
+    assert.ok(rows.every(r => r[4] >= 0 && Math.round(r[2] * 100) === Math.round(r[3] * 100) + Math.round(r[4] * 100)));
+    assert.deepEqual(rows.slice(0, 3).map(r => r.slice(0, 2)), [[2027, 11], [2027, 12], [2028, 1]]);
+  }
+});
+
+test('a shorter loan costs more a month and saves interest', () => {
+  assert.deepEqual(sums.otherLength({ first: 700, interest: 90000 }, { first: 800, interest: 70000 }), { monthly: 100, saved: 20000 });
+});
+
+test('the schedule becomes a PDF with a page of figures and every payment', async () => {
+  const documents = await openDocuments(new Uint8Array(readFileSync(new URL('../public/site/wasm/documents.wasm', import.meta.url))));
+  const rates = new Array(480).fill(4), plan = finance.loan({ principal: 200000, months: 480, rates }), s = sums.schedule({ principal: 200000, loan: plan, rates, year: 2027, month: 2 });
+  const lines = ['Title (a)', 'b', 'c', 'd', 'e', 'No.\tMonth\tPayment, €\tRepays\tInterest\tOwed', 'Borrowed\t€200,000'];
+  const made = documents.schedule(s.flat, lines), text = new TextDecoder('latin1').decode(made);
+  assert.equal(documents.pages(made), 11);
+  assert.ok(text.includes('Title \\(a\\)') && text.includes('(480)') && text.includes('Jan 2067'));
+  assert.equal(documents.schedule(s.flat.slice(1), lines), null);
 });

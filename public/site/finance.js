@@ -1,6 +1,6 @@
 import { openModule } from './wasm.js';
 
-const SUMS = ['margin', 'borrowing', 'lendingLimit', 'switching', 'loanYears', 'debtFacts', 'homeFacts', 'investingFacts', 'moneyReturn', 'positionProfits', 'positionOutcome', 'addHoldings', 'addGroups'];
+const SUMS = ['margin', 'borrowing', 'lendingLimit', 'switching', 'loanYears', 'debtFacts', 'homeFacts', 'investingFacts', 'moneyReturn', 'positionProfits', 'positionOutcome', 'addHoldings', 'addGroups', 'paymentSchedule', 'otherLength'];
 
 /** Opens the finance module and returns its calculations. */
 export async function openFinance(source = new URL('./wasm/finance.wasm', import.meta.url)) {
