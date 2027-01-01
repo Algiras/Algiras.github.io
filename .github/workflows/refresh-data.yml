@@ -1,0 +1,56 @@
+name: Refresh rates and country figures
+
+on:
+  schedule:
+    # The ECB publishes last month's Euribor in the first days of a month. Weekly also catches corrections.
+    - cron: '20 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: refresh-data
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # If one source fails, the other is still saved and the job is marked as failed at the end.
+      - name: Fetch
+        id: fetch
+        continue-on-error: true
+        run: node scripts/data/update.mjs
+
+      - name: Test the figures
+        run: node --test scripts/data/check.test.mjs
+
+      - name: Save and publish changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add public/site/data
+          if git diff --cached --quiet; then
+            echo "Nothing changed"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data: refresh rates and country figures"
+          git push
+          # A push made with this token does not start other workflows, so start the deploy here.
+          gh workflow run deploy.yml --ref main
+
+      - name: Report a failed source
+        if: steps.fetch.outcome == 'failure'
+        run: exit 1

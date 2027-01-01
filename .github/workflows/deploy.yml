@@ -45,8 +45,11 @@ jobs:
       - name: Run tests
         run: yarn test
 
+      - name: Test browser tools and data
+        run: node --test scripts/*.test.mjs scripts/data/*.test.mjs
+
   deploy:
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: test
     environment:
       name: github-pages

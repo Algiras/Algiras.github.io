@@ -40,7 +40,7 @@ yarn clean:all        # Organize imports + lint fix + format
 - `public/site/analytics.js` — Google Analytics and its consent banner. Never send it anything a visitor typed
 - `agents/lithuania.mjs` — A [skillz](https://github.com/Algiras/skillz) tool that gives an AI the Lithuanian formulas; register it with `SKILLZ_SITE` set to the path of `public/site`
 - `blood/` — Blood source of the WASM modules; `sh blood/build.sh` checks, tests and builds them
-- `scripts/data/` — Fetches ECB and Eurostat figures
+- `scripts/data/` — Fetches ECB and Eurostat figures (weekly in `refresh-data.yml`)
 - `public/site/data/lithuania.json` — Lithuanian tax rates and fees, updated by hand each January from the official pages linked in `lithuania.html`
 - `classic.html` — Entry of the React app. `public/site/old-links.js` sends old `/#/…` links to it
 - `src/components/Moved.tsx` — Old addresses that now open a page in `public/`
