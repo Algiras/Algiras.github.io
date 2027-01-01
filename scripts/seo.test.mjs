@@ -5,7 +5,8 @@ import { build, SITE } from './seo.mjs';
 
 const at = path => new URL(`../public/${path}`, import.meta.url);
 const read = path => readFileSync(at(path), 'utf8');
-const pages = readdirSync(at('.')).filter(name => name.endsWith('.html'));
+// Google's ownership file is not a page.
+const pages = readdirSync(at('.')).filter(name => name.endsWith('.html') && !/^google[0-9a-f]+\.html$/.test(name));
 
 test('sitemap and llms files match the pages (run node scripts/seo.mjs)', () => {
   for (const [name, content] of Object.entries(build())) assert.equal(read(name), content, name);
