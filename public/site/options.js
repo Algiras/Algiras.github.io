@@ -12,7 +12,7 @@ const limit = value => (value <= 0 ? 'Nothing' : Number.isFinite(value) ? money(
 dataControls();
 try {
   const [data, finance] = await Promise.all([getJson('data/lithuania.json'), openFinance()]);
-  const { profit, outcome } = openOptions(finance.option), rules = openRules(data, finance.banded);
+  const { profit, outcome } = openOptions(finance.option), rules = openRules(data, finance);
   let redraw = () => {};
 
   const show = values => {
