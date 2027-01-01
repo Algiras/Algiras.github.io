@@ -20,8 +20,8 @@ import About from './pages/About';
 import Documents from './pages/Documents';
 import Finance from './pages/Finance';
 import FinancialDashboard from './pages/FinancialDashboard';
+import FrontPage from './pages/FrontPage';
 import Games from './pages/Games';
-import Home from './pages/Home';
 import Research from './pages/Research';
 
 function App() {
@@ -32,7 +32,7 @@ function App() {
         <RouteTransition />
         <Layout>
           <Routes>
-            <Route path="/" element={<Home />} />
+            <Route path="/" element={<FrontPage />} />
             <Route path="/about" element={<About />} />
             <Route path="/finance" element={<Finance />} />
             <Route path="/dashboard" element={<FinancialDashboard />} />

@@ -1,0 +1,14 @@
+{
+  "name": "Algimantas Krasauskas: money tools and projects",
+  "short_name": "Money tools",
+  "description": "Loan, tax, investing, retirement and PDF tools that keep your numbers on your device.",
+  "start_url": "/",
+  "display": "minimal-ui",
+  "background_color": "#1e1f20",
+  "theme_color": "#1e1f20",
+  "icons": [
+    { "src": "/icon.svg", "type": "image/svg+xml", "sizes": "any" },
+    { "src": "/icon-192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "/icon-512.png", "type": "image/png", "sizes": "512x512" }
+  ]
+}

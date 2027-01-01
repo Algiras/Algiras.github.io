@@ -1,0 +1,18 @@
+namespace finance
+
+// Lithuanian rates for homes other than the main one, with the answers the tax authority gives.
+const STARTS: [f64; 6] = [0.0, 50000.0, 200000.0, 400000.0, 600000.0, 1000000.0]
+const RATES: [f64; 6] = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0]
+
+test "matches the tax authority's examples for second homes" {
+    assert banded_tax(50000.0, STARTS, RATES) == 0.0
+    assert std.f64.abs(banded_tax(100000.0, STARTS, RATES) - 100.0) < 0.001
+    assert std.f64.abs(banded_tax(500000.0, STARTS, RATES) - 1700.0) < 0.001
+}
+
+test "refuses bands out of order and negative amounts" {
+    let starts: [f64; 2] = [10.0, 0.0]
+    let rates: [f64; 2] = [1.0, 2.0]
+    assert banded_tax(5.0, starts, rates) == -1.0
+    assert banded_tax(-1.0, STARTS, RATES) == -1.0
+}

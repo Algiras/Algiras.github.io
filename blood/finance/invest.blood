@@ -1,0 +1,65 @@
+/// Regular investing with yearly fees, tax on the gain, and inflation.
+namespace finance
+
+@derive(Copy)
+pub struct Investing {
+    pub initial: f64
+    pub monthly: f64
+    /// How much the monthly amount rises every year, in percent.
+    pub raise: f64
+    /// Yearly return before fees, in percent.
+    pub annual_return: f64
+    pub fee: f64
+    pub tax: f64
+    pub inflation: f64
+    pub years: u64
+}
+
+/// Paid in, value, value without fees, and value after tax in today's prices, for each year.
+pub const INVEST_ROW: u64 = 4
+/// Paid in, value, tax, kept after tax, kept in today's prices, and lost to fees.
+pub const INVEST_SUMMARY_LEN: u64 = 6
+
+/// The monthly growth factor that compounds to `yearly` percent a year.
+pub fn monthly_factor(yearly: f64) -> f64 { std.f64.pow(1.0 + yearly / 100.0, 1.0 / 12.0) }
+
+pub fn is_valid_investing(p: Investing) -> bool {
+    p.initial >= 0.0 && p.monthly >= 0.0 && p.raise > -100.0 && p.raise <= 100.0
+        && p.annual_return - p.fee > -100.0 && p.annual_return <= 100.0 && p.fee >= 0.0
+        && p.tax >= 0.0 && p.tax <= 100.0 && p.inflation > -100.0 && p.years >= 1 && p.years <= 80
+}
+
+/// Writes a row for the start and for the end of each year. Returns the number of rows, or -1.
+pub fn grow(p: Investing, mut summary: [f64], mut rows: [f64]) -> i32 {
+    if !is_valid_investing(p) || summary.len() < INVEST_SUMMARY_LEN || rows.len() < (p.years + 1) * INVEST_ROW { return -1 }
+    let growth = monthly_factor(p.annual_return - p.fee)
+    let free_growth = monthly_factor(p.annual_return)
+    let paid: f64 = p.initial
+    let value: f64 = p.initial
+    let free: f64 = p.initial
+    let monthly: f64 = p.monthly
+    let prices: f64 = 1.0
+    for year in 0..=p.years {
+        if year > 0 {
+            for _ in 0..12u64 {
+                value = value * growth + monthly
+                free = free * free_growth + monthly
+                paid = paid + monthly
+            }
+            monthly = monthly * (1.0 + p.raise / 100.0)
+            prices = prices * (1.0 + p.inflation / 100.0)
+        }
+        let tax = std.f64.max(value - paid, 0.0) * p.tax / 100.0
+        rows[year * INVEST_ROW] = paid
+        rows[year * INVEST_ROW + 1] = value
+        rows[year * INVEST_ROW + 2] = free
+        rows[year * INVEST_ROW + 3] = (value - tax) / prices
+        summary[2] = tax
+    }
+    summary[0] = paid
+    summary[1] = value
+    summary[3] = value - summary[2]
+    summary[4] = summary[3] / prices
+    summary[5] = free - value
+    (p.years + 1).to_i32()
+}

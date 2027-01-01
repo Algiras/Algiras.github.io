@@ -1,0 +1,88 @@
+/// Loans month by month. The caller gives a yearly rate for every month, so the same code covers
+/// a fixed rate, Euribor plus a margin, a few fixed years followed by Euribor, or a rate shock.
+namespace finance
+
+@derive(Copy)
+pub struct Loan {
+    pub principal: f64
+    pub months: u64
+    /// Equal repayments of the loan itself (linear) instead of equal total payments (annuity).
+    pub linear: bool
+    /// Paid on top every month.
+    pub extra: f64
+    /// Paid on top once, with the payment of month `lump_month` (1 is the first).
+    pub lump: f64
+    pub lump_month: u64
+    /// After paying extra, keep the payment and finish sooner. Otherwise the payment drops.
+    pub shorten: bool
+}
+
+/// Interest, first payment, highest payment, and everything paid.
+pub const LOAN_SUMMARY_LEN: u64 = 4
+pub const MAX_LOAN_MONTHS: u64 = 600
+
+pub fn is_valid_loan(l: Loan, rates: [f64]) -> bool {
+    if !(l.principal > 0.0 && l.principal <= 1.0e12) || l.months == 0 || l.months > MAX_LOAN_MONTHS { return false }
+    if !(l.extra >= 0.0 && l.lump >= 0.0) || rates.len() < l.months { return false }
+    for month in 0..l.months { if !(rates[month] >= 0.0 && rates[month] <= 100.0) { return false } }
+    true
+}
+
+/// The equal monthly payment that clears `balance` in `months`.
+pub fn annuity(balance: f64, yearly_rate: f64, months: u64) -> f64 {
+    let n = months.to_f64()
+    let r = yearly_rate / 1200.0
+    if r == 0.0 { return balance / n }
+    balance * r / (1.0 - std.f64.pow(1.0 + r, -n))
+}
+
+/// Repays the loan. Writes the balance after each month to `balances`, starting with the full
+/// loan, and the amount paid each month to `payments`. Returns the month the loan is cleared, or
+/// -1 for inputs that do not work.
+pub fn repay(l: Loan, rates: [f64], mut summary: [f64], mut balances: [f64], mut payments: [f64]) -> i32 {
+    if !is_valid_loan(l, rates) || summary.len() < LOAN_SUMMARY_LEN { return -1 }
+    if balances.len() <= l.months || payments.len() < l.months { return -1 }
+    for i in 0..=l.months { balances[i] = 0.0 }
+    for i in 0..l.months { payments[i] = 0.0 }
+    let balance: f64 = l.principal
+    // What the balance would be without extra payments. Keeping the payment means paying as if
+    // this were still the balance.
+    let planned: f64 = l.principal
+    let interest_total: f64 = 0.0
+    let highest: f64 = 0.0
+    let cleared: u64 = 0
+    balances[0] = balance
+    for month in 0..l.months {
+        let left = l.months - month
+        let rate = rates[month]
+        let basis = if l.shorten { planned } else { balance }
+        let interest = balance * rate / 1200.0
+        let due = if l.linear { basis / left.to_f64() + interest } else { annuity(basis, rate, left) }
+        let extra = l.extra + if month + 1 == l.lump_month { l.lump } else { 0.0 }
+        let paid = std.f64.min(due + extra, balance + interest)
+        if l.linear {
+            planned = planned - planned / left.to_f64()
+        } else {
+            planned = planned * (1.0 + rate / 1200.0) - annuity(planned, rate, left)
+        }
+        balance = balance + interest - paid
+        interest_total = interest_total + interest
+        if month == 0 { summary[1] = std.f64.min(due, balance + paid) }
+        highest = std.f64.max(highest, std.f64.min(due, paid))
+        payments[month] = paid
+        cleared = month + 1
+        // Less than a hundredth of a cent is rounding.
+        if balance < 0.0001 { break }
+        balances[month + 1] = balance
+    }
+    summary[0] = interest_total
+    summary[2] = highest
+    summary[3] = l.principal + interest_total
+    cleared.to_i32()
+}
+
+/// The largest loan whose equal monthly payment is at most `payment`.
+pub fn largest_loan(payment: f64, yearly_rate: f64, months: u64) -> f64 {
+    if !(payment > 0.0) || !(yearly_rate >= 0.0) || months == 0 { return 0.0 }
+    payment / annuity(1.0, yearly_rate, months)
+}

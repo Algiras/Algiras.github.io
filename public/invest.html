@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://*.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>Investment calculator with fees, tax and inflation</title>
+  <meta name="description" content="See what regular investing could grow to after fees, tax and inflation, and how much a cheaper fund would save you.">
+  <link rel="canonical" href="https://algiras.github.io/invest.html">
+  <meta property="og:title" content="Investment calculator with fees, tax and inflation">
+  <meta property="og:description" content="See what regular investing could grow to after fees, tax and inflation, and how much a cheaper fund would save you.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://algiras.github.io/invest.html">
+  <meta property="og:image" content="https://algiras.github.io/share/invest.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#1e1f20" media="(prefers-color-scheme: dark)">
+  <meta name="robots" content="max-image-preview:large">
+  <meta property="og:site_name" content="Algimantas Krasauskas">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Investment calculator with fees, tax and inflation", "description": "See what regular investing could grow to after fees, tax and inflation, and how much a cheaper fund would save you.", "url": "https://algiras.github.io/invest.html", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "browserRequirements": "Needs WebAssembly", "isAccessibleForFree": true, "inLanguage": "en", "offers": {"@type": "Offer", "price": 0, "priceCurrency": "EUR"}, "author": {"@type": "Person", "@id": "https://algiras.github.io/#me", "name": "Algimantas Krasauskas", "url": "https://algiras.github.io/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://algiras.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Investment calculator with fees, tax and inflation", "item": "https://algiras.github.io/invest.html"}]}]}</script>
+  <link rel="stylesheet" href="site/style.css">
+</head>
+<body>
+  <nav class="bar" aria-label="Main">
+    <a class="name" href="index.html">Algimantas Krasauskas</a>
+    <a href="loans.html">Loans</a>
+    <a href="rent-or-buy.html">Rent or buy</a>
+    <a href="invest.html" aria-current="page">Invest</a>
+    <a href="retire.html">Retirement</a>
+    <a href="debts.html">Debts</a>
+    <a href="lithuania.html">Lithuania</a>
+    <a href="documents.html">Documents</a>
+  </nav>
+  <main>
+    <h1>What could it grow to?</h1>
+    <p class="soft" id="source">A steady return every year, with fees, tax and rising prices taken off. Real returns go up and down.</p>
+    <p class="notice" id="notice" role="status"></p>
+
+    <div class="tool">
+      <form id="form">
+        <fieldset>
+          <legend>You put in</legend>
+          <div class="pair">
+            <label>To start, € <input name="initial" type="number" min="0" max="100000000" step="any" required inputmode="decimal"></label>
+            <label>Every month, € <input name="monthly" type="number" min="0" max="1000000" step="any" required inputmode="decimal"></label>
+          </div>
+          <div class="pair">
+            <label>Raise it a year by, % <input name="raise" type="number" min="0" max="50" step="any" required inputmode="decimal"></label>
+            <label>For, years <input name="years" type="number" min="1" max="60" step="1" required inputmode="numeric"></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>What happens to it</legend>
+          <div class="pair">
+            <label>Return a year, % <input name="annualReturn" type="number" min="-20" max="30" step="any" required inputmode="decimal"></label>
+            <label>Fees a year, % <input name="fee" type="number" min="0" max="10" step="any" required inputmode="decimal"></label>
+          </div>
+          <div class="pair">
+            <label>Tax on the gain, % <input name="tax" type="number" min="0" max="60" step="any" required inputmode="decimal"></label>
+            <label>Inflation a year, % <input name="inflation" type="number" min="-5" max="30" step="any" required inputmode="decimal"></label>
+          </div>
+          <p class="small soft">In Lithuania, money you take out of an investment account above what you put in is taxed at 15%. Compare it with an ordinary account in the <a href="lithuania.html#shares">calculator for shares</a>. Other countries differ.</p>
+        </fieldset>
+        <fieldset>
+          <legend>Your goal</legend>
+          <label>Amount to reach, € <input name="goal" type="number" min="0" max="100000000" step="any" required inputmode="decimal"></label>
+        </fieldset>
+      </form>
+
+      <div class="results" id="results" hidden>
+        <section aria-live="polite">
+          <div class="figure" id="kept"></div>
+          <p id="explain"></p>
+          <dl class="facts" id="facts"></dl>
+        </section>
+        <section>
+          <h2>How it builds up</h2>
+          <div class="chart" id="growth"></div>
+        </section>
+        <section>
+          <h2>What fees cost you</h2>
+          <p class="soft">What you would keep after tax with the same return and different yearly fees.</p>
+          <ul id="fees"></ul>
+        </section>
+        <section>
+          <h2>If you save more, or longer</h2>
+          <p class="soft">What you would keep after tax, in today's prices.</p>
+          <div id="grid"></div>
+        </section>
+      </div>
+    </div>
+    <section class="rules">
+      <h2>Where the numbers come from</h2>
+      <ul class="sources">
+        <li><a href="https://www.e-tar.lt/portal/lt/legalAct/TAR.C677663D2202/asr" hreflang="lt">Lithuanian income tax law: articles 6 and 12-1, on the investment account</a></li>
+        <li><a href="https://www.vmi.lt/evmi/5552" hreflang="lt">Lithuanian tax authority: questions about the investment account</a></li>
+      </ul>
+      <p class="small soft">The rest is arithmetic on what you enter.</p>
+    </section>
+    <p class="small soft" style="margin-top: 3rem">The same return every year is a simplification. The retirement page shows how luck changes the result. This is not financial advice.</p>
+  </main>
+  <footer>
+    <nav class="links" aria-label="Profiles and privacy"><a rel="me" href="https://github.com/Algiras">GitHub</a><a rel="me" href="https://www.linkedin.com/in/asimplek">LinkedIn</a><a rel="me" href="https://www.goodreads.com/author/show/73059719.Algimantas_Krasauskas">Goodreads</a><a rel="me" href="https://www.amazon.com/author/algimantas-krasauskas">Amazon</a><a href="privacy.html">Privacy and terms</a></nav>
+    <div id="data"></div>
+  </footer>
+  <script type="module" src="site/invest.js"></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+namespace film
+
+test "a seek draws the same frame as playing forward" {
+    let a = Vec.filled(64 * 36, 0u32)
+    let b = Vec.filled(64 * 36, 0u32)
+    assert render(3.0, 64, 36, mut a)
+    assert render(5.0, 64, 36, mut b)
+    assert render(3.0, 64, 36, mut b)
+    assert a == b
+}
+
+test "every drop returns to its start after one loop" {
+    let first = drops_at(0.0)
+    let last = drops_at(LOOP_SECONDS)
+    for i in 0..DROPS {
+        assert std.f32.abs(first[i].x - last[i].x) < 0.0001
+        assert std.f32.abs(first[i].y - last[i].y) < 0.0001
+    }
+}
+
+test "every pixel is opaque" {
+    let a = Vec.filled(64 * 36, 0u32)
+    assert render(1.0, 64, 36, mut a)
+    for p in a { assert p >= 0xff00_0000 }
+}
+
+test "rejects sizes that do not fit" {
+    let a = Vec.filled(64, 0u32)
+    assert !render(0.0, 6, 6, mut a)
+    assert !render(0.0, 64, 2, mut a)
+    assert !render(0.0, 0, 0, mut a)
+}
+
+test "an extra drop is drawn only when it has a size" {
+    let plain = Vec.filled(64 * 36, 0u32)
+    let with = Vec.filled(64 * 36, 0u32)
+    assert render(1.0, 64, 36, mut plain)
+    assert render_with(1.0, 64, 36, Drop { x: 1.2, y: 0.8, r2: 0.0 }, mut with)
+    assert plain == with
+    assert render_with(1.0, 64, 36, Drop { x: 1.2, y: 0.8, r2: 0.09 }, mut with)
+    assert plain != with
+}

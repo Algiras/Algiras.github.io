@@ -1,0 +1,109 @@
+/// "Drops": glossy liquid that merges and splits. Loops every 8 seconds.
+/// Coordinates have the frame's centre at 0 and its height spanning -1 to 1.
+namespace film
+
+pub const DROPS: u64 = 12
+pub const LOOP_SECONDS: f32 = 8.0
+
+@derive(Copy)
+pub struct Drop { pub x: f32, pub y: f32, pub r2: f32 }
+
+/// Where every drop is at `seconds`. Each one makes whole turns per loop, so the loop has no seam.
+pub fn drops_at(seconds: f32) -> [Drop; 12] {
+    let out: [Drop; 12] = [Drop { x: 0.0, y: 0.0, r2: 0.0 }; 12]
+    let turn = seconds / LOOP_SECONDS * std.f32.TAU
+    for i in 0..DROPS {
+        let n = i.to_f32()
+        let fast = (1 + i % 2).to_f32()
+        let slow = (1 + i % 3).to_f32()
+        let radius = 0.13 + 0.03 * (i % 4).to_f32()
+        out[i] = Drop {
+            x: std.f32.sin(turn * fast + n * 2.4) * (0.35 + 0.08 * n)
+            y: std.f32.cos(turn * slow + n * 1.7) * (0.25 + 0.04 * n)
+            r2: radius * radius
+        }
+    }
+    out
+}
+
+@inline
+fn all(x: f32) -> simd<f32, 4> { std.simd.f32x4.splat(x) }
+
+@inline
+fn unit(v: simd<f32, 4>) -> simd<f32, 4> { std.simd.f32x4.min(std.simd.f32x4.max(v, all(0.0)), all(1.0)) }
+
+/// One colour channel: liquid over background by `cover`, as 0 to 255.
+@inline
+fn channel(liquid: simd<f32, 4>, back: simd<f32, 4>, cover: simd<f32, 4>) -> simd<u32, 4> {
+    std.simd.f32x4.to_u32(unit(back + (liquid - back) * cover) * all(255.0))
+}
+
+/// Shades four neighbouring pixels and returns them as RGBA bytes.
+@inline
+fn shade(x: simd<f32, 4>, y: simd<f32, 4>, drops: [Drop]) -> simd<u32, 4> {
+    let field: simd<f32, 4> = all(0.0)
+    let gx: simd<f32, 4> = all(0.0)
+    let gy: simd<f32, 4> = all(0.0)
+    for i in 0..drops.len() {
+        let dx = x - all(drops[i].x)
+        let dy = y - all(drops[i].y)
+        let near = all(1.0) / (dx * dx + dy * dy + all(0.0001))
+        let pull = all(drops[i].r2) * near
+        field = field + pull
+        gx = gx + dx * pull * near
+        gy = gy + dy * pull * near
+    }
+    let cover = unit((field - all(1.0)) * all(12.0))
+    // The slope fades to zero where pulls cancel, so merging drops join without a crease.
+    let bend = all(0.35) / (field * field + all(0.0001))
+    let mx = gx * bend
+    let my = gy * bend
+    let nz = all(1.0) / std.simd.f32x4.sqrt(all(1.0) + mx * mx + my * my)
+    let nx = mx * nz
+    let ny = my * nz
+    let light = std.simd.f32x4.max(nz * all(0.62) - nx * all(0.48) - ny * all(0.62), all(0.0))
+    let half = std.simd.f32x4.max(nz * all(0.90) - nx * all(0.27) - ny * all(0.34), all(0.0))
+    let s2 = half * half
+    let s4 = s2 * s2
+    let s8 = s4 * s4
+    let s16 = s8 * s8
+    let shine = s16 * s16 * s16 * all(0.9)
+    let rim = (all(1.0) - nz) * (all(1.0) - nz)
+    let glow = unit(field) * unit(field)
+    // Teal on the left turns to blue on the right, over charcoal.
+    let across = unit(x * all(0.38) + all(0.5))
+    let r = channel(all(0.03) + light * all(0.16) + shine * all(0.8) + rim * all(0.05), all(0.118) + glow * all(0.01), cover)
+    let g = channel(all(0.13) + light * (all(0.68) - across * all(0.32)) + shine * all(0.9) + rim * all(0.12), all(0.12) + glow * all(0.09), cover)
+    let b = channel(all(0.18) + light * (all(0.66) + across * all(0.2)) + shine * all(0.9) + rim * all(0.22), all(0.125) + glow * all(0.12), cover)
+    r + g * std.simd.u32x4.splat(256) + b * std.simd.u32x4.splat(65536) + std.simd.u32x4.splat(0xff00_0000)
+}
+
+/// Draws the frame at `seconds`. Returns false if the size does not match `pixels`, or the width
+/// is not a multiple of 4.
+pub fn render(seconds: f32, width: u32, height: u32, mut pixels: [u32]) -> bool {
+    render_with(seconds, width, height, Drop { x: 0.0, y: 0.0, r2: 0.0 }, mut pixels)
+}
+
+/// Like `render`, with one more drop that merges with the others.
+pub fn render_with(seconds: f32, width: u32, height: u32, guest: Drop, mut pixels: [u32]) -> bool {
+    let w = width.to_u64()
+    let h = height.to_u64()
+    if w == 0 || h == 0 || w % 4 != 0 || w * h != pixels.len() { return false }
+    let moving = drops_at(seconds)
+    let drops: [Drop; 13] = [guest; 13]
+    let count = if guest.r2 > 0.0 { DROPS + 1 } else { DROPS }
+    for i in 0..DROPS { drops[i] = moving[i] }
+    let scale = 2.0 / h.to_f32()
+    let half_w = w.to_f32() * 0.5
+    let half_h = h.to_f32() * 0.5
+    let step = std.simd.f32x4.from_array([0.5, 1.5, 2.5, 3.5])
+    for row in 0..h {
+        let y = all((row.to_f32() + 0.5 - half_h) * scale)
+        for quad in 0..w / 4 {
+            let col = quad * 4
+            let x = (all(col.to_f32() - half_w) + step) * all(scale)
+            std.simd.u32x4.store_slice(shade(x, y, drops[0..count]), mut pixels, row * w + col)
+        }
+    }
+    true
+}

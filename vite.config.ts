@@ -18,6 +18,8 @@ export default defineConfig({
   // Enable source map generation in production
   build: {
     sourcemap: true, // Generate source maps for production builds
+    // The front page is public/index.html, which is copied as it is.
+    rollupOptions: { input: 'classic.html' },
   },
   base: process.env.NODE_ENV === 'production' ? './' : '/', // Use absolute path in dev, relative in prod
 })

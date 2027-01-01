@@ -1,0 +1,42 @@
+/// The functions JavaScript calls. A slice crosses as a pointer and an element count.
+namespace documents
+
+const FAILED: i32 = -1
+
+/// Returns the number of pages, or -1 when the file cannot be read.
+@export("documents_pages")
+pub fn documents_pages(data: [u8]) -> i32 {
+    match (try count_pages(data)) { .Ok(n) => n.to_i32(), .Err(_) => FAILED }
+}
+
+/// Writes the joined PDF to `out` and returns its size. When `out` is too small nothing is
+/// written and the size is still returned, so call again with more room. Returns -1 on failure.
+@export("documents_join")
+pub fn documents_join(data: [u8], lengths: [u32], picks: [u8], mut out: [u8]) -> i32 {
+    let total: u64 = 0
+    for length in lengths { total += length.to_u64() }
+    if total != data.len() { return FAILED }
+    match (try std.bytes.to_str(picks)) {
+        .Err(_) => FAILED,
+        .Ok(text) => match (try join(data, lengths, text)) {
+            .Err(_) => FAILED,
+            .Ok(made) => {
+                if made.len() <= out.len() { for i in 0..made.len() { out[i] = made[i] } }
+                made.len().to_i32()
+            }
+        }
+    }
+}
+
+/// Keeps the exports in the module: a cdylib only includes what its entry function reaches.
+@export("documents_root")
+pub fn root(run: u32) -> u32 {
+    if run == 1 {
+        let data: [u8; 1] = [0]
+        let lengths: [u32; 1] = [1]
+        let out: [u8; 1] = [0]
+        let _ = documents_pages(data)
+        let _ = documents_join(data, lengths, data, mut out)
+    }
+    1
+}

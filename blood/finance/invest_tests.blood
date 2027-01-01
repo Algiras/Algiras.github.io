@@ -1,0 +1,50 @@
+namespace finance
+
+fn saver() -> Investing {
+    Investing { initial: 1000.0, monthly: 0.0, raise: 0.0, annual_return: 7.0, fee: 0.0, tax: 0.0, inflation: 0.0, years: 10 }
+}
+
+test "a yearly return compounds to exactly that return" {
+    let s: [f64; 6] = [0.0; 6]
+    let rows = Vec.filled<f64>(44, 0.0)
+    assert grow(saver(), mut s, mut rows) == 11
+    assert std.f64.abs(s[1] - 1967.1514) < 0.001
+    assert s[0] == 1000.0
+}
+
+test "fees, tax and inflation each take their part" {
+    let p = saver()
+    p.fee = 2.0
+    p.tax = 15.0
+    p.inflation = 3.0
+    let s: [f64; 6] = [0.0; 6]
+    let rows = Vec.filled<f64>(44, 0.0)
+    assert grow(p, mut s, mut rows) == 11
+    assert std.f64.abs(s[1] - 1628.8946) < 0.001
+    assert std.f64.abs(s[5] - 338.2568) < 0.001
+    assert std.f64.abs(s[2] - 94.3342) < 0.001
+    assert std.f64.abs(s[4] - 1534.5604 / 1.3439164) < 0.001
+}
+
+test "raising the monthly amount adds what it should" {
+    let p = saver()
+    p.initial = 0.0
+    p.monthly = 100.0
+    p.raise = 10.0
+    p.annual_return = 0.0
+    p.years = 2
+    let s: [f64; 6] = [0.0; 6]
+    let rows = Vec.filled<f64>(12, 0.0)
+    assert grow(p, mut s, mut rows) == 3
+    assert std.f64.abs(s[0] - 2520.0) < 0.001 && std.f64.abs(s[1] - 2520.0) < 0.001
+}
+
+test "a loss is not taxed" {
+    let p = saver()
+    p.annual_return = -5.0
+    p.tax = 20.0
+    let s: [f64; 6] = [0.0; 6]
+    let rows = Vec.filled<f64>(44, 0.0)
+    assert grow(p, mut s, mut rows) == 11
+    assert s[2] == 0.0 && s[3] == s[1]
+}

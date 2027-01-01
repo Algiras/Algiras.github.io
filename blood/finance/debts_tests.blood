@@ -1,0 +1,44 @@
+namespace finance
+
+struct Result { months: i32, interest: f64, first: f64, second: f64 }
+
+/// 1,000 at 20% and 500 at 5%.
+fn pay_two(extra: f64, order: u32, minimum: f64) -> Result {
+    let balances: [f64; 2] = [1000.0, 500.0]
+    let rates: [f64; 2] = [20.0, 5.0]
+    let minimums: [f64; 2] = [minimum, minimum]
+    let s: [f64; 1] = [0.0]
+    let cleared: [f64; 2] = [0.0; 2]
+    let totals = Vec.filled<f64>(601, 0.0)
+    let months = pay_debts(mut balances, rates, minimums, extra, order, mut s, mut cleared, mut totals)
+    Result { months, interest: s[0], first: cleared[0], second: cleared[1] }
+}
+
+test "highest rate first costs least" {
+    let rate = pay_two(100.0, HIGHEST_RATE, 50.0)
+    let small = pay_two(100.0, SMALLEST_DEBT, 50.0)
+    let least = pay_two(100.0, MINIMUMS, 50.0)
+    assert rate.interest < small.interest && small.interest < least.interest
+    assert rate.first < small.first && small.second < rate.second
+    assert rate.months < least.months
+}
+
+test "money freed by one debt goes to the next" {
+    // 200 a month against about 1,500 plus interest takes 8 months, not longer.
+    assert pay_two(100.0, HIGHEST_RATE, 50.0).months == 8
+}
+
+test "a minimum below the interest never clears the debt" {
+    assert pay_two(0.0, MINIMUMS, 10.0).months == 0
+}
+
+test "one debt matches the loan formula" {
+    let balances: [f64; 1] = [100000.0]
+    let s: [f64; 1] = [0.0]
+    let cleared: [f64; 1] = [0.0]
+    let totals = Vec.filled<f64>(601, 0.0)
+    let payment: [f64; 1] = [annuity(100000.0, 6.0, 360)]
+    let rate: [f64; 1] = [6.0]
+    assert pay_debts(mut balances, rate, payment, 0.0, HIGHEST_RATE, mut s, mut cleared, mut totals) == 360
+    assert std.f64.abs(s[0] - 115838.19) < 0.05
+}

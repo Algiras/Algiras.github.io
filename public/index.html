@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://*.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>Algimantas Krasauskas: software, books and money tools</title>
+  <meta name="description" content="Open-source developer tools, browser experiments, historical fiction, and free loan, retirement and PDF tools that keep your numbers and files on your device.">
+  <link rel="canonical" href="https://algiras.github.io/">
+  <meta property="og:title" content="Algimantas Krasauskas: software, books and money tools">
+  <meta property="og:description" content="Developer tools, browser experiments, historical fiction, and free loan, investing, retirement and PDF tools.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://algiras.github.io/">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#1e1f20" media="(prefers-color-scheme: dark)">
+  <meta name="robots" content="max-image-preview:large">
+  <meta property="og:site_name" content="Algimantas Krasauskas">
+  <script src="site/old-links.js"></script>
+  <meta property="og:image" content="https://algiras.github.io/share/home.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://algiras.github.io/#me", "name": "Algimantas Krasauskas", "url": "https://algiras.github.io/", "image": "https://algiras.github.io/images/profile.jpg", "jobTitle": "Software engineer and author", "sameAs": ["https://github.com/Algiras", "https://www.linkedin.com/in/asimplek", "https://www.goodreads.com/author/show/73059719.Algimantas_Krasauskas", "https://www.amazon.com/author/algimantas-krasauskas"]}, {"@type": "WebSite", "name": "Algimantas Krasauskas", "url": "https://algiras.github.io/", "author": {"@id": "https://algiras.github.io/#me"}}]}</script>
+  <link rel="stylesheet" href="site/style.css">
+</head>
+<body>
+  <header class="hero">
+    <canvas id="film" width="960" height="540" aria-hidden="true"></canvas>
+    <div>
+      <nav class="bar" aria-label="Main">
+        <a class="name" href="./" aria-current="page">Algimantas Krasauskas</a>
+        <a href="#toolbox">Tools</a>
+        <a href="#work">Work</a>
+        <a href="#books">Books</a>
+        <a href="classic.html#/research">Research</a>
+        <a href="classic.html#/about">About</a>
+      </nav>
+      <div class="intro">
+        <h1><span>I build tools</span> <span>and write books.</span></h1>
+        <p>I am a software engineer and author in Vilnius. Here you will find developer tools, games that run in your browser, a six-book saga of medieval Lithuania, and calculators for the big money decisions.</p>
+        <button class="film" id="motion" type="button" hidden>Pause the background</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section aria-labelledby="toolbox" style="margin-top: 2.5rem">
+      <h2 id="toolbox">Money and document tools</h2>
+      <p class="soft">Free, without an account. What you enter stays in your browser.</p>
+      <div class="cards">
+        <a class="card wide" href="lithuania.html"><span class="art" id="art-lithuania" aria-hidden="true"></span><span class="words"><b>Taxes and fees in Lithuania</b><span>Second homes, renting out, shares, pay, childcare leave, losing a job and more. Every rule links to its official source.</span></span></a>
+        <a class="card" href="loans.html"><span class="art" id="art-loans" aria-hidden="true"></span><b>Loans</b><span>Euribor or fixed, paying extra, switching banks, and the lending limits in Lithuania.</span></a>
+        <a class="card" href="rent-or-buy.html"><span class="art" id="art-buy" aria-hidden="true"></span><b>Rent or buy</b><span>Which leaves you richer, and after how many years.</span></a>
+        <a class="card" href="invest.html"><span class="art" id="art-invest" aria-hidden="true"></span><b>Invest</b><span>What saving every month grows to after fees, tax and inflation.</span></a>
+        <a class="card" href="retire.html"><span class="art" id="art-retire" aria-hidden="true"></span><b>Retirement</b><span>Your plan in 4,000 possible futures, with pensions in 29 countries.</span></a>
+        <a class="card" href="debts.html"><span class="art" id="art-debts" aria-hidden="true"></span><b>Debts</b><span>Which debt to pay first, and the month each one ends.</span></a>
+        <a class="card" href="documents.html"><span class="art" id="art-documents" aria-hidden="true"></span><b>Documents</b><span>Join PDFs, pick pages, and turn photos into a PDF. Files never leave your device.</span></a>
+      </div>
+    </section>
+
+    <section aria-labelledby="tools">
+      <h2 id="tools">What would a home loan cost today?</h2>
+      <p class="soft"><span id="source">Loading this month's rates.</span> <a href="https://data.ecb.europa.eu/data/datasets/FM/FM.M.U2.EUR.RT.MM.EURIBOR6MD_.HSTA">See the data</a></p>
+      <div class="quick">
+        <form id="quick">
+          <label>Country <select name="country"></select></label>
+          <div class="pair">
+            <label>Loan, € <input name="amount" type="number" min="1000" max="10000000" step="any" required inputmode="decimal"></label>
+            <label>Years <input name="years" type="number" min="1" max="40" step="1" required inputmode="numeric"></label>
+          </div>
+        </form>
+        <div aria-live="polite">
+          <div class="figure" id="payment">…</div>
+          <p id="explain"></p>
+          <p><a href="loans.html">Compare your loan options</a></p>
+        </div>
+      </div>
+      <p class="notice" id="notice" role="status"></p>
+      <h3 style="margin-top: 2rem">Ten years of 6-month Euribor</h3>
+      <div class="chart wide" id="euribor"></div>
+      <h3 style="margin-top: 2.4rem">New home loan rates across the euro area</h3>
+      <p class="soft" id="rates-note"></p>
+      <ul class="two" id="rates"></ul>
+    </section>
+
+    <section id="work" aria-labelledby="ai">
+      <h2 id="ai">Tools for developers and AI agents</h2>
+      <ul class="list">
+        <li><b>skillz</b><p>An MCP server that lets an AI write, keep and run its own tools while it works.</p><span class="links"><a href="https://algiras.github.io/skillz/">Site</a><a href="https://github.com/Algiras/skillz">Code</a></span></li>
+        <li><b>RustyPageIndex</b><p>Searches long documents by their table of contents instead of a vector database.</p><span class="links"><a href="https://github.com/Algiras/rusty-pageindex">Code</a></span></li>
+        <li><b>Debugium</b><p>A debugger in the browser for eight languages that Claude can drive too.</p><span class="links"><a href="https://algiras.github.io/debugium/">Site</a><a href="https://github.com/Algiras/debugium">Code</a></span></li>
+        <li><b>SCOUT</b><p>Renews an AI agent's access without giving any single part all the secrets. Paper, Rust code and machine-checked proofs.</p><span class="links"><a href="https://github.com/Algiras/scout-proofs">Code</a></span></li>
+        <li><b>RKnowledge</b><p>Turns documents into a graph of ideas and how they connect.</p><span class="links"><a href="https://algiras.github.io/RKnowledge/">Site</a><a href="https://github.com/Algiras/RKnowledge">Code</a></span></li>
+        <li><b>engram</b><p>Gives Claude Code a memory of past conversations.</p><span class="links"><a href="https://algiras.github.io/engram/">Site</a><a href="https://github.com/Algiras/engram">Code</a></span></li>
+        <li><b>ak-coder</b><p>A coding agent for the terminal that works with local or cloud models.</p><span class="links"><a href="https://algiras.github.io/ak-coder/">Site</a><a href="https://github.com/Algiras/ak-coder">Code</a></span></li>
+        <li><b>EmbedEval</b><p>Checks the output of language models with pass or fail tests on real traces.</p><span class="links"><a href="https://algiras.github.io/embedeval/">Site</a><a href="https://github.com/Algiras/embedeval">Code</a></span></li>
+        <li><b>netmon</b><p>Spots odd network connections on a Mac with a local model. Nothing is sent to a cloud.</p><span class="links"><a href="https://algiras.github.io/netmon/">Site</a><a href="https://github.com/Algiras/netmon">Code</a></span></li>
+        <li><b>Clean Docs</b><p>Finds broken links and broken code samples in documentation.</p><span class="links"><a href="https://algiras.github.io/clean-docs/">Site</a><a href="https://github.com/Algiras/clean-docs">Code</a></span></li>
+        <li><b>Enable Banking MCP</b><p>Connects AI assistants to the Enable Banking service.</p><span class="links"><a href="https://algiras.github.io/enable-banking-mcp/">Site</a><a href="https://github.com/Algiras/enable-banking-mcp">Code</a></span></li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="play">
+      <h2 id="play">Things to play with</h2>
+      <ul class="list">
+        <li><b>Walker</b><p>A tower-defence game you command with your voice. Speech recognition runs in your browser.</p><span class="links"><a href="https://algiras.github.io/walker/">Play</a></span></li>
+        <li><b>EconSim</b><p>Learn economics by breaking a small economy.</p><span class="links"><a href="https://algiras.github.io/ecomsim/">Play</a></span></li>
+        <li><b>Akotchi</b><p>A pixel-art pet to feed, play with and keep alive.</p><span class="links"><a href="classic.html#/games/akotchi">Play</a></span></li>
+        <li><b>KittenTTS JS</b><p>Turns text into speech on your own device.</p><span class="links"><a href="https://algiras.github.io/kitten-tts-js/">Try it</a><a href="https://github.com/Algiras/kitten-tts-js">Code</a></span></li>
+        <li><b>Economic Crises Explained</b><p>Seventeen crises over three centuries: what happened and why.</p><span class="links"><a href="https://algiras.github.io/economic-crises/">Read</a></span></li>
+        <li><b>Drops</b><p>The film at the top of this page, with a timeline. Every frame is calculated as you watch.</p><span class="links"><a href="drops/index.html">Watch</a></span></li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="earlier">
+      <h2 id="earlier">Also on this site</h2>
+      <ul class="list">
+        <li><b>Markdown to PDF</b><p>Write in Markdown and save it as a PDF.</p><span class="links"><a href="classic.html#/documents/markdown-to-pdf">Open</a></span></li>
+        <li><b>Investment tracker</b><p>Keep a record of what you own and how it does.</p><span class="links"><a href="classic.html#/finance/investment-tracker">Open</a></span></li>
+        <li><b>Earlier calculators</b><p>The first versions, including return on investment.</p><span class="links"><a href="classic.html#/finance">Open</a></span></li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="lithuanian">
+      <h2 id="lithuanian">For the Lithuanian language</h2>
+      <ul class="list">
+        <li><b lang="lt">Miego Pasakos</b><p>Calm Lithuanian bedtime stories for children aged 3 to 7.</p><span class="links"><a href="https://miegopasakos.lt/">Listen</a></span></li>
+        <li><b>kirtis</b><p>Places stress marks on Lithuanian words and checks them in recorded speech.</p><span class="links"><a href="https://github.com/Algiras/kirtis">Code</a></span></li>
+        <li><b>lietuva-lex</b><p>An explorer for the many forms a Lithuanian word can take.</p><span class="links"><a href="https://algiras.github.io/lietuva-lex/">Explore</a></span></li>
+      </ul>
+    </section>
+
+    <section id="books" aria-labelledby="writing">
+      <h2 id="writing">Books</h2>
+      <p>The Iron Wolf Saga follows Lithuania through the 14th and 15th centuries in six books. The Lithuanian edition is free to read here.</p>
+      <ul class="list">
+        <li><b>The Iron Wolf Saga</b><p>Six books of historical dark fantasy.</p><span class="links"><a href="https://algiras.github.io/wolf-saga/" lang="lt">Skaityti lietuviškai</a><a href="https://www.amazon.com/dp/B0HNF6PB67">Book 1 in English</a><a href="https://www.youtube.com/watch?v=7FTLqyPXSr0">Audiobook</a></span></li>
+        <li><b>So You Think You Can Build a Country?</b><p>A book on governance and statecraft.</p><span class="links"><a href="https://www.amazon.com/dp/B0HQWQ85GW">Amazon</a></span></li>
+        <li><b>Complex Parenting</b><p>A guide to raising teenagers who have both bipolar disorder and autism or ADHD.</p><span class="links"><a href="https://algiras.github.io/complex-parenting/">Read</a></span></li>
+      </ul>
+      <p><a href="author/index.html">All books on the author page</a></p>
+    </section>
+  </main>
+
+  <footer>
+    <p><a href="mailto:kras.algim@gmail.com">kras.algim@gmail.com</a></p>
+    <nav class="links" aria-label="Profiles and privacy"><a rel="me" href="https://github.com/Algiras">GitHub</a><a rel="me" href="https://www.linkedin.com/in/asimplek">LinkedIn</a><a rel="me" href="https://www.goodreads.com/author/show/73059719.Algimantas_Krasauskas">Goodreads</a><a rel="me" href="https://www.amazon.com/author/algimantas-krasauskas">Amazon</a><a href="privacy.html">Privacy and terms</a></nav>
+    <div id="data"></div>
+  </footer>
+  <script type="module" src="site/home.js"></script>
+</body>
+</html>

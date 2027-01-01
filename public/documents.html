@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>Join PDFs and photos without uploading them</title>
+  <meta name="description" content="Join PDFs, pick or reorder pages and turn photos into a PDF. Everything happens on your device.">
+  <link rel="canonical" href="https://algiras.github.io/documents.html">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#1e1f20" media="(prefers-color-scheme: dark)">
+  <meta name="robots" content="max-image-preview:large">
+  <meta property="og:title" content="Join PDFs and photos without uploading them">
+  <meta property="og:description" content="Join PDFs, pick or reorder pages and turn photos into a PDF. Everything happens on your device.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://algiras.github.io/documents.html">
+  <meta property="og:image" content="https://algiras.github.io/share/home.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="og:site_name" content="Algimantas Krasauskas">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Join PDFs and photos without uploading them", "description": "Join PDFs, pick or reorder pages and turn photos into a PDF. Everything happens on your device.", "url": "https://algiras.github.io/documents.html", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "browserRequirements": "Needs WebAssembly", "isAccessibleForFree": true, "inLanguage": "en", "offers": {"@type": "Offer", "price": 0, "priceCurrency": "EUR"}, "author": {"@type": "Person", "@id": "https://algiras.github.io/#me", "name": "Algimantas Krasauskas", "url": "https://algiras.github.io/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://algiras.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Join PDFs and photos without uploading them", "item": "https://algiras.github.io/documents.html"}]}]}</script>
+  <link rel="stylesheet" href="site/style.css">
+</head>
+<body>
+  <nav class="bar" aria-label="Main">
+    <a class="name" href="index.html">Algimantas Krasauskas</a>
+    <a href="loans.html">Loans</a>
+    <a href="rent-or-buy.html">Rent or buy</a>
+    <a href="invest.html">Invest</a>
+    <a href="retire.html">Retirement</a>
+    <a href="debts.html">Debts</a>
+    <a href="lithuania.html">Lithuania</a>
+    <a href="documents.html" aria-current="page">Documents</a>
+  </nav>
+  <main>
+    <h1>Put documents together</h1>
+    <p>Join PDFs, keep only the pages you need, or turn photos of a contract into one PDF. Your files stay on your device: this page is blocked from sending anything to another website.</p>
+
+    <div class="drop" id="drop">
+      <label class="button main" for="picker" style="display: inline-flex; align-items: center; font-size: 1rem">Choose PDFs or photos</label>
+      <input id="picker" type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp" style="position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; opacity: 0">
+      <span class="soft">or drop them here</span>
+    </div>
+    <p id="status" role="status"></p>
+
+    <ul class="files" id="files" aria-label="Files in order"></ul>
+    <div id="finish" hidden>
+      <div class="row">
+        <button class="main" id="make" type="button">Make one PDF</button>
+        <button id="clear" type="button">Start over</button>
+      </div>
+      <p class="small soft">For pages, write something like 1-3, 7. Pages come out in the order you write them. Leave it empty to keep them all.</p>
+    </div>
+    <p class="small soft" style="margin-top: 3rem">PDFs locked with a password cannot be opened. Form fields, bookmarks and digital signatures may not survive, so keep the original of anything signed.</p>
+  </main>
+  <footer>
+    <p>Files are never saved by this page. Closing it forgets them. Visits here are not counted.</p>
+    <nav class="links" aria-label="Profiles and privacy"><a rel="me" href="https://github.com/Algiras">GitHub</a><a rel="me" href="https://www.linkedin.com/in/asimplek">LinkedIn</a><a rel="me" href="https://www.goodreads.com/author/show/73059719.Algimantas_Krasauskas">Goodreads</a><a rel="me" href="https://www.amazon.com/author/algimantas-krasauskas">Amazon</a><a href="privacy.html">Privacy and terms</a></nav>
+  </footer>
+  <script type="module" src="site/documents.js"></script>
+</body>
+</html>

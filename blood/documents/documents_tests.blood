@@ -1,0 +1,15 @@
+namespace documents
+
+test "a file that is not a PDF is refused" {
+    let data = std.bytes.of_str("not a pdf")
+    let lengths: [u32; 1] = [9]
+    let out: [u8; 16] = [0; 16]
+    assert documents_pages(data) == -1
+    assert documents_join(data, lengths, std.bytes.of_str("1"), mut out) == -1
+}
+
+test "sizes that do not add up are refused" {
+    let lengths: [u32; 1] = [100]
+    let out: [u8; 1] = [0]
+    assert documents_join(std.bytes.of_str("abc"), lengths, std.bytes.of_str("1"), mut out) == -1
+}

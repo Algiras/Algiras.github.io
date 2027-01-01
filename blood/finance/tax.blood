@@ -1,0 +1,18 @@
+/// Taxes charged in bands, where each rate applies only to the part inside its band.
+namespace finance
+
+/// `starts` holds where each band begins, lowest first, and `rates` its rate in percent.
+/// Returns -1 for bad inputs.
+pub fn banded_tax(amount: f64, starts: [f64], rates: [f64]) -> f64 {
+    let n = starts.len()
+    if n == 0 || rates.len() != n || !(amount >= 0.0 && amount <= 1.0e12) { return -1.0 }
+    let tax: f64 = 0.0
+    for i in 0..n {
+        if !(starts[i] >= 0.0) || !(rates[i] >= 0.0 && rates[i] <= 100.0) { return -1.0 }
+        if i > 0 && !(starts[i] > starts[i - 1]) { return -1.0 }
+        if amount <= starts[i] { continue }
+        let top = if i + 1 < n { std.f64.min(amount, starts[i + 1]) } else { amount }
+        tax = tax + (top - starts[i]) * rates[i] / 100.0
+    }
+    tax
+}

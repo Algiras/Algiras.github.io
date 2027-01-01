@@ -1,0 +1,88 @@
+/// Several debts paid together, month by month.
+namespace finance
+
+/// Pay the highest rate first.
+pub const HIGHEST_RATE: u32 = 0
+/// Pay the smallest debt first.
+pub const SMALLEST_DEBT: u32 = 1
+/// Pay only the minimums, and nothing more when a debt is gone.
+pub const MINIMUMS: u32 = 2
+
+pub const MAX_DEBTS: u64 = 10
+pub const MAX_DEBT_MONTHS: u64 = 600
+
+fn is_valid_debts(balances: [f64], rates: [f64], minimums: [f64], extra: f64) -> bool {
+    let n = balances.len()
+    if n == 0 || n > MAX_DEBTS || rates.len() != n || minimums.len() != n || !(extra >= 0.0) { return false }
+    for i in 0..n {
+        if !(balances[i] > 0.0 && balances[i] <= 1.0e12) || !(rates[i] >= 0.0 && rates[i] <= 1000.0) || !(minimums[i] >= 0.0) { return false }
+    }
+    true
+}
+
+/// The debt the spare money goes to, or `balances.len()` when none is left.
+fn target(balances: [f64], rates: [f64], order: u32) -> u64 {
+    let best = balances.len()
+    for i in 0..balances.len() {
+        if balances[i] <= 0.0 { continue }
+        if best == balances.len() { best = i; continue }
+        let better = if order == SMALLEST_DEBT { balances[i] < balances[best] } else { rates[i] > rates[best] }
+        if better { best = i }
+    }
+    best
+}
+
+/// Empties `balances`. Writes the month each debt is cleared to `cleared`, the total still owed
+/// after each month to `totals` (starting with today), and the interest to `summary[0]`.
+/// Returns the number of months, 0 if the debts are not gone in 50 years, or -1 for bad inputs.
+pub fn pay_debts(
+    mut balances: [f64], rates: [f64], minimums: [f64], extra: f64, order: u32,
+    mut summary: [f64], mut cleared: [f64], mut totals: [f64],
+) -> i32 {
+    if !is_valid_debts(balances, rates, minimums, extra) || order > MINIMUMS { return -1 }
+    let n = balances.len()
+    if summary.len() < 1 || cleared.len() < n || totals.len() <= MAX_DEBT_MONTHS { return -1 }
+    let budget: f64 = extra
+    let owed: f64 = 0.0
+    for i in 0..n {
+        budget = budget + minimums[i]
+        owed = owed + balances[i]
+        cleared[i] = 0.0
+    }
+    totals[0] = owed
+    let interest_total: f64 = 0.0
+    for month in 1..=MAX_DEBT_MONTHS {
+        let spare: f64 = budget
+        for i in 0..n {
+            if balances[i] <= 0.0 { continue }
+            let interest = balances[i] * rates[i] / 1200.0
+            interest_total = interest_total + interest
+            let paid = std.f64.min(minimums[i], balances[i] + interest)
+            balances[i] = balances[i] + interest - paid
+            spare = spare - paid
+        }
+        if order != MINIMUMS {
+            for _ in 0..n {
+                let to = target(balances, rates, order)
+                if to == n { break }
+                let paid = std.f64.min(spare, balances[to])
+                balances[to] = balances[to] - paid
+                spare = spare - paid
+                if spare <= 0.0 { break }
+            }
+        }
+        owed = 0.0
+        for i in 0..n {
+            // Less than a hundredth of a cent is rounding.
+            if balances[i] < 0.0001 {
+                if cleared[i] == 0.0 { cleared[i] = month.to_f64() }
+                balances[i] = 0.0
+            }
+            owed = owed + balances[i]
+        }
+        totals[month] = owed
+        summary[0] = interest_total
+        if owed == 0.0 { return month.to_i32() }
+    }
+    0
+}

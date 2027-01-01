@@ -1,0 +1,85 @@
+namespace finance
+
+fn home() -> Loan {
+    Loan { principal: 100000.0, months: 360, linear: false, extra: 0.0, lump: 0.0, lump_month: 0, shorten: true }
+}
+
+struct Paid { months: i32, interest: f64, first: f64, highest: f64 }
+
+fn pay(l: Loan, rate: f64) -> Paid {
+    let rates = Vec.filled<f64>(600, rate)
+    let balances = Vec.filled<f64>(601, 0.0)
+    let payments = Vec.filled<f64>(600, 0.0)
+    let s: [f64; 4] = [0.0; 4]
+    let months = repay(l, rates, mut s, mut balances, mut payments)
+    let sum: f64 = 0.0
+    for p in payments { sum = sum + p }
+    // Every cent paid is either loan or interest.
+    if months > 0 { assert std.f64.abs(sum - s[3]) < 0.01 }
+    Paid { months, interest: s[0], first: s[1], highest: s[2] }
+}
+
+test "matches the textbook mortgage payment" {
+    let p = pay(home(), 6.0)
+    assert p.months == 360
+    assert std.f64.abs(p.first - 599.5505) < 0.001
+    assert std.f64.abs(p.interest - 115838.19) < 0.05
+}
+
+test "a zero rate costs nothing" {
+    let p = pay(home(), 0.0)
+    assert p.months == 360 && p.interest == 0.0
+    assert std.f64.abs(p.first - 277.7778) < 0.001
+}
+
+test "linear repayment starts higher and costs less" {
+    let l = home()
+    l.linear = true
+    let p = pay(l, 6.0)
+    assert std.f64.abs(p.first - 777.7778) < 0.001
+    assert std.f64.abs(p.interest - 90250.0) < 0.01
+}
+
+test "keeping the payment after a lump sum finishes sooner" {
+    let l = home()
+    l.lump = 20000.0
+    l.lump_month = 12
+    let shorter = pay(l, 6.0)
+    l.shorten = false
+    let lower = pay(l, 6.0)
+    assert shorter.months < 300 && lower.months == 360
+    assert shorter.interest < lower.interest
+    assert lower.interest < pay(home(), 6.0).interest
+}
+
+test "a later rate rise raises the payment" {
+    let rates = Vec.filled<f64>(360, 3.0)
+    for m in 60..360u64 { rates[m] = 5.0 }
+    let balances = Vec.filled<f64>(361, 0.0)
+    let payments = Vec.filled<f64>(360, 0.0)
+    let s: [f64; 4] = [0.0; 4]
+    assert repay(home(), rates, mut s, mut balances, mut payments) == 360
+    assert payments[59] < payments[60]
+    assert std.f64.abs(s[2] - payments[60]) < 0.001
+}
+
+test "paying extra never costs more" (seed: u64, mut random: std.Tape) {
+    let l = home()
+    l.months = 12 + random.pick(480)
+    l.linear = random.pick(2) == 0
+    l.shorten = random.pick(2) == 0
+    let rate = random.pick(120).to_f64() / 10.0
+    let plain = pay(l, rate)
+    l.extra = random.pick(2000).to_f64()
+    let more = pay(l, rate)
+    assert more.months <= plain.months
+    assert more.interest <= plain.interest + 0.01
+}
+
+test "the largest loan costs exactly the payment" {
+    assert std.f64.abs(annuity(largest_loan(800.0, 4.37, 360), 4.37, 360) - 800.0) < 0.0001
+}
+
+test "rejects rates that are missing or negative" {
+    assert pay(home(), -1.0).months == -1
+}

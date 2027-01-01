@@ -1,0 +1,9 @@
+/// A small film engine for the browser: a frame depends only on its time. No host imports.
+Package {
+    name: "film"
+    version: "0.1.0"
+    src: "."
+    entry: "film.root"
+    caps: []
+    ffi: Ffi { symbols: ["film_*"] }
+}

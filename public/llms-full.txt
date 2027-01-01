@@ -1,0 +1,456 @@
+# Algimantas Krasauskas
+
+> Open-source developer tools, browser experiments, historical fiction, and free loan, retirement and PDF tools that keep your numbers and files on your device.
+
+The calculators run in the browser with WebAssembly, need no account, and send no numbers anywhere. They give estimates, not financial, tax or legal advice.
+
+To give someone a calculator that is already filled in, put the fields after the `#`:
+
+- `https://algiras.github.io/loans.html#price=150000&down=30000&years=25`
+- `https://algiras.github.io/lithuania.html#rent?rent=600&homes=1&licence=400` (this page has several calculators, so the name comes first)
+
+Fields you leave out keep their starting value. The page says that the numbers came from a link, and does not replace the ones a visitor saved.
+
+## Tax and benefit calculators for Lithuania, 2027
+
+https://algiras.github.io/lithuania.html
+
+Calculators for taxes and benefits in Lithuania: homes, rent, shares, pay, self-employment, childcare leave, unemployment, pensions and cars, with official sources.
+
+### Yearly tax on homes
+
+https://algiras.github.io/lithuania.html#homes
+
+Since 2026, homes other than your main one are taxed once their total value passes €50,000. The main home is free up to at least €450,000.
+
+#### Fields
+
+- `main`: Your main home, €. Takes a number from 0 to 100000000.
+- `others`: All other homes, garages and garden houses, €. Takes a number from 0 to 100000000.
+- `owners`: Owners, in equal shares. Takes `1` (One), `2` (Two).
+- `mainRate`: Main home rate, %. Takes a number from 0.1 to 1.
+
+#### Good to know
+
+- Use the taxable value from the Centre of Registers, not the market price. Your council sets the main home rate, from 0.1% to 1%.
+- The tax authority fills in the declaration by 1 March, and you pay by 15 March for the year before. Nothing is due when the tax is €5 or less. A home counts as your main one when you are registered as living there. Business premises, abandoned buildings and land have other rates.
+
+#### Sources
+
+- [Tax authority: rates for homes from 2026](https://www.vmi.lt/evmi/kokie-gyventoju-nekilnojamojo-turto-mokescio-tarifai-taikomi-apskaiciuojant-nekilnojamojo-turto-mokesti-uz-2026-m.-ir-velesnius-mokestinius-laikotarpius-)
+- [Tax authority: worked examples](https://www.vmi.lt/evmi/5722)
+- [Tax authority: all tax changes from 2026 (PDF)](https://www.vmi.lt/evmi/documents/20142/391071/Mokes%C4%8Di%C5%B3+%C4%AFstatymo+pakeitimai+nuo+2026-01-01.pdf/1307ac05-9e3f-279f-c364-95f4a2f49298)
+
+### Costs of buying a home
+
+https://algiras.github.io/lithuania.html#buy
+
+What the notary and the register charge, so you know how much cash to have ready.
+
+#### Fields
+
+- `price`: Price, €. Takes a number from 1000 to 100000000.
+- `loan`: Loan, €. Takes a number from 0 to 100000000.
+- `objects`: What you are buying. Takes `1` (A flat), `2` (A house with land).
+- `other`: Other costs, €. Takes a number from 0 to 10000000.
+
+#### Good to know
+
+- Other costs could be the valuation your bank asks for, an agent, or moving.
+- Notary fees include 21% VAT. Small extras, such as register extracts, are not included. Buyer and seller agree who pays the notary; this assumes you do.
+
+#### Sources
+
+- [Government resolution 498: notary fees, in force from May 2026](https://www.e-tar.lt/portal/lt/legalAct/36a387f0170b11ee9f7ec2ffce8b47bc/asr)
+- [Centre of Registers: registration prices](https://www.registrucentras.lt/p/nt-registravimo-ikainiai)
+
+### Tax when you sell property
+
+https://algiras.github.io/lithuania.html#sell
+
+Your own home can be free of tax. Otherwise the gain is taxed.
+
+#### Fields
+
+- `case`: Which fits you?. Takes `long` (I owned it for more than 5 years), `lived` (I was registered as living there for the last 2 years), `next` (Registered there for less than 2 years, and the money buys my next home within a year), `short` (None of these).
+- `bought`: You paid, €. Takes a number from 0 to 100000000.
+- `sold`: You sell for, €. Takes a number from 0 to 100000000.
+- `costs`: Notary and register costs, €. Takes a number from 0 to 10000000.
+- `other`: Your other income that year, €. Takes a number from 0 to 100000000.
+
+#### Good to know
+
+- Other income means taxed income such as a salary, before tax. It can push part of the gain into a higher rate.
+- Property you inherited or were given has its own rules for the purchase price. If only part of the money goes into your next home, only that part is free of tax.
+
+#### Sources
+
+- [Tax authority: how sales are taxed, with 2027 limits](https://www.vmi.lt/evmi/kaip-apmokestinamos-nekilnojamojo-turto-pardavimo-pajamos-)
+- [Tax authority: the 5-year rule](https://www.vmi.lt/evmi/5726)
+- [Tax authority: worked examples of mixed income, pages 7 to 17 (PDF)](https://www.vmi.lt/evmi/documents/20142/391071/Mokes%C4%8Di%C5%B3+%C4%AFstatymo+pakeitimai+nuo+2026-01-01.pdf/1307ac05-9e3f-279f-c364-95f4a2f49298)
+- [Tax authority: income tax law with comments, article 17, points 53 and 54 (PDF)](https://www.vmi.lt/evmi/documents/20142/391224/GPM+aktualus+komentaras+%28aktuali+redakcija+2026-10-13%29+.pdf/541c2138-7e9c-3e99-33bf-fc547c5cdc28)
+
+### Renting out a home
+
+https://algiras.github.io/lithuania.html#rent
+
+Pay income tax on the rent, or a fixed price for a business licence. See which costs less.
+
+#### Fields
+
+- `rent`: Rent from all your homes, € a month. Takes a number from 0 to 1000000.
+- `homes`: Homes you rent out. Takes a number from 1 to 100.
+- `licence`: Licence for one home, € a year. Takes a number from 0 to 100000.
+- `other`: Your other income that year, €. Takes a number from 0 to 100000000.
+
+#### Good to know
+
+- Each council sets its own licence price. Kaunas asks €400 a year for a home in Kaunas, so start there and enter your own.
+- The licence is only for renting to people, not to companies, and covers up to €50,000 of rent a year. Anything above that is taxed as income. Assumes you rent all year. Without a licence, tax is on the whole rent: repairs and loan interest are not taken off.
+
+#### Sources
+
+- [Tax authority: how rent from homes is taxed, with 2027 limits](https://www.vmi.lt/evmi/kaip-apmokestinamos-gyvenamosios-paskirties-nekilnojamojo-turto-nuomos-pajamos-)
+- [Income tax law: article 6, parts 2, 3 and 5](https://www.e-tar.lt/portal/lt/legalAct/TAR.C677663D2202/asr)
+- [Kaunas council: licence prices, activity 051 (Word file)](https://www.kaunas.lt/wp-content/uploads/sites/13/2015/07/T-238-priedas-1-kainos.docx)
+- [Sodra: contributions with a business licence](https://sodra.lt/imokos/turiu-verslo-liudijima)
+
+### Selling shares and funds
+
+https://algiras.github.io/lithuania.html#shares
+
+The same gain can be taxed in two ways: sold from an ordinary account, or taken out of an investment account.
+
+#### Fields
+
+- `gain`: Your gain this year, €. Takes a number from 0 to 100000000.
+- `held`: You held them for. Takes `short` (Less than 5 years), `long` (5 years or more (shares only)).
+- `other`: Your other income that year, €. Takes a number from 0 to 100000000.
+
+#### Good to know
+
+- The gain is what you sold for, minus what you paid and the fees.
+- In an investment account you can buy and sell freely: tax comes only when you take out more than you put in. The result shows taking out the whole gain. The first €500 of gain is free only outside that account. Dividends are taxed separately, at 15%.
+
+#### Sources
+
+- [Tax authority: how sales of shares and funds are taxed, with 2027 limits](https://www.vmi.lt/evmi/kaip-apmokestinamos-finansini%C5%B3-priemoni%C5%B3-pardavimo-pajamos-)
+- [Tax authority: the 5-year rule for shares](https://www.vmi.lt/evmi/5737)
+- [Tax authority: questions about the investment account](https://www.vmi.lt/evmi/5552)
+- [Income tax law: articles 6, 12-1 and 17 (point 30)](https://www.e-tar.lt/portal/lt/legalAct/TAR.C677663D2202/asr)
+
+### Pay after tax
+
+https://algiras.github.io/lithuania.html#pay
+
+What reaches your account each month, and what your job costs the employer.
+
+#### Fields
+
+- `gross`: Pay before tax, € a month. Takes a number from 1 to 12610.
+- `children`: Children you claim for. Takes a number from 0 to 15.
+- `saving`: I save 3% in a pension fund. Takes `true` or `false`.
+
+#### Good to know
+
+- Assumes one job, the same pay all year and a permanent contract. The tax relief for children is new in 2027: one parent claims it in the yearly declaration. The employer can owe more when pay is below the minimum wage.
+
+#### Sources
+
+- [Sodra: contributions for employees in 2027](https://sodra.lt/imoku-tarifai/imoku-tarifai-taikomi-uz-samdomus-darbuotojus)
+- [Tax authority: rates, tax-free amount and child relief (PDF)](https://www.vmi.lt/evmi/documents/20142/737112/final_informacinis_GPMmet%C5%B3.pdf)
+- [Tax authority: relief for parents from 2027](https://www.vmi.lt/evmi/nuo-2027-m.-lengvatos-vaikus-auginantiems-tevams)
+- [Government resolution: minimum wage in 2027](https://e-seimas.lrs.lt/rs/legalact/TAD/be209fe1753d11f1a305c23ba1643967/)
+- [Ministry of Social Security: what changes in 2027](https://socmin.lrv.lt/lt/naujienos/kaip-gyvensime-2027-metais-dides-dirbanciuju-pajamos-pensijos-ir-socialines-ismokos-stipres-parama-seimoms-YAY/)
+
+### Self-employed
+
+https://algiras.github.io/lithuania.html#self
+
+Individual activity under a certificate, over a whole year.
+
+#### Fields
+
+- `income`: Income, € a year. Takes a number from 0 to 129000.
+- `method`: Costs. Takes `flat` (Flat 30%, no receipts), `real` (My real costs).
+- `costs`: Real costs, € a year. Takes a number from 0 to 129000.
+- `children`: Children you claim for. Takes a number from 0 to 15.
+- `saving`: I save 3% in a pension fund. Takes `true` or `false`.
+
+#### Good to know
+
+- Assumes this is your only income and you are insured all year. Health cover is never less than the amount on the minimum wage. The relief for children is new in 2027: one parent claims it, either here or against a salary, and it is smaller when your profit is under 12 minimum wages. VAT and business licences are not covered.
+
+#### Sources
+
+- [Sodra: contributions for the self-employed in 2027](https://sodra.lt/imoku-tarifai/imoku-tarifai-taikomi-savarankiskai-dirbantiems-asmenims)
+- [Tax authority: worked examples for individual activity](https://www.vmi.lt/evmi/5725)
+- [Tax authority: relief for parents from 2027](https://www.vmi.lt/evmi/nuo-2027-m.-lengvatos-vaikus-auginantiems-tevams)
+- [Income tax law in force from 2027, article 18-2](https://www.e-tar.lt/portal/lt/legalAct/TAR.C677663D2202/asr)
+- [Tax authority: the flat 30% and income tax rates (PDF)](https://www.vmi.lt/evmi/documents/20142/737112/final_informacinis_GPMmet%C5%B3.pdf)
+
+### If you lose your job
+
+https://algiras.github.io/lithuania.html#jobless
+
+The benefit has a fixed part and a part based on your pay. It gets smaller every three months and lasts up to nine.
+
+#### Fields
+
+- `pay`: Your average pay before tax, € a month. Takes a number from 0 to 1000000.
+
+#### Good to know
+
+- Sodra takes the average of 30 months. A month without insured pay lowers it.
+- You need 12 months of unemployment insurance in the last 30, and to register with the Employment Service. These amounts are for people who register in 2027.
+
+#### Sources
+
+- [Sodra: benefits in 2027, with a worked example](https://sodra.lt/naujienos/sodros-ismokos-2027-metais-keiciasi-maziausi-ir-didziausi-dydziai)
+- [Sodra: who can get it and how to apply](https://sodra.lt/ismokos/darbo-ismokos/gauti-nedarbo-ismoka)
+- [Sodra: its own calculator](https://sodra.lt/skaiciuokles/nedarbo-ismokos-skaiciuokle)
+- [Income tax law: article 17, point 2, on why it is not taxed](https://www.e-tar.lt/portal/lt/legalAct/TAR.C677663D2202/asr)
+
+### Childcare leave: 18 or 24 months?
+
+https://algiras.github.io/lithuania.html#childcare
+
+What each choice pays after tax, from the end of maternity leave until your child is 18 or 24 months old.
+
+#### Fields
+
+- `pay`: Pay of the parent who stays home longer, € a month before tax. Takes a number from 0 to 1000000.
+- `otherPay`: Pay of the other parent, € a month before tax. Takes a number from 0 to 1000000.
+- `until`: Paid until the child is. Takes `18` (18 months old), `24` (24 months old).
+- `both`: The other parent takes their own 2 months. Takes `true` or `false`.
+
+#### Good to know
+
+- Each parent has 2 months that only they can use, paid at 78% of pay. If they do not take them, that money is lost.
+- Starts when the child is 2 months old and puts the other parent’s months last. Limits are for rights gained in February or March 2027; in January the lowest benefit is €592. They change every quarter. You need 12 months of maternity insurance in the last 24. Pay earned during the leave can lower the benefit, and a parent raising a child alone can use all the months.
+
+#### Sources
+
+- [Sodra: childcare benefit, its rates and examples](https://sodra.lt/ismokos/seimos-ismokos/vaiko-prieziuros-ismoka-nuo-2023-m)
+- [Sodra: lowest and highest benefits from January 2027](https://sodra.lt/naujienos/sodros-ismokos-2027-metais-keiciasi-maziausi-ir-didziausi-dydziai)
+- [Sodra: its own calculator](https://sodra.lt/skaiciuokles/vaiko-prieziuros-ismokos-skaiciuokle)
+- [Income tax law: article 6, part 6, point 2, on the 15% rate](https://www.e-tar.lt/portal/lt/legalAct/TAR.C677663D2202/asr)
+
+### Stay in the pension fund, or leave?
+
+https://algiras.github.io/lithuania.html#pension
+
+Until 31 December 2027, anyone who joined the second pension pillar before 2026 can leave it, at any age.
+
+#### Fields
+
+- `value`: In your fund now, €. Takes a number from 0 to 10000000.
+- `own`: You paid in, €. Takes a number from 0 to 10000000.
+- `state`: State and Sodra paid in, €. Takes a number from 0 to 10000000.
+- `oldAge`: I have reached pension age. Takes `true` or `false`.
+- `gross`: Pay before tax, € a month. Takes a number from 0 to 12610.
+- `years`: Years to go. Takes a number from 1 to 50.
+- `annualReturn`: Return a year, %. Takes a number from -20 to 20.
+
+#### Good to know
+
+- Your Sodra account shows what was paid in, in report REP.11. Count only the 3% from your pay, not anything extra you or your employer added.
+- You can take a quarter only once, never more than you paid in yourself, and 3% of it is kept back before pension age. At pension age, a fund of €18,757 or more (2027) has to go at least partly into a pension for life. The chart uses the same return for both, today's pay and state payment, and no fees or tax on your own investing. The extra state pension uses the 2027 value and is not in the chart.
+
+#### Sources
+
+- [Sodra: for people already saving, with 2027 figures and examples](https://sodra.lt/pensijos/papildomai-kaupiama-pensija/jau-kaupiu)
+- [Sodra: what changed in 2026](https://sodra.lt/informacija-apie-pensiju-kaupimo-pokycius-nuo-2026-m-sausio-1-d)
+- [Bank of Lithuania: the pension reform explained](https://www.lb.lt/lt/aktuali-informacija-apie-pensiju-sistemos-pertvarka-nuo-2026-m)
+- [Ministry of Social Security: changes to the second pillar](https://socmin.lrv.lt/lt/veiklos-sritys/socialinis-draudimas/ii-pensiju-kaupimo-pakopos-pokyciai/)
+
+### Registering a car
+
+https://algiras.github.io/lithuania.html#car
+
+A one-time tax when a car is first registered or changes hands, based on its CO₂.
+
+#### Fields
+
+- `co2`: CO₂, grams per km. Takes a number from 0 to 1000.
+- `fuel`: Fuel. Takes `petrol` (Petrol or petrol hybrid), `diesel` (Diesel, alone or with gas or electricity), `gas` (Petrol with gas, or ethanol).
+
+#### Good to know
+
+- These are the amounts of 2026. They rise with prices each January, and Regitra had not published those for 2027 when this was checked. Plates and the registration itself cost extra.
+
+#### Sources
+
+- [Regitra: amounts for 2026](https://www.regitra.lt/naujienos/del-kasmetinio-valstybinio-mokesciu-indeksavimo-keiciasi-automobiliu-registracijos-mokescio-dydziai-2/)
+- [Regitra: when the tax applies](https://www.regitra.lt/paslaugos/transporto-priemones/automobiliu-registracijos-mokestis/)
+
+## Home loan planner with current Euribor
+
+https://algiras.github.io/loans.html
+
+Compare Euribor and fixed rates, extra payments and switching banks, using the latest Euribor and average home loan rates in 20 countries.
+
+### Fields
+
+- `country`: Country. Takes a two-letter country code, such as `LT`.
+- `price`: Price, €. Takes a number from 1000 to 10000000.
+- `down`: Own money, €. Takes a number from 0 to 10000000.
+- `years`: Years to repay. Takes a number from 1 to 40.
+- `term`: Euribor. Takes `3m`, `6m` or `12m`.
+- `margin`: Bank margin, %. Takes a number from 0 to 15.
+- `fixedRate`: Or a fixed rate, %. Takes a number from 0 to 25.
+- `fixedYears`: Fixed for, years. Takes a number from 1 to 40.
+- `extra`: Every month, €. Takes a number from 0 to 1000000.
+- `lump`: Once, €. Takes a number from 0 to 10000000.
+- `lumpYear`: The one-off comes after, years. Takes a number from 1 to 40.
+- `income`: Take-home pay a month, €. Takes a number from 0 to 1000000.
+- `debts`: Other loan payments, €. Takes a number from 0 to 1000000.
+- `first`: This is our first home. Takes `true` or `false`.
+- `owed`: Still owed, €. Takes a number from 1000 to 10000000.
+- `yearsLeft`: Years left. Takes a number from 1 to 40.
+- `marginNow`: Margin now, %. Takes a number from 0 to 15.
+- `marginNew`: New margin, %. Takes a number from 0 to 15.
+- `cost`: Cost of switching, €. Takes a number from 0 to 1000000.
+
+### Good to know
+
+- Limits since 1 August 2026: all your loan payments may take up to 50% of take-home pay, with the new loan tested at 6% or your own rate if it is higher. A first home needs 10% of the price, and a further home loan normally 30%. Banks can be stricter. Sources: Bank of Lithuania on income and own money.
+- The month of each rate is shown at the top of the page. Your bank uses the Euribor of a set day, which can differ from the monthly average.
+- These are estimates to help you ask better questions, not an offer or financial advice. Insurance, fees and taxes are not included.
+
+### Sources
+
+- [European Central Bank: 3-month Euribor](https://data.ecb.europa.eu/data/datasets/FM/FM.M.U2.EUR.RT.MM.EURIBOR3MD_.HSTA)
+- [European Central Bank: 6-month Euribor](https://data.ecb.europa.eu/data/datasets/FM/FM.M.U2.EUR.RT.MM.EURIBOR6MD_.HSTA)
+- [European Central Bank: 12-month Euribor](https://data.ecb.europa.eu/data/datasets/FM/FM.M.U2.EUR.RT.MM.EURIBOR1YD_.HSTA)
+- [European Central Bank: its key rate](https://data.ecb.europa.eu/data/datasets/FM/FM.D.U2.EUR.4F.KR.DFR.LEV)
+- [European Central Bank: average rate on new home loans, here for Lithuania](https://data.ecb.europa.eu/data/datasets/MIR/MIR.M.LT.B.A2C.A.R.A.2250.EUR.N)
+
+## Rent or buy a home: which leaves you richer?
+
+https://algiras.github.io/rent-or-buy.html
+
+Compare buying a home with renting and investing the difference, year by year, with current loan rates in 20 countries.
+
+### Fields
+
+- `country`: Country. Takes a two-letter country code, such as `LT`.
+- `price`: Price, €. Takes a number from 1000 to 100000000.
+- `down`: Own money, €. Takes a number from 0 to 100000000.
+- `rate`: Loan rate, %. Takes a number from 0 to 25.
+- `loanYears`: Years to repay. Takes a number from 1 to 40.
+- `buyingCost`: Cost of buying, %. Takes a number from 0 to 30.
+- `sellingCost`: Cost of selling, %. Takes a number from 0 to 30.
+- `upkeep`: Repairs, insurance and tax a year, % of value. Takes a number from 0 to 20.
+- `rent`: Rent a month, €. Takes a number from 0 to 1000000.
+- `rentGrowth`: Rent rises a year, %. Takes a number from -10 to 30.
+- `growth`: Home prices rise a year, %. Takes a number from -20 to 30.
+- `investReturn`: Investments return a year, %. Takes a number from -20 to 30.
+- `years`: You would stay, years. Takes a number from 1 to 40.
+
+### Good to know
+
+- All other figures are starting points to replace with your own.
+- The same home is compared both ways. Investment returns here are after tax and fees. Costs differ by country and home, so replace the starting figures with your own. This is not financial advice.
+
+### Sources
+
+- [European Central Bank: average rate on new home loans, here for Lithuania](https://data.ecb.europa.eu/data/datasets/MIR/MIR.M.LT.B.A2C.A.R.A.2250.EUR.N)
+
+## Investment calculator with fees, tax and inflation
+
+https://algiras.github.io/invest.html
+
+See what regular investing could grow to after fees, tax and inflation, and how much a cheaper fund would save you.
+
+### Fields
+
+- `initial`: To start, €. Takes a number from 0 to 100000000.
+- `monthly`: Every month, €. Takes a number from 0 to 1000000.
+- `raise`: Raise it a year by, %. Takes a number from 0 to 50.
+- `years`: For, years. Takes a number from 1 to 60.
+- `annualReturn`: Return a year, %. Takes a number from -20 to 30.
+- `fee`: Fees a year, %. Takes a number from 0 to 10.
+- `tax`: Tax on the gain, %. Takes a number from 0 to 60.
+- `inflation`: Inflation a year, %. Takes a number from -5 to 30.
+- `goal`: Amount to reach, €. Takes a number from 0 to 100000000.
+
+### Good to know
+
+- In Lithuania, money you take out of an investment account above what you put in is taxed at 15%. Compare it with an ordinary account in the calculator for shares. Other countries differ.
+- The rest is arithmetic on what you enter.
+- The same return every year is a simplification. The retirement page shows how luck changes the result. This is not financial advice.
+
+### Sources
+
+- [Lithuanian income tax law: articles 6 and 12-1, on the investment account](https://www.e-tar.lt/portal/lt/legalAct/TAR.C677663D2202/asr)
+- [Lithuanian tax authority: questions about the investment account](https://www.vmi.lt/evmi/5552)
+
+## Retirement planner for 29 European countries
+
+https://algiras.github.io/retire.html
+
+See how likely your savings are to last, using 4,000 simulated futures and the average pension and inflation in your country.
+
+### Fields
+
+- `country`: Country. Takes a two-letter country code, such as `LT`.
+- `age`: Age now. Takes a number from 16 to 100.
+- `retireAt`: Retire at. Takes a number from 16 to 100.
+- `planTo`: Plan until age. Takes a number from 17 to 110.
+- `savings`: Saved so far, €. Takes a number from 0 to 100000000.
+- `monthly`: Saving a month, €. Takes a number from 0 to 1000000.
+- `spending`: Spending a month in retirement, €. Takes a number from 0 to 1000000.
+- `pension`: Pension a month, €. Takes a number from 0 to 1000000.
+- `annualReturn`: Average return a year, %. Takes a number from -20 to 30.
+- `swing`: Typical swing, %. Takes a number from 0 to 60.
+- `inflation`: Inflation a year, %. Takes a number from -5 to 30.
+
+### Good to know
+
+- A swing of 11% means most years land within 11 points of the average. Shares swing more, savings accounts hardly at all.
+- The average pension is the yearly spending on old-age pensions divided by the people who get one, over 12 months.
+- Returns are random draws around the average you enter, not a forecast. The pension is assumed to rise with prices. Taxes and fund fees are not included, so lower the return to allow for them. This is not financial advice.
+
+### Sources
+
+- [Eurostat: spending on pensions](https://ec.europa.eu/eurostat/databrowser/view/spr_exp_pens/default/table?lang=en)
+- [Eurostat: number of people with a pension](https://ec.europa.eu/eurostat/databrowser/view/spr_pns_ben/default/table?lang=en)
+- [Eurostat: yearly rise in prices](https://ec.europa.eu/eurostat/databrowser/view/prc_hicp_aind/default/table?lang=en)
+- [Eurostat: life expectancy at 65](https://ec.europa.eu/eurostat/databrowser/view/demo_mlexpec/default/table?lang=en)
+
+## Debt payoff planner: which debt to pay first
+
+https://algiras.github.io/debts.html
+
+Compare paying the highest rate first, the smallest debt first, or only the minimums, and see when each debt ends.
+
+### Fields
+
+- `name1`: Name. Takes text.
+- `owed1`: Still owed, €. Takes a number from 0 to 100000000.
+- `rate1`: Rate a year, %. Takes a number from 0 to 500.
+- `minimum1`: Least you must pay a month, €. Takes a number from 0 to 1000000.
+- `name2`: Name. Takes text.
+- `owed2`: Still owed, €. Takes a number from 0 to 100000000.
+- `rate2`: Rate a year, %. Takes a number from 0 to 500.
+- `minimum2`: Least you must pay a month, €. Takes a number from 0 to 1000000.
+- `name3`: Name. Takes text.
+- `owed3`: Still owed, €. Takes a number from 0 to 100000000.
+- `rate3`: Rate a year, %. Takes a number from 0 to 500.
+- `minimum3`: Least you must pay a month, €. Takes a number from 0 to 1000000.
+- `name4`: Name. Takes text.
+- `owed4`: Still owed, €. Takes a number from 0 to 100000000.
+- `rate4`: Rate a year, %. Takes a number from 0 to 500.
+- `minimum4`: Least you must pay a month, €. Takes a number from 0 to 1000000.
+- `name5`: Name. Takes text.
+- `owed5`: Still owed, €. Takes a number from 0 to 100000000.
+- `rate5`: Rate a year, %. Takes a number from 0 to 500.
+- `minimum5`: Least you must pay a month, €. Takes a number from 0 to 1000000.
+- `extra`: Extra every month, €. Takes a number from 0 to 1000000.
+
+### Good to know
+
+- Leave the amount at 0 for rows you do not need.
+- Only from you. The result is arithmetic on the debts you enter, with no outside figures.
+- Assumes the rates and minimum payments stay as entered and that you borrow nothing new. If you cannot cover the minimums, talk to your lender early. This is not financial advice.
