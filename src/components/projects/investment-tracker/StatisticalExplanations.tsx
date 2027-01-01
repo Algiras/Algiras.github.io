@@ -10,7 +10,7 @@ import {
   Text,
   ThemeIcon,
   Title,
-  useMantineColorScheme,
+  useComputedColorScheme,
 } from '@mantine/core';
 import {
   Activity,
@@ -42,7 +42,7 @@ const StatisticalExplanations: React.FC<StatisticalExplanationsProps> = ({
     }));
   };
 
-  const { colorScheme } = useMantineColorScheme();
+  const colorScheme = useComputedColorScheme('light');
   const isDark = colorScheme === 'dark';
 
   const explanations = [

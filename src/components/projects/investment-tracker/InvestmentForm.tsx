@@ -403,7 +403,7 @@ const InvestmentForm: React.FC<InvestmentFormProps> = ({
             <Card withBorder p="sm" bg="var(--mantine-color-default-hover)">
               <Group justify="space-between">
                 <div>
-                  <Text size="sm" fw={600} className="animate-gradient-text">
+                  <Text size="sm" fw={600}>
                     📊 Calculated Returns
                   </Text>
                   <Group gap="lg" mt="xs">

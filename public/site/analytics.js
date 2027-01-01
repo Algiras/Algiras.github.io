@@ -11,6 +11,9 @@ function remember(allowed) {
   try { localStorage.setItem(CONSENT, String(allowed)); localStorage.setItem(ASKED, 'true'); } catch { /* The answer then lasts until the page closes. */ }
 }
 
+// Pages in a folder share this file, so the address starts from it.
+const PRIVACY = new URL('../privacy.html', import.meta.url).href;
+
 let started = false;
 function gtag() { window.dataLayer.push(arguments); }
 
@@ -48,7 +51,7 @@ function ask() {
   };
   const banner = el('section', { class: 'consent', 'aria-label': 'Cookies and advice' },
     el('p', {}, el('b', {}, 'Estimates, not advice. '), 'The calculators do not replace financial, tax or legal advice. Your numbers stay in this browser.'),
-    el('p', {}, 'May Google Analytics use cookies to count visits? It never gets the numbers you enter. ', el('a', { href: 'privacy.html' }, 'Privacy and terms')),
+    el('p', {}, 'May Google Analytics use cookies to count visits? It never gets the numbers you enter. ', el('a', { href: PRIVACY }, 'Privacy and terms')),
     el('div', { class: 'row' },
       el('button', { type: 'button', onclick: () => answer(true) }, 'Allow'),
       el('button', { type: 'button', onclick: () => answer(false) }, 'Don’t allow')));

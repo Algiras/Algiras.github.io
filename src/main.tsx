@@ -3,22 +3,17 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App.tsx';
 import { APP_VERSION, SENTRY_DSN } from './constants/config';
-import './index.css';
-import { initializeAnalytics } from './utils/analytics';
 
 // Mantine CSS imports
 import '@mantine/core/styles.css';
 import '@mantine/notifications/styles.css';
+import './index.css';
 
-// Calculator enhancement CSS
-import './styles/calculator-animations.css';
-
-// Mantine imports
-import { ColorSchemeScript, MantineProvider } from '@mantine/core';
-import { useColorScheme, useLocalStorage } from '@mantine/hooks';
+import { localStorageColorSchemeManager, MantineProvider } from '@mantine/core';
 import { Notifications } from '@mantine/notifications';
-import { ThemeProvider } from './context/ThemeContext';
-import { theme } from './theme';
+// @ts-expect-error The site's own plain JavaScript has no types
+import { analytics } from '../public/site/analytics.js';
+import { siteColors, theme } from './theme';
 
 // Initialize Sentry for error tracking
 Sentry.init({
@@ -30,26 +25,23 @@ Sentry.init({
   release: APP_VERSION,
 });
 
-// Initialize Google Analytics if user has given consent
-initializeAnalytics();
+analytics();
 
-const Root = () => {
-  const systemScheme = useColorScheme();
-  const [scheme] = useLocalStorage<'light' | 'dark'>({
-    key: 'color-scheme',
-    defaultValue: systemScheme === 'dark' ? 'dark' : 'dark',
-  });
-  return (
-    <React.StrictMode>
-      <ColorSchemeScript defaultColorScheme={scheme} />
-      <MantineProvider theme={theme} defaultColorScheme={scheme}>
-        <ThemeProvider>
-          <Notifications position="top-right" zIndex={1000} limit={5} />
-          <App />
-        </ThemeProvider>
-      </MantineProvider>
-    </React.StrictMode>
-  );
-};
+// A new key, so the choice made with the old light and dark switch no longer counts.
+const schemes = localStorageColorSchemeManager({ key: 'site-scheme' });
+
+const Root = () => (
+  <React.StrictMode>
+    <MantineProvider
+      theme={theme}
+      cssVariablesResolver={siteColors}
+      defaultColorScheme="auto"
+      colorSchemeManager={schemes}
+    >
+      <Notifications position="top-right" zIndex={1000} limit={5} />
+      <App />
+    </MantineProvider>
+  </React.StrictMode>
+);
 
 ReactDOM.createRoot(document.getElementById('root')!).render(<Root />);

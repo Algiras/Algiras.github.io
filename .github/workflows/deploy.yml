@@ -74,8 +74,6 @@ jobs:
         run: yarn build
         env:
           VITE_APP_VERSION: ${{ github.sha }}
-          VITE_ENABLE_ANALYTICS: "true"
-          VITE_GA_MEASUREMENT_ID: ${{ secrets.GA_MEASUREMENT_ID }}
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

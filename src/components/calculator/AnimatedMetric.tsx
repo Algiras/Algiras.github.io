@@ -1,4 +1,4 @@
-import { Group, Stack, Text, useMantineColorScheme } from '@mantine/core';
+import { Group, Stack, Text } from '@mantine/core';
 import { TrendingDown, TrendingUp } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 
@@ -33,8 +33,6 @@ export const AnimatedMetric: React.FC<AnimatedMetricProps> = ({
   size = 'md',
 }) => {
   const [count, setCount] = useState(previousValue ?? 0);
-  const { colorScheme: theme } = useMantineColorScheme();
-  const isDark = theme === 'dark';
 
   useEffect(() => {
     const startValue = previousValue ?? 0;
@@ -75,10 +73,10 @@ export const AnimatedMetric: React.FC<AnimatedMetricProps> = ({
 
   // Determine color based on scheme
   const getColor = () => {
-    if (colorScheme === 'neutral') return isDark ? 'cyan' : 'blue';
+    if (colorScheme === 'neutral') return 'cyan';
     if (colorScheme === 'positive') return 'teal';
     if (colorScheme === 'negative') return 'red';
-    return isDark ? 'cyan' : 'blue';
+    return 'cyan';
   };
 
   const color = getColor();
@@ -91,7 +89,7 @@ export const AnimatedMetric: React.FC<AnimatedMetricProps> = ({
   };
 
   return (
-    <Stack gap="xs" className="calculator-metric">
+    <Stack gap="xs">
       {label && (
         <Text size={sizes[size].label} fw={600} c="dimmed">
           {label}

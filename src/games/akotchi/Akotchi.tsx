@@ -12,6 +12,7 @@ import {
   Text,
   TextInput,
   Title,
+  useComputedColorScheme,
 } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 import { useMachine } from '@xstate/react';
@@ -39,7 +40,6 @@ import { AkotchiState, AnimationState } from './types';
 import { drawAkotchi as renderDrawAkotchi } from './render';
 
 import { Howl, Howler } from 'howler';
-import { useTheme } from '../../context/ThemeContext';
 import { formatSeconds, msRemaining } from './utils';
 
 type PetsStore = { pets: AkotchiState[]; selectedId: string };
@@ -689,7 +689,7 @@ const Akotchi: React.FC = () => {
     return 'Idle';
   }, []);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const { theme } = useTheme();
+  const theme = useComputedColorScheme('light');
 
   const latestStateRef = useRef<AkotchiState>(state);
   useEffect(() => {

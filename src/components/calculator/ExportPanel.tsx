@@ -1,4 +1,4 @@
-import { ActionIcon, Box, Button, CopyButton, Group, Menu, Modal, Stack, Text, Tooltip, useMantineColorScheme } from '@mantine/core';
+import { ActionIcon, Box, Button, CopyButton, Group, Menu, Modal, Stack, Text, Tooltip, useComputedColorScheme } from '@mantine/core';
 import { Check, Copy, Download, FileText, Link as LinkIcon, Share2 } from 'lucide-react';
 import React, { useState } from 'react';
 
@@ -26,7 +26,7 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
   position = 'top-right',
   variant = 'menu',
 }) => {
-  const { colorScheme } = useMantineColorScheme();
+  const colorScheme = useComputedColorScheme('light');
   const isDark = colorScheme === 'dark';
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [shareUrl, setShareUrl] = useState('');
@@ -253,7 +253,7 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
               size="xl"
               radius="xl"
               variant="filled"
-              color={isDark ? 'cyan' : 'blue'}
+              color={'cyan'}
               onClick={handleShare}
               style={{
                 boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
@@ -313,7 +313,7 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
         <Button
           variant={isDark ? 'outline' : 'light'}
           leftSection={<Share2 size={16} />}
-          color={isDark ? 'cyan' : 'blue'}
+          color={'cyan'}
         >
           Export & Share
         </Button>

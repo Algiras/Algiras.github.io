@@ -40,3 +40,8 @@ test('every old address opens a page that exists', () => {
     if (id) assert.ok(read(page).includes(`id="${id}"`), to);
   }
 });
+
+test('every page takes its look from the one shared stylesheet', () => {
+  for (const name of [...pages, 'author/index.html', 'drops/index.html']) assert.match(read(name), /<link rel="stylesheet" href="(\.\.\/|\/)?site\/style\.css">/, name);
+  assert.match(readFileSync(new URL('../src/index.css', import.meta.url), 'utf8'), /@import '\.\.\/public\/site\/style\.css'/);
+});
