@@ -1,0 +1,27 @@
+namespace finance
+
+test "one payment and one receipt" {
+    let amounts: [f64; 2] = [-100.0, 121.0]
+    let years: [f64; 2] = [0.0, 2.0]
+    assert near(yearly_return(amounts, years), 10.0, 0.00001)
+    let halved: [f64; 2] = [-100.0, 50.0]
+    let one: [f64; 2] = [0.0, 1.0]
+    assert near(yearly_return(halved, one), -50.0, 0.00001)
+}
+
+test "later payments count for less time" {
+    let amounts: [f64; 3] = [-100.0, -100.0, 231.0]
+    let years: [f64; 3] = [0.0, 1.0, 2.0]
+    assert near(yearly_return(amounts, years), 10.0, 0.00001)
+}
+
+test "a full loss, and payments without an answer" {
+    let years: [f64; 2] = [0.0, 1.0]
+    let lost: [f64; 2] = [-100.0, 0.0]
+    assert yearly_return(lost, years) == -100.0
+    let free: [f64; 2] = [0.0, 50.0]
+    assert yearly_return(free, years) == NO_RETURN
+    let same_day: [f64; 2] = [0.0, 0.0]
+    let gain: [f64; 2] = [-100.0, 150.0]
+    assert yearly_return(gain, same_day) == NO_RETURN
+}

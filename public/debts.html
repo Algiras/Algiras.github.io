@@ -29,6 +29,7 @@
     <a href="rent-or-buy.html">Rent or buy</a>
     <a href="invest.html">Invest</a>
     <a href="options.html">Options</a>
+    <a href="tracker.html">Tracker</a>
     <a href="retire.html">Retirement</a>
     <a href="debts.html" aria-current="page">Debts</a>
     <a href="lithuania.html">Lithuania</a>
@@ -41,7 +42,7 @@
 
     <div class="tool">
       <form id="form">
-        <fieldset>
+        <fieldset class="item">
           <legend>Debt 1</legend>
           <div class="pair">
             <label>Name <input name="name1" type="text" maxlength="40" autocomplete="off"></label>
@@ -51,8 +52,9 @@
             <label>Rate a year, % <input name="rate1" type="number" min="0" max="500" step="any" required inputmode="decimal"></label>
             <label>Least you must pay a month, € <input name="minimum1" type="number" min="0" max="1000000" step="any" required inputmode="decimal"></label>
           </div>
+          <button type="button" data-remove>Remove this debt</button>
         </fieldset>
-        <fieldset>
+        <fieldset class="item" hidden>
           <legend>Debt 2</legend>
           <div class="pair">
             <label>Name <input name="name2" type="text" maxlength="40" autocomplete="off"></label>
@@ -62,8 +64,9 @@
             <label>Rate a year, % <input name="rate2" type="number" min="0" max="500" step="any" required inputmode="decimal"></label>
             <label>Least you must pay a month, € <input name="minimum2" type="number" min="0" max="1000000" step="any" required inputmode="decimal"></label>
           </div>
+          <button type="button" data-remove>Remove this debt</button>
         </fieldset>
-        <fieldset>
+        <fieldset class="item" hidden>
           <legend>Debt 3</legend>
           <div class="pair">
             <label>Name <input name="name3" type="text" maxlength="40" autocomplete="off"></label>
@@ -73,8 +76,9 @@
             <label>Rate a year, % <input name="rate3" type="number" min="0" max="500" step="any" required inputmode="decimal"></label>
             <label>Least you must pay a month, € <input name="minimum3" type="number" min="0" max="1000000" step="any" required inputmode="decimal"></label>
           </div>
+          <button type="button" data-remove>Remove this debt</button>
         </fieldset>
-        <fieldset>
+        <fieldset class="item" hidden>
           <legend>Debt 4</legend>
           <div class="pair">
             <label>Name <input name="name4" type="text" maxlength="40" autocomplete="off"></label>
@@ -84,8 +88,9 @@
             <label>Rate a year, % <input name="rate4" type="number" min="0" max="500" step="any" required inputmode="decimal"></label>
             <label>Least you must pay a month, € <input name="minimum4" type="number" min="0" max="1000000" step="any" required inputmode="decimal"></label>
           </div>
+          <button type="button" data-remove>Remove this debt</button>
         </fieldset>
-        <fieldset>
+        <fieldset class="item" hidden>
           <legend>Debt 5</legend>
           <div class="pair">
             <label>Name <input name="name5" type="text" maxlength="40" autocomplete="off"></label>
@@ -95,11 +100,73 @@
             <label>Rate a year, % <input name="rate5" type="number" min="0" max="500" step="any" required inputmode="decimal"></label>
             <label>Least you must pay a month, € <input name="minimum5" type="number" min="0" max="1000000" step="any" required inputmode="decimal"></label>
           </div>
+          <button type="button" data-remove>Remove this debt</button>
         </fieldset>
+        <fieldset class="item" hidden>
+          <legend>Debt 6</legend>
+          <div class="pair">
+            <label>Name <input name="name6" type="text" maxlength="40" autocomplete="off"></label>
+            <label>Still owed, € <input name="owed6" type="number" min="0" max="100000000" step="any" required inputmode="decimal"></label>
+          </div>
+          <div class="pair">
+            <label>Rate a year, % <input name="rate6" type="number" min="0" max="500" step="any" required inputmode="decimal"></label>
+            <label>Least you must pay a month, € <input name="minimum6" type="number" min="0" max="1000000" step="any" required inputmode="decimal"></label>
+          </div>
+          <button type="button" data-remove>Remove this debt</button>
+        </fieldset>
+        <fieldset class="item" hidden>
+          <legend>Debt 7</legend>
+          <div class="pair">
+            <label>Name <input name="name7" type="text" maxlength="40" autocomplete="off"></label>
+            <label>Still owed, € <input name="owed7" type="number" min="0" max="100000000" step="any" required inputmode="decimal"></label>
+          </div>
+          <div class="pair">
+            <label>Rate a year, % <input name="rate7" type="number" min="0" max="500" step="any" required inputmode="decimal"></label>
+            <label>Least you must pay a month, € <input name="minimum7" type="number" min="0" max="1000000" step="any" required inputmode="decimal"></label>
+          </div>
+          <button type="button" data-remove>Remove this debt</button>
+        </fieldset>
+        <fieldset class="item" hidden>
+          <legend>Debt 8</legend>
+          <div class="pair">
+            <label>Name <input name="name8" type="text" maxlength="40" autocomplete="off"></label>
+            <label>Still owed, € <input name="owed8" type="number" min="0" max="100000000" step="any" required inputmode="decimal"></label>
+          </div>
+          <div class="pair">
+            <label>Rate a year, % <input name="rate8" type="number" min="0" max="500" step="any" required inputmode="decimal"></label>
+            <label>Least you must pay a month, € <input name="minimum8" type="number" min="0" max="1000000" step="any" required inputmode="decimal"></label>
+          </div>
+          <button type="button" data-remove>Remove this debt</button>
+        </fieldset>
+        <fieldset class="item" hidden>
+          <legend>Debt 9</legend>
+          <div class="pair">
+            <label>Name <input name="name9" type="text" maxlength="40" autocomplete="off"></label>
+            <label>Still owed, € <input name="owed9" type="number" min="0" max="100000000" step="any" required inputmode="decimal"></label>
+          </div>
+          <div class="pair">
+            <label>Rate a year, % <input name="rate9" type="number" min="0" max="500" step="any" required inputmode="decimal"></label>
+            <label>Least you must pay a month, € <input name="minimum9" type="number" min="0" max="1000000" step="any" required inputmode="decimal"></label>
+          </div>
+          <button type="button" data-remove>Remove this debt</button>
+        </fieldset>
+        <fieldset class="item" hidden>
+          <legend>Debt 10</legend>
+          <div class="pair">
+            <label>Name <input name="name10" type="text" maxlength="40" autocomplete="off"></label>
+            <label>Still owed, € <input name="owed10" type="number" min="0" max="100000000" step="any" required inputmode="decimal"></label>
+          </div>
+          <div class="pair">
+            <label>Rate a year, % <input name="rate10" type="number" min="0" max="500" step="any" required inputmode="decimal"></label>
+            <label>Least you must pay a month, € <input name="minimum10" type="number" min="0" max="1000000" step="any" required inputmode="decimal"></label>
+          </div>
+          <button type="button" data-remove>Remove this debt</button>
+        </fieldset>
+        <input name="count" type="hidden">
+        <button type="button" data-add>Add a debt</button>
         <fieldset>
           <legend>On top of that</legend>
           <label>Extra every month, € <input name="extra" type="number" min="0" max="1000000" step="any" required inputmode="decimal"></label>
-          <p class="small soft">Leave the amount at 0 for rows you do not need.</p>
         </fieldset>
       </form>
 

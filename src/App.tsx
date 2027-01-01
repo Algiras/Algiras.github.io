@@ -3,8 +3,6 @@ import { HashRouter as Router, Route, Routes } from 'react-router-dom';
 import MarkdownToPDF from './components/documents/MarkdownToPDF';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import Layout from './components/Layout';
-import { InvestmentTracker } from './components/projects/investment-tracker';
-import ROICalculator from './components/projects/ROICalculator';
 import ScrollToTop from './components/ScrollToTop';
 import ToolWrapper from './components/ToolWrapper';
 import Moved, { MOVED } from './components/Moved';
@@ -20,22 +18,6 @@ function App() {
             {Object.entries(MOVED).map(([path, to]) => (
               <Route key={path} path={path} element={<Moved to={to} />} />
             ))}
-            <Route
-              path="/finance/investment-tracker"
-              element={
-                <ToolWrapper>
-                  <InvestmentTracker />
-                </ToolWrapper>
-              }
-            />
-            <Route
-              path="/finance/roi-calculator"
-              element={
-                <ToolWrapper>
-                  <ROICalculator />
-                </ToolWrapper>
-              }
-            />
             <Route
               path="/documents/markdown-to-pdf"
               element={

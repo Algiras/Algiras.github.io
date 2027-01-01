@@ -22,7 +22,7 @@ test('a link belongs to one calculator', () => {
 
 test('every calculator has its page and picture', () => {
   for (const [, id] of read('lithuania.html').matchAll(/class="topic" id="(\w+)"/g)) assert.match(read(`share/${id}.html`), new RegExp(`lithuania\\.html#${id}"`));
-  const pages = ['index.html', ...readdirSync(new URL('share/', root)).filter(f => f.endsWith('.html')).map(f => `share/${f}`), 'loans.html', 'rent-or-buy.html', 'invest.html', 'options.html', 'retire.html', 'debts.html', 'lithuania.html'];
+  const pages = ['index.html', ...readdirSync(new URL('share/', root)).filter(f => f.endsWith('.html')).map(f => `share/${f}`), 'loans.html', 'rent-or-buy.html', 'invest.html', 'options.html', 'tracker.html', 'return.html', 'retire.html', 'debts.html', 'lithuania.html'];
   for (const page of pages) {
     const [, image] = read(page).match(/og:image" content="https:\/\/algiras\.github\.io\/([^"]+)"/);
     assert.ok(existsSync(new URL(image, root)), image);

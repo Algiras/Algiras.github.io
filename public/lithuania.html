@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://*.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; form-action 'none'; base-uri 'none'; object-src 'none'">
   <title>Tax and benefit calculators for Lithuania, 2027</title>
-  <meta name="description" content="Calculators for taxes and benefits in Lithuania: homes, rent, shares, pay, sick and childcare leave, unemployment, inheritance and more, with official sources.">
+  <meta name="description" content="Calculators for taxes and benefits in Lithuania: homes, rent, shares, pay, severance, pensions, parental leave, unemployment and more, with official sources.">
   <link rel="canonical" href="https://algiras.github.io/lithuania.html">
   <meta property="og:title" content="Tax and benefit calculators for Lithuania, 2027">
-  <meta property="og:description" content="Calculators for taxes and benefits in Lithuania: homes, rent, shares, pay, sick and childcare leave, unemployment, inheritance and more, with official sources.">
+  <meta property="og:description" content="Calculators for taxes and benefits in Lithuania: homes, rent, shares, pay, severance, pensions, parental leave, unemployment and more, with official sources.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://algiras.github.io/lithuania.html">
   <meta property="og:image" content="https://algiras.github.io/share/lithuania.png">
@@ -19,7 +19,7 @@
   <meta name="theme-color" content="#1e1f20" media="(prefers-color-scheme: dark)">
   <meta name="robots" content="max-image-preview:large">
   <meta property="og:site_name" content="Algimantas Krasauskas">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Tax and benefit calculators for Lithuania, 2027", "description": "Calculators for taxes and benefits in Lithuania: homes, rent, shares, pay, sick and childcare leave, unemployment, inheritance and more, with official sources.", "url": "https://algiras.github.io/lithuania.html", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "browserRequirements": "Needs WebAssembly", "isAccessibleForFree": true, "inLanguage": "en", "offers": {"@type": "Offer", "price": 0, "priceCurrency": "EUR"}, "author": {"@type": "Person", "@id": "https://algiras.github.io/#me", "name": "Algimantas Krasauskas", "url": "https://algiras.github.io/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://algiras.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Tax and benefit calculators for Lithuania, 2027", "item": "https://algiras.github.io/lithuania.html"}]}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Tax and benefit calculators for Lithuania, 2027", "description": "Calculators for taxes and benefits in Lithuania: homes, rent, shares, pay, severance, pensions, parental leave, unemployment and more, with official sources.", "url": "https://algiras.github.io/lithuania.html", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "browserRequirements": "Needs WebAssembly", "isAccessibleForFree": true, "inLanguage": "en", "offers": {"@type": "Offer", "price": 0, "priceCurrency": "EUR"}, "author": {"@type": "Person", "@id": "https://algiras.github.io/#me", "name": "Algimantas Krasauskas", "url": "https://algiras.github.io/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://algiras.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Tax and benefit calculators for Lithuania, 2027", "item": "https://algiras.github.io/lithuania.html"}]}]}</script>
   <link rel="stylesheet" href="site/style.css">
 </head>
 <body>
@@ -29,6 +29,7 @@
     <a href="rent-or-buy.html">Rent or buy</a>
     <a href="invest.html">Invest</a>
     <a href="options.html">Options</a>
+    <a href="tracker.html">Tracker</a>
     <a href="retire.html">Retirement</a>
     <a href="debts.html">Debts</a>
     <a href="lithuania.html" aria-current="page">Lithuania</a>
@@ -39,7 +40,7 @@
     <p class="soft" id="source"></p>
     <p class="notice" id="notice" role="status"></p>
     <nav class="jump" aria-label="On this page">
-      <a href="#homes">Second home</a>
+      <a href="#homes">Home tax</a>
       <a href="#buy">Buying</a>
       <a href="#sell">Selling</a>
       <a href="#rent">Renting out</a>
@@ -47,26 +48,106 @@
       <a href="#staff">Employer options</a>
       <a href="#pay">Pay</a>
       <a href="#self">Self-employed</a>
+      <a href="#leaving">Leaving a job</a>
       <a href="#jobless">Losing a job</a>
       <a href="#sick">Sick leave</a>
+      <a href="#baby">New baby</a>
       <a href="#childcare">Childcare leave</a>
       <a href="#receive">Inheritance and gifts</a>
+      <a href="#oldage">State pension</a>
       <a href="#pension">Pension fund</a>
       <a href="#car">Car</a>
     </nav>
 
     <section class="topic" id="homes" aria-labelledby="homes-title">
       <h2 id="homes-title">Yearly tax on homes</h2>
-      <p class="soft">Since 2026, homes other than your main one are taxed once their total value passes €50,000. The main home is free up to at least €450,000.</p>
+      <p class="soft">If you are registered in your home, it is free up to at least €450,000. If you are not, even an only home is taxed like a second one, from €50,000.</p>
       <div class="tool">
         <form id="homes-form">
-          <label>Your main home, € <input name="main" type="number" min="0" max="100000000" step="any" required inputmode="decimal"></label>
-          <label>All other homes, garages and garden houses, € <input name="others" type="number" min="0" max="100000000" step="any" required inputmode="decimal"></label>
-          <div class="pair">
-            <label>Owners, in equal shares <select name="owners"><option value="1">One</option><option value="2">Two</option></select></label>
-            <label>Main home rate, % <input name="mainRate" type="number" min="0.1" max="1" step="any" required inputmode="decimal"></label>
-          </div>
-          <p class="small soft">Use the taxable value from the <a href="https://www.registrucentras.lt/paslauga/Nekilnojamojo-turto-mokestine-verte" hreflang="lt">Centre of Registers</a>, not the market price. Your council sets the main home rate, from 0.1% to 1%.</p>
+          <fieldset class="item">
+            <legend>Property 1</legend>
+            <div class="pair">
+              <label>Name <input name="name1" type="text" maxlength="40" autocomplete="off"></label>
+              <label>Taxable value, € <input name="value1" type="number" min="0" max="100000000" step="any" required inputmode="decimal"></label>
+            </div>
+            <label>Owned by <select name="owner1"><option value="me">Me</option><option value="both">Me and my partner, equally</option><option value="partner">My partner</option><option value="half">Me, with half owned by someone else</option></select></label>
+            <label>Registered as living there <select name="lives1"><option value="none">None of us</option><option value="me">Me</option><option value="partner">My partner</option><option value="both">Both of us</option></select></label>
+            <button type="button" data-remove>Remove this property</button>
+          </fieldset>
+          <fieldset class="item" hidden>
+            <legend>Property 2</legend>
+            <div class="pair">
+              <label>Name <input name="name2" type="text" maxlength="40" autocomplete="off"></label>
+              <label>Taxable value, € <input name="value2" type="number" min="0" max="100000000" step="any" required inputmode="decimal"></label>
+            </div>
+            <label>Owned by <select name="owner2"><option value="me">Me</option><option value="both">Me and my partner, equally</option><option value="partner">My partner</option><option value="half">Me, with half owned by someone else</option></select></label>
+            <label>Registered as living there <select name="lives2"><option value="none">None of us</option><option value="me">Me</option><option value="partner">My partner</option><option value="both">Both of us</option></select></label>
+            <button type="button" data-remove>Remove this property</button>
+          </fieldset>
+          <fieldset class="item" hidden>
+            <legend>Property 3</legend>
+            <div class="pair">
+              <label>Name <input name="name3" type="text" maxlength="40" autocomplete="off"></label>
+              <label>Taxable value, € <input name="value3" type="number" min="0" max="100000000" step="any" required inputmode="decimal"></label>
+            </div>
+            <label>Owned by <select name="owner3"><option value="me">Me</option><option value="both">Me and my partner, equally</option><option value="partner">My partner</option><option value="half">Me, with half owned by someone else</option></select></label>
+            <label>Registered as living there <select name="lives3"><option value="none">None of us</option><option value="me">Me</option><option value="partner">My partner</option><option value="both">Both of us</option></select></label>
+            <button type="button" data-remove>Remove this property</button>
+          </fieldset>
+          <fieldset class="item" hidden>
+            <legend>Property 4</legend>
+            <div class="pair">
+              <label>Name <input name="name4" type="text" maxlength="40" autocomplete="off"></label>
+              <label>Taxable value, € <input name="value4" type="number" min="0" max="100000000" step="any" required inputmode="decimal"></label>
+            </div>
+            <label>Owned by <select name="owner4"><option value="me">Me</option><option value="both">Me and my partner, equally</option><option value="partner">My partner</option><option value="half">Me, with half owned by someone else</option></select></label>
+            <label>Registered as living there <select name="lives4"><option value="none">None of us</option><option value="me">Me</option><option value="partner">My partner</option><option value="both">Both of us</option></select></label>
+            <button type="button" data-remove>Remove this property</button>
+          </fieldset>
+          <fieldset class="item" hidden>
+            <legend>Property 5</legend>
+            <div class="pair">
+              <label>Name <input name="name5" type="text" maxlength="40" autocomplete="off"></label>
+              <label>Taxable value, € <input name="value5" type="number" min="0" max="100000000" step="any" required inputmode="decimal"></label>
+            </div>
+            <label>Owned by <select name="owner5"><option value="me">Me</option><option value="both">Me and my partner, equally</option><option value="partner">My partner</option><option value="half">Me, with half owned by someone else</option></select></label>
+            <label>Registered as living there <select name="lives5"><option value="none">None of us</option><option value="me">Me</option><option value="partner">My partner</option><option value="both">Both of us</option></select></label>
+            <button type="button" data-remove>Remove this property</button>
+          </fieldset>
+          <fieldset class="item" hidden>
+            <legend>Property 6</legend>
+            <div class="pair">
+              <label>Name <input name="name6" type="text" maxlength="40" autocomplete="off"></label>
+              <label>Taxable value, € <input name="value6" type="number" min="0" max="100000000" step="any" required inputmode="decimal"></label>
+            </div>
+            <label>Owned by <select name="owner6"><option value="me">Me</option><option value="both">Me and my partner, equally</option><option value="partner">My partner</option><option value="half">Me, with half owned by someone else</option></select></label>
+            <label>Registered as living there <select name="lives6"><option value="none">None of us</option><option value="me">Me</option><option value="partner">My partner</option><option value="both">Both of us</option></select></label>
+            <button type="button" data-remove>Remove this property</button>
+          </fieldset>
+          <fieldset class="item" hidden>
+            <legend>Property 7</legend>
+            <div class="pair">
+              <label>Name <input name="name7" type="text" maxlength="40" autocomplete="off"></label>
+              <label>Taxable value, € <input name="value7" type="number" min="0" max="100000000" step="any" required inputmode="decimal"></label>
+            </div>
+            <label>Owned by <select name="owner7"><option value="me">Me</option><option value="both">Me and my partner, equally</option><option value="partner">My partner</option><option value="half">Me, with half owned by someone else</option></select></label>
+            <label>Registered as living there <select name="lives7"><option value="none">None of us</option><option value="me">Me</option><option value="partner">My partner</option><option value="both">Both of us</option></select></label>
+            <button type="button" data-remove>Remove this property</button>
+          </fieldset>
+          <fieldset class="item" hidden>
+            <legend>Property 8</legend>
+            <div class="pair">
+              <label>Name <input name="name8" type="text" maxlength="40" autocomplete="off"></label>
+              <label>Taxable value, € <input name="value8" type="number" min="0" max="100000000" step="any" required inputmode="decimal"></label>
+            </div>
+            <label>Owned by <select name="owner8"><option value="me">Me</option><option value="both">Me and my partner, equally</option><option value="partner">My partner</option><option value="half">Me, with half owned by someone else</option></select></label>
+            <label>Registered as living there <select name="lives8"><option value="none">None of us</option><option value="me">Me</option><option value="partner">My partner</option><option value="both">Both of us</option></select></label>
+            <button type="button" data-remove>Remove this property</button>
+          </fieldset>
+          <input name="count" type="hidden">
+          <button type="button" data-add>Add a property</button>
+          <label>Your council’s rate for a main home, % <input name="mainRate" type="number" min="0.1" max="1" step="any" required inputmode="decimal"></label>
+          <p class="small soft">Add homes, garages and garden houses. Use the taxable value from the <a href="https://www.registrucentras.lt/paslauga/Nekilnojamojo-turto-mokestine-verte" hreflang="lt">Centre of Registers</a>, not the market price. Your council sets the main home rate, from 0.1% to 1%.</p>
         </form>
         <div class="results">
           <p class="notice" id="homes-notice" role="status"></p>
@@ -76,7 +157,11 @@
               <p id="homes-explain"></p>
               <dl class="facts" id="homes-facts"></dl>
             </div>
-            <h3>How the other homes are taxed</h3>
+            <h3>Tax from each property</h3>
+            <ul id="homes-parts"></ul>
+            <h3>Why it matters where you are registered</h3>
+            <ul id="homes-ways"></ul>
+            <h3>How homes taxed as second homes add up</h3>
             <div class="scroll"><table><thead><tr><th scope="col">Part of each owner's share</th><th scope="col">Rate</th><th scope="col" class="wide-only">Taxed</th><th scope="col">Tax</th></tr></thead><tbody id="homes-bands"></tbody></table></div>
             <h3>Tax a year by total value of other homes</h3>
             <div class="chart" id="homes-chart"></div>
@@ -90,7 +175,7 @@
           <li><a href="https://www.vmi.lt/evmi/5722" hreflang="lt">Tax authority: worked examples</a></li>
           <li><a href="https://www.vmi.lt/evmi/documents/20142/391071/Mokes%C4%8Di%C5%B3+%C4%AFstatymo+pakeitimai+nuo+2026-01-01.pdf/1307ac05-9e3f-279f-c364-95f4a2f49298" hreflang="lt">Tax authority: all tax changes from 2026 (PDF)</a></li>
         </ul>
-        <p class="small soft">The tax authority fills in the declaration by 1 March, and you pay by 15 March for the year before. Nothing is due when the tax is €5 or less. A home counts as your main one when you are registered as living there. Business premises, abandoned buildings and land have other rates.</p>
+        <p class="small soft">The tax authority fills in the declaration by 1 March, and you pay by 15 March for the year before. Nothing is due when the tax is €5 or less. A home counts as your main one when you are registered (have declared) as living there. This is checked on the last day of each month, and the chart and table assume it stays the same all year. Each owner needs their own registration, and you can be registered in only one place, where you really live. A garden house or garage you are registered in can count if you own no home in that municipality. Councils can lower the tax, and homes still being built are often exempt. Business premises, abandoned buildings and land have other rates.</p>
       </div>
     </section>
 
@@ -104,6 +189,7 @@
             <label>Loan, € <input name="loan" type="number" min="0" max="100000000" step="any" required inputmode="decimal"></label>
           </div>
           <label>What you are buying <select name="objects"><option value="1">A flat</option><option value="2">A house with land</option></select></label>
+          <label>Young family buying a first home <select name="family"><option value="no">Does not apply</option><option value="0">No children yet</option><option value="1">1 child</option><option value="2">2 children</option><option value="3">3 or more children</option></select></label>
           <label>Other costs, € <input name="other" type="number" min="0" max="10000000" step="any" required inputmode="decimal"></label>
           <p class="small soft">Other costs could be the valuation your bank asks for, an agent, or moving.</p>
         </form>
@@ -125,8 +211,9 @@
         <ul class="sources">
           <li><a href="https://www.e-tar.lt/portal/lt/legalAct/36a387f0170b11ee9f7ec2ffce8b47bc/asr" hreflang="lt">Government resolution 498: notary fees, in force from May 2026</a></li>
           <li><a href="https://www.registrucentras.lt/p/nt-registravimo-ikainiai" hreflang="lt">Centre of Registers: registration prices</a></li>
+          <li><a href="https://socmin.lrv.lt/lt/veiklos-sritys/seima-ir-vaikai/finansine-paskata-pirmaji-busta-isigyjancioms-jaunoms-seimoms/" hreflang="lt">Ministry of Social Security: support for young families</a></li>
         </ul>
-        <p class="small soft">Notary fees include 21% VAT. Small extras, such as register extracts, are not included. Buyer and seller agree who pays the notary; this assumes you do.</p>
+        <p class="small soft">Notary fees include 21% VAT. Small extras, such as register extracts, are not included. Buyer and seller agree who pays the notary; this assumes you do. Support for young families is for people up to 36, for a first home of up to €120,000 outside the big cities and other excluded areas. It is given only during calls for applications, and everyone has to register there within 6 months and stay registered for 5 years.</p>
       </div>
     </section>
 
@@ -144,7 +231,8 @@
             <label>Notary and register costs, € <input name="costs" type="number" min="0" max="10000000" step="any" required inputmode="decimal"></label>
             <label>Your other income that year, € <input name="other" type="number" min="0" max="100000000" step="any" required inputmode="decimal"></label>
           </div>
-          <p class="small soft">Other income means taxed income such as a salary, before tax. It can push part of the gain into a higher rate.</p>
+          <label>Owners, in equal shares <select name="owners"><option value="1">One</option><option value="2">Two</option></select></label>
+          <p class="small soft">Other income means taxed income such as a salary, before tax. It can push part of the gain into a higher rate. With two owners, each is taxed on half the gain, and the lower rate counts for each of you.</p>
         </form>
         <div class="results">
           <p class="notice" id="sell-notice" role="status"></p>
@@ -296,6 +384,7 @@
         <form id="pay-form">
           <label>Pay before tax, € a month <input name="gross" type="number" min="1" max="12610" step="any" required inputmode="decimal"></label>
           <label>Children you claim for <input name="children" type="number" min="0" max="15" step="1" required inputmode="numeric"></label>
+          <label>Tax-free amount <select name="relief"><option value="usual">The usual one</option><option value="moderate">Disability, 30 to 55% participation</option><option value="severe">Disability, 0 to 25% participation</option><option value="second">None, this is my second job</option></select></label>
           <label class="check"><input name="saving" type="checkbox"> I save 3% in a pension fund</label>
         </form>
         <div class="results">
@@ -316,11 +405,12 @@
         <ul class="sources">
           <li><a href="https://sodra.lt/imoku-tarifai/imoku-tarifai-taikomi-uz-samdomus-darbuotojus" hreflang="lt">Sodra: contributions for employees in 2027</a></li>
           <li><a href="https://www.vmi.lt/evmi/documents/20142/737112/final_informacinis_GPMmet%C5%B3.pdf" hreflang="lt">Tax authority: rates, tax-free amount and child relief (PDF)</a></li>
+          <li><a href="https://www.e-tar.lt/portal/lt/legalAct/TAR.C677663D2202/asr" hreflang="lt">Income tax law in force from 2027, article 20, on the tax-free amount</a></li>
           <li><a href="https://www.vmi.lt/evmi/nuo-2027-m.-lengvatos-vaikus-auginantiems-tevams" hreflang="lt">Tax authority: relief for parents from 2027</a></li>
           <li><a href="https://e-seimas.lrs.lt/rs/legalact/TAD/be209fe1753d11f1a305c23ba1643967/" hreflang="lt">Government resolution: minimum wage in 2027</a></li>
           <li><a href="https://socmin.lrv.lt/lt/naujienos/kaip-gyvensime-2027-metais-dides-dirbanciuju-pajamos-pensijos-ir-socialines-ismokos-stipres-parama-seimoms-YAY/" hreflang="lt">Ministry of Social Security: what changes in 2027</a></li>
         </ul>
-        <p class="small soft">Assumes one job, the same pay all year and a permanent contract. The tax relief for children is new in 2027: one parent claims it in the yearly declaration. The employer can owe more when pay is below the minimum wage.</p>
+        <p class="small soft">The tax-free amount can be used at only one workplace, and with a disability it is higher and does not shrink as pay grows. Assumes the same pay all year and a permanent contract. The tax relief for children is new in 2027: one parent claims it in the yearly declaration. The employer can owe more when pay is below the minimum wage.</p>
       </div>
     </section>
 
@@ -334,6 +424,7 @@
           <label id="self-costs">Real costs, € a year <input name="costs" type="number" min="0" max="129000" step="any" required inputmode="decimal"></label>
           <label>Children you claim for <input name="children" type="number" min="0" max="15" step="1" required inputmode="numeric"></label>
           <label class="check"><input name="saving" type="checkbox"> I save 3% in a pension fund</label>
+          <label class="check"><input name="covered" type="checkbox"> My health cover is already paid: I also have a job, study full-time, or get a benefit</label>
         </form>
         <div class="results">
           <p class="notice" id="self-notice" role="status"></p>
@@ -352,22 +443,65 @@
         <h3>Official rules</h3>
         <ul class="sources">
           <li><a href="https://sodra.lt/imoku-tarifai/imoku-tarifai-taikomi-savarankiskai-dirbantiems-asmenims" hreflang="lt">Sodra: contributions for the self-employed in 2027</a></li>
+          <li><a href="https://sodra.lt/imokos/vykdau-individualia-veikla" hreflang="lt">Sodra: the yearly limit, and who does not pay for health every month</a></li>
           <li><a href="https://www.vmi.lt/evmi/5725" hreflang="lt">Tax authority: worked examples for individual activity</a></li>
           <li><a href="https://www.vmi.lt/evmi/nuo-2027-m.-lengvatos-vaikus-auginantiems-tevams" hreflang="lt">Tax authority: relief for parents from 2027</a></li>
           <li><a href="https://www.e-tar.lt/portal/lt/legalAct/TAR.C677663D2202/asr" hreflang="lt">Income tax law in force from 2027, article 18-2</a></li>
           <li><a href="https://www.vmi.lt/evmi/documents/20142/737112/final_informacinis_GPMmet%C5%B3.pdf" hreflang="lt">Tax authority: the flat 30% and income tax rates (PDF)</a></li>
         </ul>
-        <p class="small soft">Assumes this is your only income and you are insured all year. Health cover is never less than the amount on the minimum wage. The relief for children is new in 2027: one parent claims it, either here or against a salary, and it is smaller when your profit is under 12 minimum wages. VAT and business licences are not covered.</p>
+        <p class="small soft">Assumes this is your only income and you are insured all year. Health cover is never less than the amount on the minimum wage, unless an employer or the state already pays yours. Sodra payments stop growing at 43 average wages a year. The relief for children is new in 2027: one parent claims it, either here or against a salary, and it is smaller when your profit is under 12 minimum wages. VAT and business licences are not covered.</p>
+      </div>
+    </section>
+
+    <section class="topic" id="leaving" aria-labelledby="leaving-title">
+      <h2 id="leaving-title">What you are paid when you leave a job</h2>
+      <p class="soft">Severance, unused holiday and the payment for long service, by how the job ends.</p>
+      <div class="tool">
+        <form id="leaving-form">
+          <label>How it ends <select name="reason"><option value="57">The employer ends it, not your fault (article 57)</option><option value="54">You both agree (article 54)</option><option value="55">You resign (article 55)</option><option value="56">You resign for an important reason (article 56)</option><option value="59">At the employer’s will (article 59)</option><option value="62">Bankruptcy (article 62)</option><option value="69">A fixed term ends (article 69)</option><option value="58">Your fault (article 58)</option></select></label>
+          <label id="leaving-agreed">Severance you agreed, in months of pay <input name="agreed" type="number" min="0" max="60" step="any" required inputmode="decimal"></label>
+          <label>Average pay before tax, € a month <input name="pay" type="number" min="0" max="1000000" step="any" required inputmode="decimal"></label>
+          <div class="pair">
+            <label>Years with this employer <input name="years" type="number" min="0" max="60" step="any" required inputmode="decimal"></label>
+            <label>Unused holiday, working days <input name="unused" type="number" min="0" max="300" step="any" required inputmode="decimal"></label>
+          </div>
+          <label id="leaving-protected">Longer notice <select name="notice"><option value="1">Does not apply</option><option value="2">Under 5 years to pension age</option><option value="3">Child under 14, pregnancy, disability, or under 2 years to pension age</option></select></label>
+        </form>
+        <div class="results">
+          <p class="notice" id="leaving-notice" role="status"></p>
+          <div id="leaving-results">
+            <div aria-live="polite">
+              <div class="figure" id="leaving-answer"></div>
+              <p id="leaving-explain"></p>
+              <dl class="facts" id="leaving-facts"></dl>
+            </div>
+            <h3>What it is made of</h3>
+            <ul id="leaving-parts"></ul>
+            <h3>The other ways to leave</h3>
+            <ul id="leaving-ways"></ul>
+          </div>
+        </div>
+      </div>
+      <div class="rules">
+        <h3>Official rules</h3>
+        <ul class="sources">
+          <li><a href="https://www.e-tar.lt/portal/lt/legalAct/f6d686707e7011e6b969d7ae07280e89/asr" hreflang="lt">Labour Code in force from 2027, articles 54 to 69</a></li>
+          <li><a href="https://vdi.lrv.lt/public/canonical/1744024363/2111/Atmintin%C4%97_DS_nutraukimo%20pagrindai.pdf" hreflang="lt">Labour Inspectorate: every way a job can end, with notice and severance (PDF)</a></li>
+          <li><a href="https://vdi.lrv.lt/public/canonical/1762929238/2689/VIDUTINIO%20DARBO%20U%C5%BDMOKES%C4%8CIO%20SKAI%C4%8CIAVIMO%20ATMINTIN%C4%96%20(2).pdf" hreflang="lt">Labour Inspectorate: how average pay is worked out (PDF)</a></li>
+          <li><a href="https://sodra.lt/ismokos/darbo-ismokos/gauti-ilgalaikio-darbo-ismoka" hreflang="lt">Sodra: payment for long service, with an example</a></li>
+        </ul>
+        <p class="small soft">Everything is before tax. Average pay usually comes from your last 3 months, and for the long-service payment from the last 12. A holiday day is counted as one 21st of a month’s pay. You have at least 20 working days of holiday a year. The long-service payment comes from Sodra, not the employer, and you have 12 months to apply. A collective agreement can give you more, and public servants have other rules.</p>
       </div>
     </section>
 
     <section class="topic" id="jobless" aria-labelledby="jobless-title">
       <h2 id="jobless-title">If you lose your job</h2>
-      <p class="soft">The benefit has a fixed part and a part based on your pay. It gets smaller every three months and lasts up to nine.</p>
+      <p class="soft">The benefit has a fixed part and a part based on your pay. It gets smaller every three months and lasts nine, or longer close to pension age.</p>
       <div class="tool">
         <form id="jobless-form">
           <label>Your average pay before tax, € a month <input name="pay" type="number" min="0" max="1000000" step="any" required inputmode="decimal"></label>
-          <p class="small soft">Sodra takes the average of 30 months. A month without insured pay lowers it.</p>
+          <label>Close to pension age <select name="near"><option value="none">No</option><option value="near">Under 5 years to go</option><option value="service">Under 5 years to go, and 20 years of service</option></select></label>
+          <p class="small soft">Sodra takes the average of 24 months. A month without insured pay lowers it. Income from individual activity does not count.</p>
         </form>
         <div class="results">
           <p class="notice" id="jobless-notice" role="status"></p>
@@ -386,11 +520,11 @@
         <h3>Official rules</h3>
         <ul class="sources">
           <li><a href="https://sodra.lt/naujienos/sodros-ismokos-2027-metais-keiciasi-maziausi-ir-didziausi-dydziai" hreflang="lt">Sodra: benefits in 2027, with a worked example</a></li>
-          <li><a href="https://sodra.lt/ismokos/darbo-ismokos/gauti-nedarbo-ismoka" hreflang="lt">Sodra: who can get it and how to apply</a></li>
+          <li><a href="https://sodra.lt/ismokos/darbo-ismokos/gauti-nedarbo-ismoka-bedarbio-statusas-suteiktas-2026-m-liepos-1-d-ir-veliau" hreflang="lt">Sodra: who can get it and how to apply</a></li>
           <li><a href="https://sodra.lt/skaiciuokles/nedarbo-ismokos-skaiciuokle" hreflang="lt">Sodra: its own calculator</a></li>
           <li><a href="https://www.e-tar.lt/portal/lt/legalAct/TAR.C677663D2202/asr" hreflang="lt">Income tax law: article 17, point 2, on why it is not taxed</a></li>
         </ul>
-        <p class="small soft">You need 12 months of unemployment insurance in the last 30, and to register with the Employment Service. These amounts are for people who register in 2027.</p>
+        <p class="small soft">You need 12 months of unemployment insurance in the last 24, and to register with the Employment Service. Individual activity does not give this insurance. Someone who has just finished military service can qualify without the 12 months. The longer benefit near pension age is not paid together with an early pension. Sodra’s page does not say what the extra months pay, so the total here counts them at the last amount. These amounts are for people who register in 2027.</p>
       </div>
     </section>
 
@@ -431,6 +565,45 @@
         <p class="small soft">Sodra pays if you have 3 months of sickness insurance in the last 12, or 6 in the last 24. Your employer pays its 2 days either way. Apply to Sodra once and the request stays valid. A month is counted as 21 working days, as in Sodra’s limits, so the real amount differs a little. Self-employed people get nothing for the first 2 days. The limits are for the first quarter of 2027.</p>
       </div>
     </section>
+    <section class="topic" id="baby" aria-labelledby="baby-title">
+      <h2 id="baby-title">A new baby: maternity and paternity pay</h2>
+      <p class="soft">What both parents get after tax around the birth, before childcare leave starts.</p>
+      <div class="tool">
+        <form id="baby-form">
+          <label>Mother’s pay before tax, € a month <input name="mother" type="number" min="0" max="1000000" step="any" required inputmode="decimal"></label>
+          <label>Father’s pay before tax, € a month <input name="father" type="number" min="0" max="1000000" step="any" required inputmode="decimal"></label>
+          <div class="pair">
+            <label>Days the father takes <input name="paternityDays" type="number" min="0" max="30" step="1" required inputmode="numeric"></label>
+            <label>Babies <input name="children" type="number" min="1" max="5" step="1" required inputmode="numeric"></label>
+          </div>
+          <label class="check"><input name="longer" type="checkbox"> The birth was complicated</label>
+        </form>
+        <div class="results">
+          <p class="notice" id="baby-notice" role="status"></p>
+          <div id="baby-results">
+            <div aria-live="polite">
+              <div class="figure" id="baby-answer"></div>
+              <p id="baby-explain"></p>
+              <dl class="facts" id="baby-facts"></dl>
+            </div>
+            <h3>Where it comes from</h3>
+            <ul id="baby-parts"></ul>
+          </div>
+        </div>
+      </div>
+      <div class="rules">
+        <h3>Official rules</h3>
+        <ul class="sources">
+          <li><a href="https://sodra.lt/ismokos/seimos-ismokos/laukiuosi" hreflang="lt">Sodra: maternity benefit</a></li>
+          <li><a href="https://sodra.lt/ismokos/seimos-ismokos/tevystes-ismoka" hreflang="lt">Sodra: paternity benefit</a></li>
+          <li><a href="https://sodra.lt/naujienos/sodros-ismokos-2027-metais-keiciasi-maziausi-ir-didziausi-dydziai" hreflang="lt">Sodra: lowest and highest benefits from January 2027</a></li>
+          <li><a href="https://sodra.lt/skaiciuokles/motinystes-tevystes-ismoku-skaiciuokle" hreflang="lt">Sodra: its own calculator</a></li>
+          <li><a href="https://socmin.lrv.lt/lt/naujienos/kaip-gyvensime-2027-metais-dides-dirbanciuju-pajamos-pensijos-ir-socialines-ismokos-stipres-parama-seimoms-YAY/" hreflang="lt">Ministry of Social Security: the birth grant in 2027</a></li>
+        </ul>
+        <p class="small soft">Each parent needs 12 months of maternity insurance in the last 24. A mother without it gets a one-time grant from her council instead. Maternity leave is 126 calendar days, and 14 more after a complicated birth or with more than one baby. Paternity leave is up to 30 calendar days, in one or two parts. Benefits are paid for working days, counted here as five a week and 21 a month, so the real sum moves a little with the calendar. Limits are for rights gained in February or March 2027; in January the lowest is €592 a month. Child benefit is paid on top, every month.</p>
+      </div>
+    </section>
+
     <section class="topic" id="childcare" aria-labelledby="childcare-title">
       <h2 id="childcare-title">Childcare leave: 18 or 24 months?</h2>
       <p class="soft">What each choice pays after tax, from the end of maternity leave until your child is 18 or 24 months old.</p>
@@ -440,7 +613,8 @@
           <label>Pay of the other parent, € a month before tax <input name="otherPay" type="number" min="0" max="1000000" step="any" required inputmode="decimal"></label>
           <label>Paid until the child is <select name="until"><option value="18">18 months old</option><option value="24">24 months old</option></select></label>
           <label class="check"><input name="both" type="checkbox"> The other parent takes their own 2 months</label>
-          <p class="small soft">Each parent has 2 months that only they can use, paid at 78% of pay. If they do not take them, that money is lost.</p>
+          <label class="check"><input name="alone" type="checkbox"> I am raising the child alone</label>
+          <p class="small soft">Each parent has 2 months that only they can use, paid at 78% of pay. If they do not take them, that money is lost, unless you are raising the child alone.</p>
         </form>
         <div class="results">
           <p class="notice" id="childcare-notice" role="status"></p>
@@ -465,7 +639,7 @@
           <li><a href="https://sodra.lt/skaiciuokles/vaiko-prieziuros-ismokos-skaiciuokle" hreflang="lt">Sodra: its own calculator</a></li>
           <li><a href="https://www.e-tar.lt/portal/lt/legalAct/TAR.C677663D2202/asr" hreflang="lt">Income tax law: article 6, part 6, point 2, on the 15% rate</a></li>
         </ul>
-        <p class="small soft">Starts when the child is 2 months old and puts the other parent’s months last. Limits are for rights gained in February or March 2027; in January the lowest benefit is €592. They change every quarter. You need 12 months of maternity insurance in the last 24. Pay earned during the leave can lower the benefit, and a parent raising a child alone can use all the months.</p>
+        <p class="small soft">Starts when the child is 2 months old and puts the other parent’s months last. Limits are for rights gained in February or March 2027; in January the lowest benefit is €592. They change every quarter. You need 12 months of maternity insurance in the last 24. Pay from a job during the leave can lower the benefit. Income from individual activity does not. Twins have their own rules: both parents can be paid at the same time, one for each child.</p>
       </div>
     </section>
 
@@ -504,6 +678,49 @@
         <p class="small soft">Inheritance is taxed on 70% of its value, less €3,000: at 5%, or at 10% on all of it once that 70% is over €150,000. Gifts from people outside close family are free up to €2,500 a year in all. The gift result assumes no other income outside work that year. Guardians and the people in their care pay no inheritance tax, but do pay on gifts. A council can lower the inheritance tax.</p>
       </div>
     </section>
+    <section class="topic" id="oldage" aria-labelledby="oldage-title">
+      <h2 id="oldage-title">Your state pension</h2>
+      <p class="soft">An estimate of the old-age pension from Sodra, in today’s money, and what changes if you take it early or late.</p>
+      <div class="tool">
+        <form id="oldage-form">
+          <div class="pair">
+            <label>Years of service so far <input name="years" type="number" min="0" max="60" step="any" required inputmode="decimal"></label>
+            <label>Pension units so far <input name="units" type="number" min="0" max="300" step="any" required inputmode="decimal"></label>
+          </div>
+          <div class="pair">
+            <label>Years you will still work <input name="more" type="number" min="0" max="60" step="any" required inputmode="decimal"></label>
+            <label>Pay before tax, € a month <input name="gross" type="number" min="0" max="1000000" step="any" required inputmode="decimal"></label>
+          </div>
+          <label>When you take it <select name="shift"><option value="-5">5 years early</option><option value="-4">4 years early</option><option value="-3">3 years early</option><option value="-2">2 years early</option><option value="-1">1 year early</option><option value="0">At pension age</option><option value="1">1 year later</option><option value="2">2 years later</option><option value="3">3 years later</option><option value="4">4 years later</option><option value="5">5 years later</option></select></label>
+          <p class="small soft">Your Sodra account shows your years of service and your units. A year on the average wage earns one unit, and no year earns more than five.</p>
+        </form>
+        <div class="results">
+          <p class="notice" id="oldage-notice" role="status"></p>
+          <div id="oldage-results">
+            <div aria-live="polite">
+              <div class="figure" id="oldage-answer"></div>
+              <p id="oldage-explain"></p>
+              <dl class="facts" id="oldage-facts"></dl>
+            </div>
+            <h3>By when you take it</h3>
+            <ul id="oldage-ways"></ul>
+            <h3>By how long you work</h3>
+            <div class="chart" id="oldage-chart"></div>
+          </div>
+        </div>
+      </div>
+      <div class="rules">
+        <h3>Official rules</h3>
+        <ul class="sources">
+          <li><a href="https://sodra.lt/pensijos/senatves-pensija" hreflang="lt">Sodra: old-age pension, its formula and the top-up for small pensions</a></li>
+          <li><a href="https://sodra.lt/naujienos/kitamet-pensijos-dides-tikslias-sumas-gavejai-suzinos-sausi" hreflang="lt">Sodra: amounts for 2027, with examples</a></li>
+          <li><a href="https://sodra.lt/pensijos/isankstine-senatves-pensija" hreflang="lt">Sodra: early pension</a></li>
+          <li><a href="https://sodra.lt/skaiciuokles/prognozuojamos-senatves-pensijos-skaiciuokle" hreflang="lt">Sodra: its own forecast</a></li>
+        </ul>
+        <p class="small soft">Uses the base and unit value of 2027, and 35 years as the full service for people retiring from 2027. Both amounts rise every year, and so does pay, so read this as today’s buying power. Under 15 years of service there is no old-age pension. People with 41.5 years (2027) who take it up to 3 years early get the full amount back at pension age. Sodra tops up small pensions towards €488 a month for people living in Lithuania, but not while they draw an early one. The pension fund is separate: see the next calculator.</p>
+      </div>
+    </section>
+
     <section class="topic" id="pension" aria-labelledby="pension-title">
       <h2 id="pension-title">Stay in the pension fund, or leave?</h2>
       <p class="soft">Until 31 December 2027, anyone who joined the second pension pillar before 2026 can leave it, at any age.</p>
@@ -576,7 +793,7 @@
           <li><a href="https://www.regitra.lt/naujienos/del-kasmetinio-valstybinio-mokesciu-indeksavimo-keiciasi-automobiliu-registracijos-mokescio-dydziai-2/" hreflang="lt">Regitra: amounts for 2026</a></li>
           <li><a href="https://www.regitra.lt/paslaugos/transporto-priemones/automobiliu-registracijos-mokestis/" hreflang="lt">Regitra: when the tax applies</a></li>
         </ul>
-        <p class="small soft">These are the amounts of 2026. They rise with prices each January, and Regitra had not published those for 2027 when this was checked. Plates and the registration itself cost extra.</p>
+        <p class="small soft">These are the amounts of 2026. They rise with prices each January, and Regitra had not published those for 2027 when this was checked. Plates and the registration itself cost extra. There is no tax on an inherited car, a car with fitted equipment for a disability, one with historic plates, or one registered only to take it abroad. Nor is there any when the same person goes on holding it, for example after a lease ends. For a new car taken abroad within 90 days the tax can be paid back.</p>
       </div>
     </section>
 

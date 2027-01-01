@@ -1,9 +1,8 @@
 import { lineChart, onResize } from './chart.js';
 import { openFinance } from './finance.js';
-import { $, bindForm, dataControls, duration, facts, money, percent, row } from './ui.js';
+import { $, bindForm, bindRows, dataControls, duration, facts, money, percent, row } from './ui.js';
 import { barList } from './visuals.js';
 
-const ROWS = [1, 2, 3, 4, 5];
 const WAYS = { rate: 'Highest rate first', size: 'Smallest debt first', minimums: 'Only the minimums' };
 const ends = plan => (plan.months ? duration(plan.months) : 'Never');
 
@@ -13,7 +12,7 @@ try {
   let redraw = () => {};
 
   const show = values => {
-    const list = values ? ROWS.filter(i => values[`owed${i}`] > 0).map(i => ({ name: values[`name${i}`].trim() || `Debt ${i}`, owed: values[`owed${i}`], rate: values[`rate${i}`], minimum: values[`minimum${i}`] })) : [];
+    const list = values ? Array.from({ length: Number(values.count) }, (_, i) => i + 1).filter(i => values[`owed${i}`] > 0).map(i => ({ name: values[`name${i}`].trim() || `Debt ${i}`, owed: values[`owed${i}`], rate: values[`rate${i}`], minimum: values[`minimum${i}`] })) : [];
     const plans = list.length ? Object.fromEntries(Object.keys(WAYS).map(order => [order, finance.debts(list, values.extra, order)])) : null;
     const best = plans?.rate;
     $('results').hidden = !best?.months;
@@ -51,7 +50,14 @@ try {
   };
 
   const debt = (i, name, owed, rate, minimum) => ({ [`name${i}`]: name, [`owed${i}`]: owed, [`rate${i}`]: rate, [`minimum${i}`]: minimum });
-  bindForm($('form'), 'debts', { ...debt(1, 'Credit card', 4000, 20, 120), ...debt(2, 'Consumer loan', 2500, 11, 70), ...debt(3, 'Car loan', 8000, 6, 180), ...debt(4, '', 0, 0, 0), ...debt(5, '', 0, 0, 0), extra: 100 }, show);
+  const none = Object.assign({}, ...Array.from({ length: 10 }, (_, i) => debt(i + 1, '', 0, 0, 0)));
+  // Older links and saved numbers have five rows and no count.
+  const upgrade = values => {
+    const rows = Object.entries(values).filter(([name, value]) => /^owed\d+$/.test(name) && Number(value) > 0).map(([name]) => Number(name.slice(4)));
+    return 'count' in values || !rows.length ? values : { ...values, count: Math.max(...rows) };
+  };
+  const bound = bindForm($('form'), 'debts', { ...none, ...debt(1, 'Credit card', 4000, 20, 120), ...debt(2, 'Consumer loan', 2500, 11, 70), ...debt(3, 'Car loan', 8000, 6, 180), count: 3, extra: 100 }, show, upgrade);
+  bindRows($('form'), bound, i => debt(i, '', 0, 0, 0));
   onResize($('owed'), () => redraw());
 } catch (error) {
   console.error(error);

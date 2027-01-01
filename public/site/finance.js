@@ -49,6 +49,12 @@ export async function openFinance(source = new URL('./wasm/finance.wasm', import
       });
     },
 
+    /** Percent a year for payments [[amount, years since the first], …], negative when paid in. Null when there is no answer. */
+    yearlyReturn: flows => run((wasm, heap) => {
+      const found = wasm.finance_yearly_return(...[0, 1].flatMap(i => heap.put(Float64Array.from(flows, f => f[i])).slice));
+      return found === -1000 ? null : found;
+    }),
+
     /** `bands` is [[start, percent], …], lowest first. Each rate applies only inside its band. */
     banded: (amount, bands) => run((wasm, heap) => wasm.finance_banded(amount, ...[0, 1].flatMap(i => heap.put(Float64Array.from(bands, b => b[i])).slice))),
 

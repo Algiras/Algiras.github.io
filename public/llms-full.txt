@@ -15,25 +15,54 @@ Fields you leave out keep their starting value. The page says that the numbers c
 
 https://algiras.github.io/lithuania.html
 
-Calculators for taxes and benefits in Lithuania: homes, rent, shares, pay, sick and childcare leave, unemployment, inheritance and more, with official sources.
+Calculators for taxes and benefits in Lithuania: homes, rent, shares, pay, severance, pensions, parental leave, unemployment and more, with official sources.
 
 ### Yearly tax on homes
 
 https://algiras.github.io/lithuania.html#homes
 
-Since 2026, homes other than your main one are taxed once their total value passes €50,000. The main home is free up to at least €450,000.
+If you are registered in your home, it is free up to at least €450,000. If you are not, even an only home is taxed like a second one, from €50,000.
 
 #### Fields
 
-- `main`: Your main home, €. Takes a number from 0 to 100000000.
-- `others`: All other homes, garages and garden houses, €. Takes a number from 0 to 100000000.
-- `owners`: Owners, in equal shares. Takes `1` (One), `2` (Two).
-- `mainRate`: Main home rate, %. Takes a number from 0.1 to 1.
+- `name1`: Name. Takes text.
+- `value1`: Taxable value, €. Takes a number from 0 to 100000000.
+- `owner1`: Owned by. Takes `me` (Me), `both` (Me and my partner, equally), `partner` (My partner), `half` (Me, with half owned by someone else).
+- `lives1`: Registered as living there. Takes `none` (None of us), `me` (Me), `partner` (My partner), `both` (Both of us).
+- `name2`: Name. Takes text.
+- `value2`: Taxable value, €. Takes a number from 0 to 100000000.
+- `owner2`: Owned by. Takes `me` (Me), `both` (Me and my partner, equally), `partner` (My partner), `half` (Me, with half owned by someone else).
+- `lives2`: Registered as living there. Takes `none` (None of us), `me` (Me), `partner` (My partner), `both` (Both of us).
+- `name3`: Name. Takes text.
+- `value3`: Taxable value, €. Takes a number from 0 to 100000000.
+- `owner3`: Owned by. Takes `me` (Me), `both` (Me and my partner, equally), `partner` (My partner), `half` (Me, with half owned by someone else).
+- `lives3`: Registered as living there. Takes `none` (None of us), `me` (Me), `partner` (My partner), `both` (Both of us).
+- `name4`: Name. Takes text.
+- `value4`: Taxable value, €. Takes a number from 0 to 100000000.
+- `owner4`: Owned by. Takes `me` (Me), `both` (Me and my partner, equally), `partner` (My partner), `half` (Me, with half owned by someone else).
+- `lives4`: Registered as living there. Takes `none` (None of us), `me` (Me), `partner` (My partner), `both` (Both of us).
+- `name5`: Name. Takes text.
+- `value5`: Taxable value, €. Takes a number from 0 to 100000000.
+- `owner5`: Owned by. Takes `me` (Me), `both` (Me and my partner, equally), `partner` (My partner), `half` (Me, with half owned by someone else).
+- `lives5`: Registered as living there. Takes `none` (None of us), `me` (Me), `partner` (My partner), `both` (Both of us).
+- `name6`: Name. Takes text.
+- `value6`: Taxable value, €. Takes a number from 0 to 100000000.
+- `owner6`: Owned by. Takes `me` (Me), `both` (Me and my partner, equally), `partner` (My partner), `half` (Me, with half owned by someone else).
+- `lives6`: Registered as living there. Takes `none` (None of us), `me` (Me), `partner` (My partner), `both` (Both of us).
+- `name7`: Name. Takes text.
+- `value7`: Taxable value, €. Takes a number from 0 to 100000000.
+- `owner7`: Owned by. Takes `me` (Me), `both` (Me and my partner, equally), `partner` (My partner), `half` (Me, with half owned by someone else).
+- `lives7`: Registered as living there. Takes `none` (None of us), `me` (Me), `partner` (My partner), `both` (Both of us).
+- `name8`: Name. Takes text.
+- `value8`: Taxable value, €. Takes a number from 0 to 100000000.
+- `owner8`: Owned by. Takes `me` (Me), `both` (Me and my partner, equally), `partner` (My partner), `half` (Me, with half owned by someone else).
+- `lives8`: Registered as living there. Takes `none` (None of us), `me` (Me), `partner` (My partner), `both` (Both of us).
+- `mainRate`: Your council’s rate for a main home, %. Takes a number from 0.1 to 1.
 
 #### Good to know
 
-- Use the taxable value from the Centre of Registers, not the market price. Your council sets the main home rate, from 0.1% to 1%.
-- The tax authority fills in the declaration by 1 March, and you pay by 15 March for the year before. Nothing is due when the tax is €5 or less. A home counts as your main one when you are registered as living there. Business premises, abandoned buildings and land have other rates.
+- Add homes, garages and garden houses. Use the taxable value from the Centre of Registers, not the market price. Your council sets the main home rate, from 0.1% to 1%.
+- The tax authority fills in the declaration by 1 March, and you pay by 15 March for the year before. Nothing is due when the tax is €5 or less. A home counts as your main one when you are registered (have declared) as living there. This is checked on the last day of each month, and the chart and table assume it stays the same all year. Each owner needs their own registration, and you can be registered in only one place, where you really live. A garden house or garage you are registered in can count if you own no home in that municipality. Councils can lower the tax, and homes still being built are often exempt. Business premises, abandoned buildings and land have other rates.
 
 #### Sources
 
@@ -52,17 +81,19 @@ What the notary and the register charge, so you know how much cash to have ready
 - `price`: Price, €. Takes a number from 1000 to 100000000.
 - `loan`: Loan, €. Takes a number from 0 to 100000000.
 - `objects`: What you are buying. Takes `1` (A flat), `2` (A house with land).
+- `family`: Young family buying a first home. Takes `no` (Does not apply), `0` (No children yet), `1` (1 child), `2` (2 children), `3` (3 or more children).
 - `other`: Other costs, €. Takes a number from 0 to 10000000.
 
 #### Good to know
 
 - Other costs could be the valuation your bank asks for, an agent, or moving.
-- Notary fees include 21% VAT. Small extras, such as register extracts, are not included. Buyer and seller agree who pays the notary; this assumes you do.
+- Notary fees include 21% VAT. Small extras, such as register extracts, are not included. Buyer and seller agree who pays the notary; this assumes you do. Support for young families is for people up to 36, for a first home of up to €120,000 outside the big cities and other excluded areas. It is given only during calls for applications, and everyone has to register there within 6 months and stay registered for 5 years.
 
 #### Sources
 
 - [Government resolution 498: notary fees, in force from May 2026](https://www.e-tar.lt/portal/lt/legalAct/36a387f0170b11ee9f7ec2ffce8b47bc/asr)
 - [Centre of Registers: registration prices](https://www.registrucentras.lt/p/nt-registravimo-ikainiai)
+- [Ministry of Social Security: support for young families](https://socmin.lrv.lt/lt/veiklos-sritys/seima-ir-vaikai/finansine-paskata-pirmaji-busta-isigyjancioms-jaunoms-seimoms/)
 
 ### Tax when you sell property
 
@@ -77,10 +108,11 @@ Your own home can be free of tax. Otherwise the gain is taxed.
 - `sold`: You sell for, €. Takes a number from 0 to 100000000.
 - `costs`: Notary and register costs, €. Takes a number from 0 to 10000000.
 - `other`: Your other income that year, €. Takes a number from 0 to 100000000.
+- `owners`: Owners, in equal shares. Takes `1` (One), `2` (Two).
 
 #### Good to know
 
-- Other income means taxed income such as a salary, before tax. It can push part of the gain into a higher rate.
+- Other income means taxed income such as a salary, before tax. It can push part of the gain into a higher rate. With two owners, each is taxed on half the gain, and the lower rate counts for each of you.
 - Property you inherited or were given has its own rules for the purchase price. If only part of the money goes into your next home, only that part is free of tax.
 
 #### Sources
@@ -175,16 +207,18 @@ What reaches your account each month, and what your job costs the employer.
 
 - `gross`: Pay before tax, € a month. Takes a number from 1 to 12610.
 - `children`: Children you claim for. Takes a number from 0 to 15.
+- `relief`: Tax-free amount. Takes `usual` (The usual one), `moderate` (Disability, 30 to 55% participation), `severe` (Disability, 0 to 25% participation), `second` (None, this is my second job).
 - `saving`: I save 3% in a pension fund. Takes `true` or `false`.
 
 #### Good to know
 
-- Assumes one job, the same pay all year and a permanent contract. The tax relief for children is new in 2027: one parent claims it in the yearly declaration. The employer can owe more when pay is below the minimum wage.
+- The tax-free amount can be used at only one workplace, and with a disability it is higher and does not shrink as pay grows. Assumes the same pay all year and a permanent contract. The tax relief for children is new in 2027: one parent claims it in the yearly declaration. The employer can owe more when pay is below the minimum wage.
 
 #### Sources
 
 - [Sodra: contributions for employees in 2027](https://sodra.lt/imoku-tarifai/imoku-tarifai-taikomi-uz-samdomus-darbuotojus)
 - [Tax authority: rates, tax-free amount and child relief (PDF)](https://www.vmi.lt/evmi/documents/20142/737112/final_informacinis_GPMmet%C5%B3.pdf)
+- [Income tax law in force from 2027, article 20, on the tax-free amount](https://www.e-tar.lt/portal/lt/legalAct/TAR.C677663D2202/asr)
 - [Tax authority: relief for parents from 2027](https://www.vmi.lt/evmi/nuo-2027-m.-lengvatos-vaikus-auginantiems-tevams)
 - [Government resolution: minimum wage in 2027](https://e-seimas.lrs.lt/rs/legalact/TAD/be209fe1753d11f1a305c23ba1643967/)
 - [Ministry of Social Security: what changes in 2027](https://socmin.lrv.lt/lt/naujienos/kaip-gyvensime-2027-metais-dides-dirbanciuju-pajamos-pensijos-ir-socialines-ismokos-stipres-parama-seimoms-YAY/)
@@ -202,38 +236,67 @@ Individual activity under a certificate, over a whole year.
 - `costs`: Real costs, € a year. Takes a number from 0 to 129000.
 - `children`: Children you claim for. Takes a number from 0 to 15.
 - `saving`: I save 3% in a pension fund. Takes `true` or `false`.
+- `covered`: My health cover is already paid: I also have a job, study full-time, or get a benefit. Takes `true` or `false`.
 
 #### Good to know
 
-- Assumes this is your only income and you are insured all year. Health cover is never less than the amount on the minimum wage. The relief for children is new in 2027: one parent claims it, either here or against a salary, and it is smaller when your profit is under 12 minimum wages. VAT and business licences are not covered.
+- Assumes this is your only income and you are insured all year. Health cover is never less than the amount on the minimum wage, unless an employer or the state already pays yours. Sodra payments stop growing at 43 average wages a year. The relief for children is new in 2027: one parent claims it, either here or against a salary, and it is smaller when your profit is under 12 minimum wages. VAT and business licences are not covered.
 
 #### Sources
 
 - [Sodra: contributions for the self-employed in 2027](https://sodra.lt/imoku-tarifai/imoku-tarifai-taikomi-savarankiskai-dirbantiems-asmenims)
+- [Sodra: the yearly limit, and who does not pay for health every month](https://sodra.lt/imokos/vykdau-individualia-veikla)
 - [Tax authority: worked examples for individual activity](https://www.vmi.lt/evmi/5725)
 - [Tax authority: relief for parents from 2027](https://www.vmi.lt/evmi/nuo-2027-m.-lengvatos-vaikus-auginantiems-tevams)
 - [Income tax law in force from 2027, article 18-2](https://www.e-tar.lt/portal/lt/legalAct/TAR.C677663D2202/asr)
 - [Tax authority: the flat 30% and income tax rates (PDF)](https://www.vmi.lt/evmi/documents/20142/737112/final_informacinis_GPMmet%C5%B3.pdf)
 
+### What you are paid when you leave a job
+
+https://algiras.github.io/lithuania.html#leaving
+
+Severance, unused holiday and the payment for long service, by how the job ends.
+
+#### Fields
+
+- `reason`: How it ends. Takes `57` (The employer ends it, not your fault (article 57)), `54` (You both agree (article 54)), `55` (You resign (article 55)), `56` (You resign for an important reason (article 56)), `59` (At the employer’s will (article 59)), `62` (Bankruptcy (article 62)), `69` (A fixed term ends (article 69)), `58` (Your fault (article 58)).
+- `agreed`: Severance you agreed, in months of pay. Takes a number from 0 to 60.
+- `pay`: Average pay before tax, € a month. Takes a number from 0 to 1000000.
+- `years`: Years with this employer. Takes a number from 0 to 60.
+- `unused`: Unused holiday, working days. Takes a number from 0 to 300.
+- `notice`: Longer notice. Takes `1` (Does not apply), `2` (Under 5 years to pension age), `3` (Child under 14, pregnancy, disability, or under 2 years to pension age).
+
+#### Good to know
+
+- Everything is before tax. Average pay usually comes from your last 3 months, and for the long-service payment from the last 12. A holiday day is counted as one 21st of a month’s pay. You have at least 20 working days of holiday a year. The long-service payment comes from Sodra, not the employer, and you have 12 months to apply. A collective agreement can give you more, and public servants have other rules.
+
+#### Sources
+
+- [Labour Code in force from 2027, articles 54 to 69](https://www.e-tar.lt/portal/lt/legalAct/f6d686707e7011e6b969d7ae07280e89/asr)
+- [Labour Inspectorate: every way a job can end, with notice and severance (PDF)](https://vdi.lrv.lt/public/canonical/1744024363/2111/Atmintin%C4%97_DS_nutraukimo%20pagrindai.pdf)
+- [Labour Inspectorate: how average pay is worked out (PDF)](https://vdi.lrv.lt/public/canonical/1762929238/2689/VIDUTINIO%20DARBO%20U%C5%BDMOKES%C4%8CIO%20SKAI%C4%8CIAVIMO%20ATMINTIN%C4%96%20%282%29.pdf)
+- [Sodra: payment for long service, with an example](https://sodra.lt/ismokos/darbo-ismokos/gauti-ilgalaikio-darbo-ismoka)
+
 ### If you lose your job
 
 https://algiras.github.io/lithuania.html#jobless
 
-The benefit has a fixed part and a part based on your pay. It gets smaller every three months and lasts up to nine.
+The benefit has a fixed part and a part based on your pay. It gets smaller every three months and lasts nine, or longer close to pension age.
 
 #### Fields
 
 - `pay`: Your average pay before tax, € a month. Takes a number from 0 to 1000000.
+- `near`: Close to pension age. Takes `none` (No), `near` (Under 5 years to go), `service` (Under 5 years to go, and 20 years of service).
 
 #### Good to know
 
-- Sodra takes the average of 30 months. A month without insured pay lowers it.
-- You need 12 months of unemployment insurance in the last 30, and to register with the Employment Service. These amounts are for people who register in 2027.
+- Sodra takes the average of 24 months. A month without insured pay lowers it. Income from individual activity does not count.
+- You need 12 months of unemployment insurance in the last 24, and to register with the Employment Service. Individual activity does not give this insurance. Someone who has just finished military service can qualify without the 12 months. The longer benefit near pension age is not paid together with an early pension. Sodra’s page does not say what the extra months pay, so the total here counts them at the last amount. These amounts are for people who register in 2027.
 
 #### Sources
 
 - [Sodra: benefits in 2027, with a worked example](https://sodra.lt/naujienos/sodros-ismokos-2027-metais-keiciasi-maziausi-ir-didziausi-dydziai)
-- [Sodra: who can get it and how to apply](https://sodra.lt/ismokos/darbo-ismokos/gauti-nedarbo-ismoka)
+- [Sodra: who can get it and how to apply](https://sodra.lt/ismokos/darbo-ismokos/gauti-nedarbo-ismoka-bedarbio-statusas-suteiktas-2026-m-liepos-1-d-ir-veliau)
 - [Sodra: its own calculator](https://sodra.lt/skaiciuokles/nedarbo-ismokos-skaiciuokle)
 - [Income tax law: article 17, point 2, on why it is not taxed](https://www.e-tar.lt/portal/lt/legalAct/TAR.C677663D2202/asr)
 
@@ -262,6 +325,32 @@ What you get while you are ill or care for someone, and how much less it is than
 - [Sodra: its own calculator](https://sodra.lt/skaiciuokles/ligos-ismokos-skaiciuokle)
 - [Tax authority: sick pay is taxed at 15%](https://www.vmi.lt/evmi/kaip-apmokestinamas-darbo-uzmokestis-)
 
+### A new baby: maternity and paternity pay
+
+https://algiras.github.io/lithuania.html#baby
+
+What both parents get after tax around the birth, before childcare leave starts.
+
+#### Fields
+
+- `mother`: Mother’s pay before tax, € a month. Takes a number from 0 to 1000000.
+- `father`: Father’s pay before tax, € a month. Takes a number from 0 to 1000000.
+- `paternityDays`: Days the father takes. Takes a number from 0 to 30.
+- `children`: Babies. Takes a number from 1 to 5.
+- `longer`: The birth was complicated. Takes `true` or `false`.
+
+#### Good to know
+
+- Each parent needs 12 months of maternity insurance in the last 24. A mother without it gets a one-time grant from her council instead. Maternity leave is 126 calendar days, and 14 more after a complicated birth or with more than one baby. Paternity leave is up to 30 calendar days, in one or two parts. Benefits are paid for working days, counted here as five a week and 21 a month, so the real sum moves a little with the calendar. Limits are for rights gained in February or March 2027; in January the lowest is €592 a month. Child benefit is paid on top, every month.
+
+#### Sources
+
+- [Sodra: maternity benefit](https://sodra.lt/ismokos/seimos-ismokos/laukiuosi)
+- [Sodra: paternity benefit](https://sodra.lt/ismokos/seimos-ismokos/tevystes-ismoka)
+- [Sodra: lowest and highest benefits from January 2027](https://sodra.lt/naujienos/sodros-ismokos-2027-metais-keiciasi-maziausi-ir-didziausi-dydziai)
+- [Sodra: its own calculator](https://sodra.lt/skaiciuokles/motinystes-tevystes-ismoku-skaiciuokle)
+- [Ministry of Social Security: the birth grant in 2027](https://socmin.lrv.lt/lt/naujienos/kaip-gyvensime-2027-metais-dides-dirbanciuju-pajamos-pensijos-ir-socialines-ismokos-stipres-parama-seimoms-YAY/)
+
 ### Childcare leave: 18 or 24 months?
 
 https://algiras.github.io/lithuania.html#childcare
@@ -274,11 +363,12 @@ What each choice pays after tax, from the end of maternity leave until your chil
 - `otherPay`: Pay of the other parent, € a month before tax. Takes a number from 0 to 1000000.
 - `until`: Paid until the child is. Takes `18` (18 months old), `24` (24 months old).
 - `both`: The other parent takes their own 2 months. Takes `true` or `false`.
+- `alone`: I am raising the child alone. Takes `true` or `false`.
 
 #### Good to know
 
-- Each parent has 2 months that only they can use, paid at 78% of pay. If they do not take them, that money is lost.
-- Starts when the child is 2 months old and puts the other parent’s months last. Limits are for rights gained in February or March 2027; in January the lowest benefit is €592. They change every quarter. You need 12 months of maternity insurance in the last 24. Pay earned during the leave can lower the benefit, and a parent raising a child alone can use all the months.
+- Each parent has 2 months that only they can use, paid at 78% of pay. If they do not take them, that money is lost, unless you are raising the child alone.
+- Starts when the child is 2 months old and puts the other parent’s months last. Limits are for rights gained in February or March 2027; in January the lowest benefit is €592. They change every quarter. You need 12 months of maternity insurance in the last 24. Pay from a job during the leave can lower the benefit. Income from individual activity does not. Twins have their own rules: both parents can be paid at the same time, one for each child.
 
 #### Sources
 
@@ -309,6 +399,32 @@ Close family pays nothing. From anyone else, the same property can cost very dif
 - [Inheritance tax law: articles 6 and 7](https://e-seimas.lrs.lt/portal/legalAct/lt/TAD/TAIS.197557/asr)
 - [Tax authority: gifts, with examples](https://www.vmi.lt/evmi/documents/20142/391092/KM1789+priz%C5%B3,+laim%C4%97jim%C5%B3+ir+dovan%C5%B3+apmokestinimas+pajam%C5%B3+mokes%C4%8Diu.pdf/e9d8ba3b-dcd3-4117-7a14-22fa69118c3d)
 - [Income tax law: articles 6 and 17 (point 26)](https://www.e-tar.lt/portal/lt/legalAct/TAR.C677663D2202/asr)
+
+### Your state pension
+
+https://algiras.github.io/lithuania.html#oldage
+
+An estimate of the old-age pension from Sodra, in today’s money, and what changes if you take it early or late.
+
+#### Fields
+
+- `years`: Years of service so far. Takes a number from 0 to 60.
+- `units`: Pension units so far. Takes a number from 0 to 300.
+- `more`: Years you will still work. Takes a number from 0 to 60.
+- `gross`: Pay before tax, € a month. Takes a number from 0 to 1000000.
+- `shift`: When you take it. Takes `-5` (5 years early), `-4` (4 years early), `-3` (3 years early), `-2` (2 years early), `-1` (1 year early), `0` (At pension age), `1` (1 year later), `2` (2 years later), `3` (3 years later), `4` (4 years later), `5` (5 years later).
+
+#### Good to know
+
+- Your Sodra account shows your years of service and your units. A year on the average wage earns one unit, and no year earns more than five.
+- Uses the base and unit value of 2027, and 35 years as the full service for people retiring from 2027. Both amounts rise every year, and so does pay, so read this as today’s buying power. Under 15 years of service there is no old-age pension. People with 41.5 years (2027) who take it up to 3 years early get the full amount back at pension age. Sodra tops up small pensions towards €488 a month for people living in Lithuania, but not while they draw an early one. The pension fund is separate: see the next calculator.
+
+#### Sources
+
+- [Sodra: old-age pension, its formula and the top-up for small pensions](https://sodra.lt/pensijos/senatves-pensija)
+- [Sodra: amounts for 2027, with examples](https://sodra.lt/naujienos/kitamet-pensijos-dides-tikslias-sumas-gavejai-suzinos-sausi)
+- [Sodra: early pension](https://sodra.lt/pensijos/isankstine-senatves-pensija)
+- [Sodra: its own forecast](https://sodra.lt/skaiciuokles/prognozuojamos-senatves-pensijos-skaiciuokle)
 
 ### Stay in the pension fund, or leave?
 
@@ -351,7 +467,7 @@ A one-time tax when a car is first registered or changes hands, based on its CO�
 
 #### Good to know
 
-- These are the amounts of 2026. They rise with prices each January, and Regitra had not published those for 2027 when this was checked. Plates and the registration itself cost extra.
+- These are the amounts of 2026. They rise with prices each January, and Regitra had not published those for 2027 when this was checked. Plates and the registration itself cost extra. There is no tax on an inherited car, a car with fitted equipment for a disability, one with historic plates, or one registered only to take it abroad. Nor is there any when the same person goes on holding it, for example after a lease ends. For a new car taken abroad within 90 days the tax can be paid back.
 
 #### Sources
 
@@ -492,6 +608,52 @@ See what buying or selling an option could make or lose, where it breaks even, w
 - [Lithuanian income tax law: articles 6, 12-1, 17 (point 30) and 19](https://www.e-tar.lt/portal/lt/legalAct/TAR.C677663D2202/asr)
 - [Nobel Prize: the Black, Merton and Scholes method for the fair price](https://www.nobelprize.org/prizes/economic-sciences/1997/press-release/)
 
+## Investment tracker that stays in your browser
+
+https://algiras.github.io/tracker.html
+
+Keep a list of what you own, see your gain and your return a year, and keep all of it on your own device. Free, no account.
+
+### Fields
+
+- `name`: Name. Takes text.
+- `type`: Kind. Takes text.
+- `currency`: Currency. Takes text.
+- `platform`: Bank or platform. Takes text.
+- `date`: Bought on. Takes text.
+- `paid`: Paid in all. Takes a number from 0 to 1000000000.
+- `fees`: Fees so far. Takes a number from 0 to 1000000000.
+- `value`: Worth now, or sold for. Takes a number from 0 to 1000000000.
+- `income`: Dividends and interest. Takes a number from 0 to 1000000000.
+- `sold`: I have sold it. Takes `true` or `false`.
+- `end`: Sold on. Takes text.
+- `notes`: Notes. Takes text.
+
+### Good to know
+
+- Only from you. Nothing looks up prices, so change the value when you want a fresh result.
+- The return a year counts when each amount was paid, and shows up once there is a year of history. Dividends and interest are counted on the last day, so the real return is a little higher if they came early. Today’s exchange rate is used for the past too. Taxes are not taken off. To work out a single investment without saving it, use the return calculator. This is not financial advice.
+
+## Return on investment calculator, per year
+
+https://algiras.github.io/return.html
+
+See what an investment really earned a year, after inflation, when you added money along the way, and how that compares.
+
+### Fields
+
+- `initial`: Put in at the start, €. Takes a number from 0 to 1000000000.
+- `added`: Added later, in all, €. Takes a number from 0 to 1000000000.
+- `final`: Worth at the end, with dividends, €. Takes a number from 0 to 1000000000.
+- `length`: It took. Takes a number from 1 to 36500.
+- `unit`: Counted in. Takes `years` (Years), `months` (Months), `days` (Days).
+- `inflation`: Inflation a year, %. Takes a number from -5 to 100.
+
+### Good to know
+
+- Only from you. The result is arithmetic on the numbers you enter, with no outside figures.
+- Assumes the money you added went in evenly, month by month. Taxes and fees count only if your end amount is already after them. To keep a list of everything you own, use the investment tracker. This is not financial advice.
+
 ## Retirement planner for 29 European countries
 
 https://algiras.github.io/retire.html
@@ -553,10 +715,29 @@ Compare paying the highest rate first, the smallest debt first, or only the mini
 - `owed5`: Still owed, €. Takes a number from 0 to 100000000.
 - `rate5`: Rate a year, %. Takes a number from 0 to 500.
 - `minimum5`: Least you must pay a month, €. Takes a number from 0 to 1000000.
+- `name6`: Name. Takes text.
+- `owed6`: Still owed, €. Takes a number from 0 to 100000000.
+- `rate6`: Rate a year, %. Takes a number from 0 to 500.
+- `minimum6`: Least you must pay a month, €. Takes a number from 0 to 1000000.
+- `name7`: Name. Takes text.
+- `owed7`: Still owed, €. Takes a number from 0 to 100000000.
+- `rate7`: Rate a year, %. Takes a number from 0 to 500.
+- `minimum7`: Least you must pay a month, €. Takes a number from 0 to 1000000.
+- `name8`: Name. Takes text.
+- `owed8`: Still owed, €. Takes a number from 0 to 100000000.
+- `rate8`: Rate a year, %. Takes a number from 0 to 500.
+- `minimum8`: Least you must pay a month, €. Takes a number from 0 to 1000000.
+- `name9`: Name. Takes text.
+- `owed9`: Still owed, €. Takes a number from 0 to 100000000.
+- `rate9`: Rate a year, %. Takes a number from 0 to 500.
+- `minimum9`: Least you must pay a month, €. Takes a number from 0 to 1000000.
+- `name10`: Name. Takes text.
+- `owed10`: Still owed, €. Takes a number from 0 to 100000000.
+- `rate10`: Rate a year, %. Takes a number from 0 to 500.
+- `minimum10`: Least you must pay a month, €. Takes a number from 0 to 1000000.
 - `extra`: Extra every month, €. Takes a number from 0 to 1000000.
 
 ### Good to know
 
-- Leave the amount at 0 for rows you do not need.
 - Only from you. The result is arithmetic on the debts you enter, with no outside figures.
 - Assumes the rates and minimum payments stay as entered and that you borrow nothing new. If you cannot cover the minimums, talk to your lender early. This is not financial advice.

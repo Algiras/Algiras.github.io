@@ -37,6 +37,9 @@ export const duration = months => {
 };
 export const monthName = period => new Date(`${period}-01T00:00:00Z`).toLocaleDateString('en-IE', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 
+/** Leaves out the empty rows of a form that counts its rows, to keep links short. */
+const usedRows = values => ('count' in values ? Object.fromEntries(Object.entries(values).filter(([name]) => !(Number(name.match(/\d+$/)?.[0]) > Number(values.count)))) : values);
+
 export async function getJson(path) {
   const response = await fetch(new URL(path, import.meta.url));
   if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
@@ -49,12 +52,15 @@ export function download(name, content, type) {
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
-/** Connects a form to saved values. Calls `onChange(values, changedName)` now and on every edit. */
-export function bindForm(form, section, defaults, onChange) {
+/**
+ * Connects a form to saved values. Calls `onChange(values, changedName)` now and on every edit.
+ * `upgrade` turns values saved or shared by an older form into today's.
+ */
+export function bindForm(form, section, defaults, onChange, upgrade = values => values) {
   const fields = [...form.elements].filter(field => field.name);
   const topic = form.closest('.topic');
   const inLink = () => {
-    const found = Object.entries(sharedValues(location.hash, topic?.id) ?? {}).filter(([name]) => name in defaults);
+    const found = Object.entries(upgrade(sharedValues(location.hash, topic?.id) ?? {})).filter(([name]) => name in defaults);
     return found.length ? Object.fromEntries(found) : null;
   };
   let shared = inLink();
@@ -73,12 +79,12 @@ export function bindForm(form, section, defaults, onChange) {
     const bad = fields.filter(field => !field.checkValidity());
     for (const field of fields) field.toggleAttribute('aria-invalid', bad.includes(field));
     const values = read();
-    if (!bad.length) offer(values);
+    if (!bad.length) offer(usedRows(values));
     if (changed && !used) { used = true; track('calculator_used', { calculator: topic?.id ?? section }); }
     if (!bad.length && changed && !shared && !save(section, values)) $('notice').textContent = 'This browser is not letting the page save your numbers.';
     onChange(bad.length ? null : values, changed);
   };
-  write({ ...defaults, ...(shared ?? load(section)) });
+  write({ ...defaults, ...(shared ?? upgrade(load(section))) });
   // A saved value can be out of date, for example a country that is no longer listed.
   for (const field of fields) if (field.maxLength > 0) field.value = field.value.slice(0, field.maxLength);
   for (const field of fields) if (!field.checkValidity() || (field.tagName === 'SELECT' && !field.value)) write({ [field.name]: defaults[field.name] });
@@ -91,15 +97,44 @@ export function bindForm(form, section, defaults, onChange) {
     const finish = keep => {
       shared = null;
       history.replaceState(null, '', topic ? `#${topic.id}` : location.pathname);
-      if (!keep) write({ ...defaults, ...load(section) });
+      if (!keep) write({ ...defaults, ...upgrade(load(section)) });
       note.remove();
       update('set');
+      form.dispatchEvent(new Event('rows'));
     };
     const note = el('div', { class: 'shared' }, el('p', {}, 'These numbers came from a link. Your own are not changed.'),
       el('div', { class: 'row' }, el('button', { type: 'button', onclick: () => finish(true) }, 'Save as mine'), el('button', { type: 'button', onclick: () => finish(false) }, 'Show mine')));
     form.before(note);
   }
   return { set(values) { write(values); update('set'); } };
+}
+
+/**
+ * Add and remove buttons for a form with numbered rows (`name1`, `name2`, …) and a hidden `count`.
+ * `bound` comes from bindForm, and `blank(i)` gives the values of an empty row.
+ */
+export function bindRows(form, bound, blank) {
+  const rows = [...form.querySelectorAll('.item')], add = form.querySelector('[data-add]'), { count } = form.elements;
+  const show = () => {
+    const shown = Number(count.value);
+    rows.forEach((row, i) => { row.hidden = i >= shown; row.querySelector('[data-remove]').hidden = shown === 1; });
+    add.hidden = shown === rows.length;
+  };
+  rows.forEach((row, at) => row.querySelector('[data-remove]').addEventListener('click', () => {
+    const last = Number(count.value), moved = {};
+    for (let i = at + 1; i < last; i++) for (const name of Object.keys(blank(i))) moved[name] = form.elements[name.replace(/\d+$/, i + 1)].value;
+    bound.set({ ...moved, ...blank(last), count: last - 1 });
+    show();
+    add.focus();
+  }));
+  add.addEventListener('click', () => {
+    const next = Number(count.value) + 1;
+    bound.set({ ...blank(next), count: next });
+    show();
+    rows[next - 1].querySelector('input').focus();
+  });
+  form.addEventListener('rows', show);
+  show();
 }
 
 /** Draws the save, restore and erase buttons in the footer, and sets up visit counting. */

@@ -16,6 +16,8 @@ export const MOVED: Record<string, string> = {
   '/finance/refinance': 'loans.html',
   '/finance/retirement-planner': 'retire.html',
   '/finance/debt-payoff': 'debts.html',
+  '/finance/roi-calculator': 'return.html',
+  '/finance/investment-tracker': 'tracker.html',
 };
 
 const Moved = ({ to }: { to: string }) => {

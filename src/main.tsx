@@ -6,11 +6,9 @@ import { APP_VERSION, SENTRY_DSN } from './constants/config';
 
 // Mantine CSS imports
 import '@mantine/core/styles.css';
-import '@mantine/notifications/styles.css';
 import './index.css';
 
 import { localStorageColorSchemeManager, MantineProvider } from '@mantine/core';
-import { Notifications } from '@mantine/notifications';
 // @ts-expect-error The site's own plain JavaScript has no types
 import { analytics } from '../public/site/analytics.js';
 import { siteColors, theme } from './theme';
@@ -38,7 +36,6 @@ const Root = () => (
       defaultColorScheme="auto"
       colorSchemeManager={schemes}
     >
-      <Notifications position="top-right" zIndex={1000} limit={5} />
       <App />
     </MantineProvider>
   </React.StrictMode>

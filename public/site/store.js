@@ -1,6 +1,8 @@
+import { cleanHolding, fromOld, OLD_KEY } from './holdings.js';
+
 // Everything the tools remember lives in this one browser entry.
-const KEY = 'toolbox';
-const SECTIONS = ['home', 'loans', 'retire', 'invest', 'options', 'debts', 'buy', 'ltHomes', 'ltBuy', 'ltSell', 'ltRent', 'ltShares', 'ltPay', 'ltJobless', 'ltChildcare', 'ltSick', 'ltStaff', 'ltReceive', 'ltPension', 'ltSelf', 'ltCar'];
+const KEY = 'toolbox', OLD_RETURN = 'roi-calculator-inputs';
+const SECTIONS = ['home', 'loans', 'retire', 'invest', 'options', 'debts', 'buy', 'return', 'rates', 'ltHomes', 'ltBuy', 'ltSell', 'ltRent', 'ltShares', 'ltPay', 'ltJobless', 'ltChildcare', 'ltSick', 'ltStaff', 'ltReceive', 'ltPension', 'ltSelf', 'ltCar', 'ltOldAge', 'ltBaby', 'ltLeaving'];
 
 /** Keeps only known sections holding plain values, so a damaged backup cannot break a page. */
 export function clean(data) {
@@ -10,6 +12,7 @@ export function clean(data) {
     if (!values || typeof values !== 'object' || Array.isArray(values)) continue;
     out[section] = Object.fromEntries(Object.entries(values).filter(([, v]) => ['string', 'number', 'boolean'].includes(typeof v)));
   }
+  if (Array.isArray(data?.holdings)) out.holdings = data.holdings.map(cleanHolding).filter(Boolean);
   return out;
 }
 
@@ -18,6 +21,18 @@ function readAll() {
 }
 
 export const load = section => readAll()[section] ?? {};
+
+const readOld = key => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+
+/** The list of investments. Until this page saves one, it comes from the site's older tracker. */
+export const loadHoldings = () => readAll().holdings ?? fromOld(readOld(OLD_KEY)) ?? [];
+export const saveHoldings = list => save('holdings', list);
+
+/** What was typed into the older return calculator, under today's names. */
+export function oldReturn() {
+  const old = readOld(OLD_RETURN), found = { initial: old?.initialInvestment, added: old?.additionalInvestments, final: old?.finalValue, length: old?.timeframe };
+  return { ...Object.fromEntries(Object.entries(found).filter(([, v]) => Number.isFinite(v) && v >= 0)), ...(['days', 'months', 'years'].includes(old?.timeframeUnit) ? { unit: old.timeframeUnit } : {}) };
+}
 
 /** Returns false when the browser refuses to save, for example in some private windows. */
 export function save(section, values) {
@@ -36,4 +51,4 @@ export function restore(text) {
   localStorage.setItem(KEY, JSON.stringify(clean(file.data)));
 }
 
-export const erase = () => localStorage.removeItem(KEY);
+export const erase = () => [KEY, OLD_KEY, OLD_RETURN, 'config-platforms'].forEach(key => localStorage.removeItem(key));

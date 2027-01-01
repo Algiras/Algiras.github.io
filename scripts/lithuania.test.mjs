@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { openFinance } from '../public/site/finance.js';
-import { openRules } from '../public/site/lithuania-rules.js';
+import { openRules, upgradeHomes } from '../public/site/lithuania-rules.js';
 
 const read = path => readFileSync(new URL(`../public/site/${path}`, import.meta.url));
 const finance = await openFinance(new Uint8Array(read('wasm/finance.wasm')));
@@ -28,6 +28,11 @@ test('selling: the examples of the tax authority', () => {
   near(rules2026.selling({ gain: 160000 }).tax, 27745.8 * 0.15 + 55491.6 * 0.2 + 55491.6 * 0.25 + 21271 * 0.32);
   near(rules2026.selling({ gain: 100000, other: 19000 }).tax + 19000 * 0.2, 27745.8 * 0.15 + 55491.6 * 0.2 + 35762.6 * 0.25);
   assert.equal(rules.selling({ gain: -5000 }).tax, 0);
+});
+
+test('selling: two owners each get the lower rate', () => {
+  near(rules.selling({ gain: 30000 }).tax * 2, 60000 * 0.15);
+  assert.ok(rules.selling({ gain: 60000 }).tax > 9000);
 });
 
 test('pay: the minimum wage leaves 902 €, as the ministry says', () => {
@@ -180,4 +185,112 @@ test('inheritance and gifts: the official examples', () => {
   near(ask(3000).gift, 75); near(ask(6000).gift, 525); near(ask(2500).gift, 0);
   near(ask(300000).inherited, 20700);
   assert.deepEqual(ask(900000, true), { inherited: 0, gift: 0 });
+});
+
+// Tax authority, questions 1, 3, 5 and 6 on the tax on homes.
+test('property tax: a home counts as the main one only for owners registered there', () => {
+  const ask = values => rules.homes({ main: 250000, others: 0, owners: 1, mainRate: 0.1, ...values }).total;
+  near(ask({}), 0);
+  near(ask({ registered: 0 }), 150000 * 0.002 + 50000 * 0.004);
+  near(ask({ others: 100000, registered: 0 }), ask({ main: 0, others: 350000 }));
+  near(ask({ owners: 2 }), 0);
+  near(ask({ owners: 2, registered: 1 }), 75000 * 0.002);
+  near(ask({ owners: 2, registered: 0 }), 2 * 75000 * 0.002);
+  const { bands, otherTax } = rules.homes({ main: 300000, others: 200000, owners: 2, mainRate: 0.1, registered: 1 });
+  near(bands.reduce((sum, b) => sum + b.tax, 0), otherTax);
+});
+
+// Ministry of Social Security: support for young families buying a first home.
+test('young family support: up to 13,050 €', () => {
+  const ask = values => rules.youngFamily({ price: 100000, loan: 87000, children: 0, ...values });
+  near(ask({}), 8700); near(ask({ children: 1 }), 8700); near(ask({ children: 2 }), 10875); near(ask({ children: 4, loan: 100000 }), 13050);
+  assert.equal(ask({ price: 120001 }), 0);
+});
+
+// Income tax law, article 20, part 6.
+test('pay: disability, and a second job without the tax-free amount', () => {
+  near(rules.pay({ gross: 3000, relief: 'severe' }).tax, (3000 - 1127) * 0.2);
+  near(rules.pay({ gross: 3000, relief: 'moderate' }).tax, (3000 - 1057) * 0.2);
+  near(rules.pay({ gross: 500, relief: 'severe' }).tax, 0);
+  near(rules.pay({ gross: 500, relief: 'second' }).tax, 100);
+});
+
+// Sodra, "Vykdau individualią veiklą".
+test('self-employment: the yearly limit, and health cover paid elsewhere', () => {
+  const ask = values => rules.selfEmployed({ income: 300000, costs: 0, ...values });
+  near(ask({}).social, 13578.25); near(ask({ saving: true }).social, 16831.82);
+  near(ask({ income: 1000, covered: true }).health, 900 * 0.0698);
+});
+
+test('unemployment benefit: longer close to pension age', () => {
+  assert.deepEqual(['none', 'near', 'service'].map(rules.joblessMonths), [9, 11, 15]);
+});
+
+test('childcare: a parent alone also gets the last two months', () => {
+  const { months } = rules.childcare({ pay: 2000, otherPay: 0, until: 18, both: false, alone: true });
+  assert.equal(months.length, 16);
+  near(months.at(-1).gross, 1560);
+  assert.equal(months.at(-1).other, false);
+});
+
+// Sodra: "Kitąmet pensijos didės" and "Senatvės pensija". Each person's required service is that of the year they retired.
+test('old-age pension: the examples of Sodra', () => {
+  const ask = (required, values) => openRules({ ...data, oldAge: { ...data.oldAge, required } }, finance.banded).oldAge({ years: 35, units: 35, more: 0, gross: 0, shift: 0, ...values });
+  near(ask(34, { years: 33, units: 32 }).amount, 646.64);
+  near(ask(30.5, { years: 42, units: 40 }).amount, 853.74);
+  assert.equal(ask(35, { years: 14 }), null);
+  const plain = ask(35, {}).amount;
+  near(ask(35, { shift: 1 }).amount, plain * 1.08); near(ask(35, { shift: 5 }).amount, plain * 1.4);
+  near(ask(35, { shift: -1 }).amount, plain * (1 - 0.0384)); near(ask(35, { shift: -1 }).later, plain * (1 - 0.0384));
+  const long = ask(35, { years: 42, shift: -3 });
+  near(long.later, long.full);
+  // 420 € is topped up by 68 with full service, and by 54.40 with 28 of 35 years.
+  const units = (420 - 357.68) / 9.03;
+  near(ask(35, { units }).topUp, 68); near(ask(35, { years: 28, units }).topUp, 54.4);
+  near(ask(35, { more: 2, gross: data.averageWage * 9 }).points, 45);
+});
+
+// Sodra, "Laukiuosi", "Tėvystės išmoka" and the limits of 2027.
+test('maternity and paternity pay: rate, length and limits', () => {
+  const ask = values => rules.baby({ mother: 2100, father: 2100, paternityDays: 30, longer: false, children: 1, ...values });
+  near(ask({}).maternity.gross, 100 * 0.7758 * 90);
+  near(ask({ children: 2 }).maternity.gross, 100 * 0.7758 * 100); assert.equal(ask({ longer: true }).maternity.calendarDays, 140);
+  near(ask({ father: 20000 }).paternity.day * 21, 4107.09);
+  near(ask({ mother: 100 }).maternity.day, 29.71);
+  near(ask({}).maternity.net, ask({}).maternity.gross * 0.79);
+  assert.equal(ask({ children: 2 }).grant, 2184);
+});
+
+// Labour Code, articles 54 to 69, and the example of Sodra for the long-service payment.
+test('leaving a job: severance, unused leave and the long-service payment', () => {
+  const ask = values => rules.leaving({ pay: 1500, years: 15, reason: '57', agreed: 0, unused: 0, ...values });
+  near(ask({}).sodra, 2327.4); near(ask({}).severance, 3000); near(ask({ years: 0.5 }).severance, 750);
+  near(ask({ years: 4 }).sodra, 0); near(ask({ years: 5 }).sodra, 1163.7); near(ask({ years: 20 }).sodra, 3491.1);
+  near(ask({ reason: '56' }).severance, 3000); assert.equal(ask({ reason: '56' }).sodra, 0);
+  near(ask({ reason: '54', agreed: 3 }).severance, 4500); near(ask({ reason: '59' }).severance, 9000);
+  assert.equal(ask({ reason: '55' }).total, 0); near(ask({ reason: '69' }).severance, 1500); assert.equal(ask({ reason: '69', years: 2 }).severance, 0);
+  near(ask({ reason: '55', unused: 21 }).total, 1500);
+});
+
+test('property tax: a list of properties gives the same as the simple sums', () => {
+  const ask = (...list) => rules.properties(list.map(([value, owner, lives]) => ({ value, owner, lives })), 0.1);
+  near(ask([250000, 'me', 'me'], [100000, 'me', 'none']).total, 100);
+  near(ask([250000, 'me', 'none']).total, 500); near(ask([250000, 'me', 'none']).best, 0);
+  near(ask([250000, 'both', 'me']).total, 150); near(ask([250000, 'both', 'both']).total, 0);
+  // Question 4: each spouse is registered in a home of their own.
+  near(ask([250000, 'me', 'me'], [200000, 'partner', 'partner']).total, 0);
+  // Living in a home someone else owns does not help.
+  near(ask([250000, 'me', 'partner']).total, 500);
+  near(ask([300000, 'half', 'none']).total, 200);
+  const mixed = ask([500000, 'me', 'me'], [120000, 'both', 'none'], [90000, 'partner', 'none'], [400000, 'me', 'none']);
+  near(mixed.parts.reduce((a, b) => a + b, 0), mixed.total);
+  near(mixed.total, rules.homeTax([{ main: 500000, others: 460000 }, { main: 0, others: 150000 }], 0.1).total);
+  assert.ok(mixed.best <= mixed.total && mixed.total <= mixed.unregistered);
+});
+
+test('links and numbers from the older home tax form still work', () => {
+  assert.deepEqual(upgradeHomes({ main: '180000', others: '120000', owners: '2', mainRate: '0.2' }), { name1: 'Our home', value1: '180000', owner1: 'both', lives1: 'both', name2: 'Other homes', value2: '120000', owner2: 'both', lives2: 'none', count: 2, mainRate: '0.2' });
+  assert.equal(upgradeHomes({ others: 5 }).lives1, 'none');
+  assert.equal(upgradeHomes({ value1: '1', value3: '2' }).count, 3);
+  assert.deepEqual(upgradeHomes({}), {});
 });
