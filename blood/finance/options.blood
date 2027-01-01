@@ -1,0 +1,91 @@
+/// The fair price of an option by Black and Scholes, for an option used on its last day.
+namespace finance
+
+@derive(Copy)
+pub struct Quote {
+    /// Price of the share today.
+    pub spot: f64
+    /// The price agreed in the option.
+    pub strike: f64
+    pub years: f64
+    /// How much the share moves in a year (standard deviation), in percent.
+    pub swing: f64
+    /// Yearly interest without risk, in percent.
+    pub rate: f64
+    /// Yearly dividends, in percent of the price.
+    pub dividend: f64
+    pub put: bool
+}
+
+pub const OPTION_LEN: u64 = 5
+const PI: f64 = 3.141592653589793
+
+fn is_valid_quote(q: Quote) -> bool {
+    q.spot > 0.0 && q.spot <= 1.0e9 && q.strike > 0.0 && q.strike <= 1.0e9 && q.years > 0.0 && q.years <= 30.0
+        && q.swing > 0.0 && q.swing <= 1000.0 && q.rate >= -50.0 && q.rate <= 100.0 && q.dividend >= 0.0 && q.dividend <= 100.0
+}
+
+fn bell(x: f64) -> f64 { std.f64.exp(-x * x / 2.0) / std.f64.sqrt(2.0 * PI) }
+
+/// The share of a normal distribution below `x`.
+pub fn normal_below(x: f64) -> f64 {
+    let size = std.f64.abs(x)
+    if size > 38.0 { return if x > 0.0 { 1.0 } else { 0.0 } }
+    let above: f64 = 0.0
+    if size < 4.0 {
+        let term = size
+        let sum = size
+        for n in 1..120u64 {
+            term = term * size * size / (2.0 * n.to_f64() + 1.0)
+            sum = sum + term
+        }
+        above = 0.5 - bell(size) * sum
+    } else {
+        // Far from the middle, a continued fraction keeps the small digits.
+        let below = size
+        for n in 0..120u64 { below = size + (120 - n).to_f64() / below }
+        above = bell(size) / below
+    }
+    if x > 0.0 { 1.0 - above } else { above }
+}
+
+/// Fills `out` with the price, its change for a share price 1 higher, its change a day, its change
+/// for a swing 1 point higher, and the chance of ending worth something. Returns 0, or -1 for bad inputs.
+pub fn option_price(q: Quote, mut out: [f64]) -> i32 {
+    if !is_valid_quote(q) || out.len() < OPTION_LEN { return -1 }
+    let swing = q.swing / 100.0
+    let rate = q.rate / 100.0
+    let dividend = q.dividend / 100.0
+    let root = std.f64.sqrt(q.years)
+    let d1 = (std.f64.ln(q.spot / q.strike) + (rate - dividend + swing * swing / 2.0) * q.years) / (swing * root)
+    let d2 = d1 - swing * root
+    let side: f64 = if q.put { -1.0 } else { 1.0 }
+    let share = std.f64.exp(-dividend * q.years)
+    let cash = q.strike * std.f64.exp(-rate * q.years)
+    let used = normal_below(side * d2)
+    out[0] = std.f64.max(side * (q.spot * share * normal_below(side * d1) - cash * used), 0.0)
+    out[1] = side * share * normal_below(side * d1)
+    out[2] = (side * (dividend * q.spot * share * normal_below(side * d1) - rate * cash * used) - q.spot * share * bell(d1) * swing / (2.0 * root)) / 365.0
+    out[3] = q.spot * share * bell(d1) * root / 100.0
+    out[4] = used
+    0
+}
+
+/// The swing in percent at which the fair price equals `price`, or -1 when none fits.
+pub fn implied_swing(q: Quote, price: f64) -> f64 {
+    let out: [f64; 5] = [0.0; 5]
+    let low: f64 = 0.01
+    let high: f64 = 1000.0
+    let at = q
+    at.swing = low
+    if option_price(at, mut out) < 0 || !(price > out[0]) { return -1.0 }
+    at.swing = high
+    let _ = option_price(at, mut out)
+    if !(price < out[0]) { return -1.0 }
+    for _ in 0..60u64 {
+        at.swing = (low + high) / 2.0
+        let _ = option_price(at, mut out)
+        if out[0] < price { low = at.swing } else { high = at.swing }
+    }
+    (low + high) / 2.0
+}

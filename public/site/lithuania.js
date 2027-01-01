@@ -108,6 +108,20 @@ try {
     barList($('jobless-months'), steps.map((value, i) => ({ name: `Months ${i * 3 + 1} to ${i * 3 + 3}`, value, text: cents(value), on: i === 0 })));
   });
 
+  topic('sick', 'ltSick', { pay: 2000, days: 5, employerRate: 62.06, care: false }, values => {
+    const s = rules.sick(values), net = s.employerNet + s.sodraNet;
+    roll($('sick-answer'), net, v => `${money(v)} after tax`);
+    $('sick-explain').textContent = `That is for ${values.days} working ${values.days === 1 ? 'day' : 'days'}. Working them would bring ${money(s.usual)}${s.usual > net ? `, so you lose ${money(s.usual - net)}` : ''}.`;
+    facts($('sick-facts'), [['Before tax', money(s.employer + s.sodra)], ['From Sodra, a day before tax', cents(s.sodraDay)], ['Sodra\u2019s limits for a day', `${cents(data.sick.min)} to ${cents(rules.sick({ ...values, pay: 1e6 }).sodraDay)}`]]);
+    const named = (days, name) => `${name}, ${days} ${days === 1 ? 'day' : 'days'}`;
+    barList($('sick-who'), [[named(s.byEmployer, 'Employer'), s.employerNet], [named(s.bySodra, 'Sodra'), s.sodraNet]].map(([name, value]) => ({ name, value, text: money(value) })));
+    const labels = Array.from({ length: Math.max(21, values.days) + 1 }, (_, i) => i), step = Math.ceil(labels.length / 8), at = labels.map(days => rules.sick({ ...values, days }));
+    return () => lineChart($('sick-chart'), {
+      title: 'Sick pay and usual pay by days missed', labels, xTitle: 'Working days missed', formatX: String, formatY: money, xTicks: labels.filter(i => i % step === 0),
+      series: [{ name: 'Sick pay', slot: 1, values: at.map(a => a.employerNet + a.sodraNet) }, { name: 'Usual pay', slot: 2, values: at.map(a => a.usual) }],
+    });
+  });
+
   topic('childcare', 'ltChildcare', { pay: 2000, otherPay: 2500, until: '18', both: true }, values => {
     const until = Number(values.until), plans = [18, 24].map(age => ({ age, ...rules.childcare({ ...values, until: age }) }));
     const plan = plans.find(p => p.age === until), later = plan.months.find(m => m.age === 4), last = plan.months.at(-1), other = last.other ? last : null;
@@ -123,6 +137,15 @@ try {
     });
   });
 
+  topic('staff', 'ltStaff', { shares: 1000, pays: 1, worth: 11, sells: 15, gross: 3000 }, values => {
+    const s = rules.staffOptions(values), better = s.late.keep - s.early.keep;
+    roll($('staff-answer'), s.late.keep, v => `${money(v)} after 3 years`);
+    $('staff-explain').textContent = better >= 1 ? `Used before three years have passed, the same shares would leave you ${money(better)} less.` : better <= -1 ? `Used before three years have passed, the same shares would leave you ${money(-better)} more, because the sale is taxed less.` : 'Waiting three years makes no difference here.';
+    facts($('staff-facts'), [['Discount when you get them', money(s.benefit)], ['Gain before tax', money((values.sells - values.pays) * values.shares)], ['You pay for the shares', money(values.pays * values.shares)]]);
+    barList($('staff-ways'), [['After 3 years', s.late], ['Before 3 years', s.early]].map(([name, way], i) => ({ name, value: way.keep, text: money(way.keep), on: i === 0 })));
+    $('staff-parts').replaceChildren(...[['Income tax on the discount', 'job'], ['Sodra and health', 'social'], ['Tax when you sell', 'sale']].map(([name, key]) => row(name, money(s.early[key]), money(s.late[key]))));
+  });
+
   topic('pay', 'ltPay', { gross: 2500, children: 0, saving: false }, values => {
     const p = rules.pay(values), next = rules.pay({ ...values, gross: values.gross + 100 }).net - p.net;
     roll($('pay-answer'), p.net, v => `${money(v)} a month`);
@@ -133,6 +156,19 @@ try {
     ]);
     const levels = Array.from({ length: 10 }, (_, i) => data.minimumWage + i * 500);
     return () => splitChart($('pay-chart'), 'Where each monthly salary goes', levels, gross => { const r = rules.pay({ gross }); return { keep: r.net, social: r.social, tax: r.tax }; });
+  });
+
+  topic('receive', 'ltReceive', { value: 60000, from: 'other' }, values => {
+    const close = values.from === 'close', r = rules.receiving({ value: values.value, close }), less = Math.abs(r.gift - r.inherited);
+    roll($('receive-answer'), r.inherited, v => (v ? `${money(v)} if inherited` : 'No tax if inherited'));
+    $('receive-explain').textContent = close ? 'A gift from close family is free of tax too, whatever its value.' : less < 1 ? 'As a gift it would cost the same.' : `As a gift it would cost ${money(r.gift)}, which is ${money(less)} ${r.gift > r.inherited ? 'more' : 'less'}.`;
+    facts($('receive-facts'), [['You keep if inherited', money(values.value - r.inherited)], ['You keep as a gift', money(values.value - r.gift)]]);
+    barList($('receive-ways'), [['Inherited', r.inherited], ['A gift', r.gift]].map(([name, value], i) => ({ name, value, text: money(value), on: i === 0 })));
+    const top = Math.max(300000, Math.ceil(values.value * 1.5 / 100000) * 100000), levels = Array.from({ length: 61 }, (_, i) => i * top / 60);
+    return () => lineChart($('receive-chart'), {
+      title: 'Tax by value, inherited and as a gift', labels: levels, xTitle: 'Value', formatX: money, formatY: money, xTicks: [0, 15, 30, 45, 60],
+      series: [['Inherited', 'inherited'], ['A gift', 'gift']].map(([name, key], i) => ({ name, slot: i + 1, values: levels.map(value => rules.receiving({ value })[key]) })),
+    });
   });
 
   topic('pension', 'ltPension', { value: 15000, own: 7000, state: 4000, oldAge: false, gross: 2500, years: 20, annualReturn: 5 }, values => {

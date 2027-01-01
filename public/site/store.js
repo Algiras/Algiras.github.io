@@ -1,6 +1,6 @@
 // Everything the tools remember lives in this one browser entry.
 const KEY = 'toolbox';
-const SECTIONS = ['home', 'loans', 'retire', 'invest', 'debts', 'buy', 'ltHomes', 'ltBuy', 'ltSell', 'ltRent', 'ltShares', 'ltPay', 'ltJobless', 'ltChildcare', 'ltPension', 'ltSelf', 'ltCar'];
+const SECTIONS = ['home', 'loans', 'retire', 'invest', 'options', 'debts', 'buy', 'ltHomes', 'ltBuy', 'ltSell', 'ltRent', 'ltShares', 'ltPay', 'ltJobless', 'ltChildcare', 'ltSick', 'ltStaff', 'ltReceive', 'ltPension', 'ltSelf', 'ltCar'];
 
 /** Keeps only known sections holding plain values, so a damaged backup cannot break a page. */
 export function clean(data) {
